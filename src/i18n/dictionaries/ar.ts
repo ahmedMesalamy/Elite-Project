@@ -185,7 +185,7 @@ export const ar = {
   footer: {
     tagline: 'قطع أساسية عصرية لخزانتك، صُنعت لتدوم.',
     shopAll: 'تسوّق الكل',
-    rights: (year: number) => `© ${year} متجر إيليت. جميع الحقوق محفوظة.`,
+    rights: (year: number, brand: string) => `© ${year} ${brand}. جميع الحقوق محفوظة.`,
   },
   colors: {
     white: 'أبيض',

@@ -9,8 +9,13 @@ import {
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: {
+    singular: { en: 'Admin user', ar: 'مستخدم إداري' },
+    plural: { en: 'Admin users', ar: 'المستخدمون الإداريون' },
+  },
   admin: {
     useAsTitle: 'email',
+    group: { en: 'Staff', ar: 'الفريق' },
   },
   auth: {
     forgotPassword: {

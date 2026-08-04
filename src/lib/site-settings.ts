@@ -1,0 +1,86 @@
+import { cache } from 'react'
+
+import { type Locale, getDictionary } from '@/i18n'
+
+import { type ResolvedImage, resolveImage } from './media'
+import { getPayloadClient } from './payload'
+
+/**
+ * Site-wide copy, resolved for one locale and guaranteed non-empty.
+ *
+ * Everything here comes from the `site-settings` global in the admin panel,
+ * with the storefront dictionary as the fallback for any field an editor has
+ * left blank — so a half-filled Site Settings page still renders a complete
+ * site rather than gaps.
+ */
+export type SiteContent = {
+  brand: string
+  /** Null when no logo is uploaded for this locale — render `brand` instead. */
+  logo: ResolvedImage | null
+  /** Null when the announcement bar is switched off or has no text. */
+  announcement: string | null
+  hero: {
+    eyebrow: string
+    heading: string
+    subheading: string
+  }
+  footerTagline: string
+  meta: {
+    title: string
+    description: string
+  }
+}
+
+/**
+ * Reads the global once per request per locale.
+ *
+ * `depth: 1` populates the logo upload into a full Media object so we get its
+ * URL and dimensions in the same round trip.
+ */
+const findSiteSettings = cache(async (locale: Locale) => {
+  const payload = await getPayloadClient()
+  try {
+    return await payload.findGlobal({ slug: 'site-settings', locale, depth: 1 })
+  } catch (error) {
+    // The global's table is created by a migration. If the storefront is
+    // running against a database where that hasn't been applied yet, degrade to
+    // the built-in copy rather than taking down every page on the site.
+    payload.logger.error({ err: error }, 'Could not read site settings')
+    return null
+  }
+})
+
+/** Falls back to the dictionary when an editor has left the field empty. */
+const orFallback = (value: unknown, fallback: string): string =>
+  typeof value === 'string' && value.trim() !== '' ? value : fallback
+
+export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent> => {
+  const dict = getDictionary(locale)
+  const settings = await findSiteSettings(locale)
+
+  const brand = orFallback(settings?.brandName, dict.common.brand)
+  // Unlike the text fields there is no dictionary fallback for the logo — the
+  // header falls back to the brand name instead.
+  const logo = resolveImage(settings?.logo, brand)
+
+  // An explicit `false` hides the bar; `undefined` (never saved) leaves it on,
+  // matching how the site behaved before this was configurable.
+  const announcementOn = settings?.announcementEnabled !== false
+  const announcement = orFallback(settings?.announcementText, dict.announcement)
+
+  return {
+    brand,
+    logo,
+    announcement: announcementOn ? announcement : null,
+    hero: {
+      eyebrow: orFallback(settings?.heroEyebrow, dict.home.eyebrow),
+      heading: orFallback(settings?.heroHeading, dict.home.heading),
+      subheading: orFallback(settings?.heroSubheading, dict.home.subheading),
+    },
+    footerTagline: orFallback(settings?.footerTagline, dict.footer.tagline),
+    meta: {
+      title: orFallback(settings?.metaTitle, dict.meta.title),
+      description: orFallback(settings?.metaDescription, dict.meta.description),
+    },
+  }
+})

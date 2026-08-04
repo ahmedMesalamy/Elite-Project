@@ -96,8 +96,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'site-settings': SiteSetting;
+  };
+  globalsSelect: {
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: 'en' | 'ar';
   widgets: {
     collections: CollectionsWidget;
@@ -175,6 +179,9 @@ export interface User {
  */
 export interface Media {
   id: number;
+  /**
+   * Describes the image for screen readers and for when it fails to load.
+   */
   alt: string;
   updatedAt: string;
   createdAt: string;
@@ -575,6 +582,65 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSetting {
+  id: number;
+  /**
+   * Shown in the header and footer whenever no logo is uploaded.
+   */
+  brandName?: string | null;
+  /**
+   * Replaces the brand name in the header. Transparent PNG or SVG works best. Upload a separate file per language, or leave Arabic empty to reuse the English one.
+   */
+  logo?: (number | null) | Media;
+  announcementEnabled?: boolean | null;
+  /**
+   * The thin dark strip above the header.
+   */
+  announcementText?: string | null;
+  /**
+   * The small uppercase line above the headline, e.g. “New Season”.
+   */
+  heroEyebrow?: string | null;
+  heroHeading?: string | null;
+  heroSubheading?: string | null;
+  /**
+   * The short line under the brand name in the footer.
+   */
+  footerTagline?: string | null;
+  /**
+   * Shown in the browser tab and as the headline in search results.
+   */
+  metaTitle?: string | null;
+  /**
+   * The summary under the title in search results. Around 150 characters.
+   */
+  metaDescription?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  brandName?: T;
+  logo?: T;
+  announcementEnabled?: T;
+  announcementText?: T;
+  heroEyebrow?: T;
+  heroHeading?: T;
+  heroSubheading?: T;
+  footerTagline?: T;
+  metaTitle?: T;
+  metaDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

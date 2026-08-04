@@ -32,9 +32,13 @@ export const slugField = (source = 'title'): Field => ({
   required: true,
   unique: true,
   index: true,
+  label: { en: 'Slug', ar: 'المعرّف في الرابط' },
   admin: {
     position: 'sidebar',
-    description: 'Used in the page URL. Leave blank to auto-generate from the title.',
+    description: {
+      en: 'Used in the page URL. Leave blank to auto-generate from the title.',
+      ar: 'يُستخدم في رابط الصفحة. اتركه فارغًا ليُولَّد تلقائيًا من الاسم.',
+    },
   },
   hooks: {
     beforeValidate: [

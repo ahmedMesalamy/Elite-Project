@@ -150,7 +150,9 @@ export const en = {
   footer: {
     tagline: 'Modern wardrobe staples, thoughtfully made to last.',
     shopAll: 'Shop all',
-    rights: (year: number) => `© ${year} Elite Store. All rights reserved.`,
+    // `brand` comes from Site Settings in the admin panel, so renaming the shop
+    // there updates the copyright line too.
+    rights: (year: number, brand: string) => `© ${year} ${brand}. All rights reserved.`,
   },
   // Variant colors are stored once (in English) so filtering, the cart, and
   // Stripe all agree on one canonical value — only the display name is translated.

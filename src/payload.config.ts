@@ -1,5 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { ar as arAdmin } from '@payloadcms/translations/languages/ar'
+import { en as enAdmin } from '@payloadcms/translations/languages/en'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -11,6 +13,7 @@ import { Categories } from './collections/Categories'
 import { Products } from './collections/Products'
 import { Orders } from './collections/Orders'
 import { Customers } from './collections/Customers'
+import { SiteSettings } from './globals/SiteSettings'
 import { buildEmailAdapter, SERVER_URL } from './lib/email'
 
 const filename = fileURLToPath(import.meta.url)
@@ -42,7 +45,19 @@ export default buildConfig({
     defaultLocale: 'en',
     fallback: true,
   },
+  // Interface localization — a different axis to `localization` above. That one
+  // translates the *content* staff type in; this one translates the admin panel
+  // itself: the nav, the buttons, the validation messages. Each staff member
+  // picks their language under Account → Language, and Payload flips the whole
+  // panel to RTL on Arabic. Our own labels (collection names, field labels)
+  // are written as `{ en, ar }` records throughout `src/collections` so they
+  // follow the same switch instead of staying stuck in English.
+  i18n: {
+    supportedLanguages: { en: enAdmin, ar: arAdmin },
+    fallbackLanguage: 'en',
+  },
   collections: [Users, Media, Categories, Products, Orders, Customers],
+  globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

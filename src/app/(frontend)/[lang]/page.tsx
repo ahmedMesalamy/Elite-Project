@@ -4,6 +4,7 @@ import { ShopFilters } from '@/components/ShopFilters'
 import { getDictionary, toLocale } from '@/i18n'
 import { parseFilters } from '@/lib/filters'
 import { getFilterOptions, getProducts } from '@/lib/queries'
+import { getSiteContent } from '@/lib/site-settings'
 
 export default async function ShopPage({
   params,
@@ -16,22 +17,23 @@ export default async function ShopPage({
   const dict = getDictionary(lang)
 
   const filters = parseFilters(await searchParams)
-  // Both queries run in the active locale, so titles, descriptions and the
-  // category list come back already translated from Payload.
-  const [products, options] = await Promise.all([
+  // All three run in the active locale, so titles, descriptions, the category
+  // list and the hero copy come back already translated from Payload.
+  const [products, options, site] = await Promise.all([
     getProducts(filters, lang),
     getFilterOptions(lang),
+    getSiteContent(lang),
   ])
 
   return (
     <div>
-      {/* Hero */}
+      {/* Hero — copy comes from Site Settings in the admin panel. */}
       <section className="pt-2 pb-10">
-        <p className="text-xs tracking-[0.2em] text-stone-500 uppercase">{dict.home.eyebrow}</p>
+        <p className="text-xs tracking-[0.2em] text-stone-500 uppercase">{site.hero.eyebrow}</p>
         <h1 className="mt-3 max-w-2xl font-serif text-4xl leading-[1.05] text-stone-900 sm:text-5xl">
-          {dict.home.heading}
+          {site.hero.heading}
         </h1>
-        <p className="mt-4 max-w-xl text-stone-600">{dict.home.subheading}</p>
+        <p className="mt-4 max-w-xl whitespace-pre-line text-stone-600">{site.hero.subheading}</p>
       </section>
 
       {/* Search */}

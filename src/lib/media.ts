@@ -1,4 +1,4 @@
-import type { Product } from '@/payload-types'
+import type { Media, Product } from '@/payload-types'
 import { SERVER_URL } from '@/lib/server-url'
 
 const SERVER_ORIGIN = SERVER_URL.replace(/\/+$/, '')
@@ -23,14 +23,23 @@ export type ResolvedImage = {
   alt: string
   width?: number
   height?: number
+  /**
+   * True for SVG uploads. next/image refuses to run SVG through its optimizer
+   * unless `dangerouslyAllowSVG` is set globally, so callers pass this straight
+   * to the `unoptimized` prop: the file is emitted as a plain <img src>, which
+   * never executes scripts embedded in an SVG. Vector art needs no resizing
+   * anyway, so nothing is lost.
+   */
+  isVector?: boolean
 }
 
 /**
- * A product image is either a full Media object (when the query used depth >= 1)
- * or just its numeric id (depth 0). This narrows it to a usable image, or null.
+ * An upload field holds either a full Media object (when the query used
+ * depth >= 1) or just its numeric id (depth 0), and may be empty. This narrows
+ * whichever it is to a usable image, or null.
  */
 export function resolveImage(
-  image: Product['images'][number] | undefined | null,
+  image: Media | number | undefined | null,
   fallbackAlt = '',
 ): ResolvedImage | null {
   if (image && typeof image === 'object' && typeof image.url === 'string') {
@@ -39,6 +48,7 @@ export function resolveImage(
       alt: image.alt || fallbackAlt,
       width: image.width ?? undefined,
       height: image.height ?? undefined,
+      isVector: image.mimeType === 'image/svg+xml',
     }
   }
   return null

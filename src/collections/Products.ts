@@ -4,10 +4,14 @@ import { slugField } from '../fields/slugField'
 
 export const Products: CollectionConfig = {
   slug: 'products',
+  labels: {
+    singular: { en: 'Product', ar: 'منتج' },
+    plural: { en: 'Products', ar: 'المنتجات' },
+  },
   admin: {
     useAsTitle: 'title',
     defaultColumns: ['title', 'price', 'updatedAt'],
-    group: 'Shop',
+    group: { en: 'Shop', ar: 'المتجر' },
   },
   access: {
     // Anyone can read products (this is a public storefront). Only logged-in
@@ -20,6 +24,7 @@ export const Products: CollectionConfig = {
       type: 'text',
       required: true,
       localized: true, // one title per language
+      label: { en: 'Title', ar: 'الاسم' },
     },
     // Not localized on purpose: a product keeps a single URL in every language
     // (/en/products/x and /ar/products/x), so switching language on a product
@@ -29,8 +34,12 @@ export const Products: CollectionConfig = {
       name: 'description',
       type: 'textarea',
       localized: true,
+      label: { en: 'Description', ar: 'الوصف' },
       admin: {
-        description: 'Shown on the product page. Plain text for now.',
+        description: {
+          en: 'Shown on the product page. Plain text for now.',
+          ar: 'يظهر في صفحة المنتج. نص عادي في الوقت الحالي.',
+        },
       },
     },
     {
@@ -38,8 +47,12 @@ export const Products: CollectionConfig = {
       type: 'number',
       required: true,
       min: 0,
+      label: { en: 'Price', ar: 'السعر' },
       admin: {
-        description: 'Price in USD (e.g. 29.99). We revisit currency units when we add Stripe.',
+        description: {
+          en: 'Price in USD (e.g. 29.99). We revisit currency units when we add Stripe.',
+          ar: 'السعر بالدولار الأمريكي (مثال: 29.99).',
+        },
       },
     },
     {
@@ -48,8 +61,12 @@ export const Products: CollectionConfig = {
       relationTo: 'media',
       hasMany: true, // a product can have several photos
       required: true,
+      label: { en: 'Images', ar: 'الصور' },
       admin: {
-        description: 'Product photos. The first image is used as the main thumbnail.',
+        description: {
+          en: 'Product photos. The first image is used as the main thumbnail.',
+          ar: 'صور المنتج. تُستخدم الصورة الأولى كصورة مصغّرة رئيسية.',
+        },
       },
     },
     {
@@ -57,6 +74,7 @@ export const Products: CollectionConfig = {
       type: 'relationship',
       relationTo: 'categories',
       hasMany: true, // a product can belong to more than one category
+      label: { en: 'Categories', ar: 'الفئات' },
       admin: {
         position: 'sidebar',
       },
@@ -64,15 +82,18 @@ export const Products: CollectionConfig = {
     {
       name: 'variants',
       type: 'array',
-      label: 'Variants',
       minRows: 1,
+      label: { en: 'Variants', ar: 'النسخ' },
+      // `label` names the section; `labels` names each row inside it.
       labels: {
-        singular: 'Variant',
-        plural: 'Variants',
+        singular: { en: 'Variant', ar: 'نسخة' },
+        plural: { en: 'Variants', ar: 'النسخ' },
       },
       admin: {
-        description:
-          'Each row is one buyable size/color combination with its own stock count.',
+        description: {
+          en: 'Each row is one buyable size/color combination with its own stock count.',
+          ar: 'كل صف هو توليفة مقاس/لون قابلة للشراء ولها رصيد مخزون خاص بها.',
+        },
       },
       fields: [
         {
@@ -82,6 +103,7 @@ export const Products: CollectionConfig = {
               name: 'size',
               type: 'select',
               required: true,
+              label: { en: 'Size', ar: 'المقاس' },
               options: [
                 { label: 'XS', value: 'xs' },
                 { label: 'S', value: 's' },
@@ -95,9 +117,12 @@ export const Products: CollectionConfig = {
               name: 'color',
               type: 'text',
               required: true,
+              label: { en: 'Color', ar: 'اللون' },
               admin: {
-                description:
-                  'Canonical English name, e.g. Black, White, Navy. Kept unlocalized so filters, cart lines and Stripe all agree on one value — the storefront translates it for display (see src/i18n/dictionaries).',
+                description: {
+                  en: 'Canonical English name, e.g. Black, White, Navy. Kept unlocalized so filters, cart lines and Stripe all agree on one value — the storefront translates it for display (see src/i18n/dictionaries).',
+                  ar: 'الاسم الإنجليزي المعتمد، مثل Black أو White أو Navy. يبقى بلا ترجمة كي تتفق عوامل التصفية وسطور السلة وStripe على قيمة واحدة — والمتجر يترجمه عند العرض (انظر src/i18n/dictionaries).',
+                },
               },
             },
           ],
@@ -111,15 +136,23 @@ export const Products: CollectionConfig = {
               required: true,
               defaultValue: 0,
               min: 0,
+              label: { en: 'Stock', ar: 'المخزون' },
               admin: {
-                description: 'Units available for this size/color.',
+                description: {
+                  en: 'Units available for this size/color.',
+                  ar: 'عدد القطع المتاحة لهذا المقاس واللون.',
+                },
               },
             },
             {
               name: 'sku',
               type: 'text',
+              label: { en: 'SKU', ar: 'رمز المنتج' },
               admin: {
-                description: 'Optional stock-keeping unit / product code.',
+                description: {
+                  en: 'Optional stock-keeping unit / product code.',
+                  ar: 'رمز تخزين اختياري للمنتج.',
+                },
               },
             },
           ],

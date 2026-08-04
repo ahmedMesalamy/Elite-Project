@@ -8,7 +8,8 @@ import { CartProvider } from '@/components/cart/CartProvider'
 import { I18nProvider } from '@/components/i18n/I18nProvider'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
-import { LOCALES, LOCALE_DIR, getDictionary, isLocale } from '@/i18n'
+import { LOCALES, LOCALE_DIR, isLocale } from '@/i18n'
+import { getSiteContent } from '@/lib/site-settings'
 import '../styles.css'
 
 // Latin: Inter for UI/body, Fraunces (a refined old-style serif) for display.
@@ -45,11 +46,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params
   if (!isLocale(lang)) return {}
-  const dict = getDictionary(lang)
+  // Title and description are editable per language under Site Settings → SEO.
+  const { meta } = await getSiteContent(lang)
 
   return {
-    title: dict.meta.title,
-    description: dict.meta.description,
+    title: meta.title,
+    description: meta.description,
     // Tells search engines these are translations of one another rather than
     // duplicate content, and which one to serve for a given user's language.
     alternates: {
@@ -57,8 +59,8 @@ export async function generateMetadata({
       languages: Object.fromEntries(LOCALES.map((locale) => [locale, `/${locale}`])),
     },
     openGraph: {
-      title: dict.meta.title,
-      description: dict.meta.description,
+      title: meta.title,
+      description: meta.description,
       locale: lang === 'ar' ? 'ar_EG' : 'en_US',
     },
   }

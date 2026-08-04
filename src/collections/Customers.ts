@@ -12,6 +12,10 @@ import {
 // authenticate on the site but never access the /admin panel.
 export const Customers: CollectionConfig = {
   slug: 'customers',
+  labels: {
+    singular: { en: 'Customer', ar: 'عميل' },
+    plural: { en: 'Customers', ar: 'العملاء' },
+  },
   // adds email + password + login/logout/me/forgot-password/reset-password endpoints
   auth: {
     forgotPassword: {
@@ -31,7 +35,7 @@ export const Customers: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'email',
-    group: 'Shop',
+    group: { en: 'Shop', ar: 'المتجر' },
   },
   access: {
     // Anyone can sign up.
@@ -54,8 +58,8 @@ export const Customers: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'firstName', type: 'text' },
-        { name: 'lastName', type: 'text' },
+        { name: 'firstName', type: 'text', label: { en: 'First name', ar: 'الاسم الأول' } },
+        { name: 'lastName', type: 'text', label: { en: 'Last name', ar: 'اسم العائلة' } },
       ],
     },
   ],
