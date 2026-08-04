@@ -1,10 +1,34 @@
 import type { CollectionConfig } from 'payload'
 
+import { withLocale } from '@/i18n/config'
+import {
+  localeFromRequest,
+  resetPasswordEmailHTML,
+  resetPasswordSubject,
+  SERVER_URL,
+} from '@/lib/email'
+
 // Storefront shoppers. Separate from `Users` (admin staff) so customers can
 // authenticate on the site but never access the /admin panel.
 export const Customers: CollectionConfig = {
   slug: 'customers',
-  auth: true, // adds email + password + login/logout/me endpoints
+  // adds email + password + login/logout/me/forgot-password/reset-password endpoints
+  auth: {
+    forgotPassword: {
+      // Customers have no business landing in /admin, which is where Payload's
+      // default reset link points — send them to the storefront form instead,
+      // in whichever language they were browsing.
+      generateEmailSubject: (args) => resetPasswordSubject(localeFromRequest(args?.req)),
+      generateEmailHTML: (args) => {
+        const locale = localeFromRequest(args?.req)
+        const path = withLocale(locale, '/account/reset-password')
+        return resetPasswordEmailHTML({
+          locale,
+          url: `${SERVER_URL}${path}?token=${encodeURIComponent(args?.token ?? '')}`,
+        })
+      },
+    },
+  },
   admin: {
     useAsTitle: 'email',
     group: 'Shop',

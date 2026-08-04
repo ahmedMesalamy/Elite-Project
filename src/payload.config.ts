@@ -11,17 +11,25 @@ import { Categories } from './collections/Categories'
 import { Products } from './collections/Products'
 import { Orders } from './collections/Orders'
 import { Customers } from './collections/Customers'
+import { buildEmailAdapter, SERVER_URL } from './lib/email'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  // Absolute base for links Payload generates outside of a request — most
+  // importantly the password-reset URL in transactional email.
+  serverURL: SERVER_URL,
   admin: {
     user: Users.slug,
     importMap: {
       baseDir: path.resolve(dirname),
     },
   },
+  // Without an email adapter Payload falls back to a console stub that logs
+  // the message instead of sending it, so "forgot password" appears to work
+  // but no mail ever arrives. Configure the SMTP_* env vars to enable it.
+  email: buildEmailAdapter(),
   // Content localization. Fields marked `localized: true` get one value per
   // locale, and the admin panel grows a locale switcher for editing them.
   // `fallback` means an empty Arabic value falls back to the English one, so

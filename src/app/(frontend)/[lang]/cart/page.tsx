@@ -8,6 +8,7 @@ import { useCart } from '@/components/cart/CartProvider'
 import { useI18n } from '@/components/i18n/I18nProvider'
 import { colorLabel } from '@/lib/colors'
 import { formatPrice } from '@/lib/format'
+import { toMediaSrc } from '@/lib/media'
 
 export default function CartPage() {
   const { items, subtotal, updateQuantity, removeItem, hydrated } = useCart()
@@ -48,7 +49,9 @@ export default function CartPage() {
               >
                 {item.image && (
                   <Image
-                    src={item.image.url}
+                    // Bags saved before media URLs were normalised still hold
+                    // absolute ones, so re-normalise on the way out.
+                    src={toMediaSrc(item.image.url)}
                     alt={item.image.alt}
                     fill
                     sizes="96px"

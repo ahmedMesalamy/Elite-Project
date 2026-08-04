@@ -1,4 +1,22 @@
 import type { Product } from '@/payload-types'
+import { SERVER_URL } from '@/lib/server-url'
+
+const SERVER_ORIGIN = SERVER_URL.replace(/\/+$/, '')
+
+/**
+ * Turns a media URL into something `next/image` will accept.
+ *
+ * Payload builds media URLs against its `serverURL`, so they arrive absolute
+ * (`http://localhost:3000/api/media/file/x.png`). next/image treats any
+ * absolute URL as remote and rejects it unless the host is listed in
+ * `images.remotePatterns` — which would mean re-listing every environment's
+ * domain. Stripping our own origin keeps the src a same-origin path, covered
+ * by the `localPatterns` entry in next.config.ts. URLs on any other host (a
+ * CDN or S3 bucket, later) are left untouched and would need remotePatterns.
+ */
+export function toMediaSrc(url: string): string {
+  return url.startsWith(`${SERVER_ORIGIN}/`) ? url.slice(SERVER_ORIGIN.length) : url
+}
 
 export type ResolvedImage = {
   url: string
@@ -17,7 +35,7 @@ export function resolveImage(
 ): ResolvedImage | null {
   if (image && typeof image === 'object' && typeof image.url === 'string') {
     return {
-      url: image.url,
+      url: toMediaSrc(image.url),
       alt: image.alt || fallbackAlt,
       width: image.width ?? undefined,
       height: image.height ?? undefined,

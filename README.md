@@ -27,7 +27,7 @@ An online clothing store built with **Next.js (App Router)** and **Payload CMS 3
 ## Getting started (local)
 
 ```bash
-# 1. Start Postgres (runs in Docker on host port 5433, isolated from other projects)
+# 1. Start Postgres + Mailpit (Docker; Postgres on host port 5433, isolated from other projects)
 docker compose up -d
 
 # 2. Install dependencies (first time only)
@@ -41,6 +41,7 @@ Then open:
 
 - **Storefront:** http://localhost:3000
 - **Admin panel:** http://localhost:3000/admin (create your first admin user on first visit)
+- **Mail inbox:** http://localhost:8025 — every email the app sends in development lands here and nowhere else (see [Email](#email-password-resets))
 
 ### Sample data
 
@@ -61,9 +62,58 @@ Live in `.env` (see `.env.example`):
 | `PAYLOAD_SECRET` | Signs auth tokens. Keep it secret; `.env` is gitignored. |
 | `STRIPE_SECRET_KEY` | Stripe **test** secret key (`sk_test_…`). Required for checkout. |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret from `stripe listen` (`whsec_…`). Required for orders to be marked paid. |
-| `NEXT_PUBLIC_SERVER_URL` | Base URL used to build Stripe redirect URLs (e.g. `http://localhost:3000`). |
+| `NEXT_PUBLIC_SERVER_URL` | Base URL used to build Stripe redirect URLs **and password-reset links** (e.g. `http://localhost:3000`). Must be a URL people can actually reach — not a container hostname. |
+| `SMTP_HOST` / `SMTP_PORT` | Mail server for password-reset email. Defaults target the Mailpit container (`127.0.0.1:1025`). **Without `SMTP_HOST`, no mail is sent at all** — Payload falls back to logging it. |
+| `SMTP_USER` / `SMTP_PASS` | SMTP credentials. Leave empty for Mailpit, which accepts anonymous mail; real providers require them. |
+| `SMTP_FROM_ADDRESS` / `SMTP_FROM_NAME` | The `From:` on outgoing mail. Real providers reject addresses at domains you don't own. |
 
 > **Why port 5433?** The default Postgres port is 5432. This project uses **5433** so its database can run at the same time as other local projects without a port clash.
+
+## Email (password resets)
+
+Password reset is the only mail this app sends, for two separate audiences: admin staff at `/admin/forgot` (link goes to `/admin/reset/…`) and storefront customers at `/[lang]/account/forgot-password` (link goes to `/[lang]/account/reset-password`, in whichever language they were browsing).
+
+### In development, mail never leaves your machine
+
+`docker compose up -d` starts **Mailpit** next to Postgres, and the default `SMTP_HOST=127.0.0.1` / `SMTP_PORT=1025` points at it. Read everything the app sends at **http://localhost:8025**.
+
+> **Waiting for a reset link in Gmail? It will never arrive, and resubmitting the form won't change that.** Nodemailer connects to Mailpit on your own machine; Mailpit swallows the message and files it in its own web inbox. Google is never contacted. Delivery is working perfectly — it's aimed at a local trap on purpose, so development mail can't reach real people by accident. The message you're waiting for is at http://localhost:8025.
+
+Two more things that produce a "nothing was sent" that isn't a bug:
+
+- **Forgot-password always answers `200`,** even for an address with no account, so the form can't be used to probe who has one. The confirmation screen is not proof mail went out.
+- **Admin and customer accounts are separate collections.** An address in `users` is not an account on the storefront, and vice versa — the storefront form only mails addresses in `customers`.
+
+### Sending real mail (Gmail)
+
+Gmail requires an **App Password**; your normal account password will not authenticate.
+
+1. Turn on 2-Step Verification at https://myaccount.google.com/security — Gmail refuses SMTP without it.
+2. Create an App Password at https://myaccount.google.com/apppasswords — you get 16 characters.
+3. Point `.env` at Gmail:
+   ```bash
+   SMTP_HOST=smtp.gmail.com
+   SMTP_PORT=587
+   SMTP_USER=your-address@gmail.com
+   SMTP_PASS=<the 16 characters, no spaces>
+   SMTP_FROM_ADDRESS=your-address@gmail.com   # must be your Gmail address; Gmail
+                                              # rejects mail claiming to be from
+                                              # no-reply@elite-store.local
+   ```
+4. Restart `npm run dev` — env vars are read at startup only.
+
+Don't want to enable 2-Step Verification? **Resend** is easier: a free API key, no phone number, then `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587`, `SMTP_USER=resend`, `SMTP_PASS=<api key>`.
+
+### Locked out of the admin panel
+
+Skip email entirely and set the password directly against the database:
+
+```bash
+npm run admin:password                                  # list admin accounts
+npm run admin:password -- you@example.com 'new-password'  # set one
+```
+
+Local development only — it needs direct DB access and prints the account list.
 
 ## Payments (Stripe, test mode)
 
@@ -84,6 +134,7 @@ How it works: the browser only sends *which variant + quantity* to `/checkout-se
 | `npm run dev` | Start the dev server (Next.js + Payload admin) |
 | `npm run devsafe` | Same, but clears the `.next` cache first |
 | `npm run seed` / `npm run seed:clean` | Add / remove sample products |
+| `npm run admin:password` | List admin accounts; with `-- <email> '<password>'`, set one (email-free recovery) |
 | `npm run generate:types` | Regenerate `src/payload-types.ts` — **run after any schema change** |
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
@@ -106,7 +157,7 @@ src/
   lib/                  # Local API client, queries, cart, filters, formatting, stripe
   payload.config.ts     # registers collections, DB, editor
   payload-types.ts      # auto-generated TypeScript types (do not edit by hand)
-scripts/                # seed.ts / unseed.ts (sample data)
+scripts/                # seed.ts / unseed.ts (sample data), set-admin-password.ts
 ```
 
 ## How data works here

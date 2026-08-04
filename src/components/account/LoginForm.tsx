@@ -56,9 +56,17 @@ export function LoginForm() {
         />
       </div>
       <div>
-        <label htmlFor="password" className="text-sm text-stone-600">
-          {dict.account.password}
-        </label>
+        <div className="flex items-baseline justify-between gap-2">
+          <label htmlFor="password" className="text-sm text-stone-600">
+            {dict.account.password}
+          </label>
+          <Link
+            href={href('/account/forgot-password')}
+            className="text-xs text-stone-500 underline underline-offset-4 hover:text-stone-900"
+          >
+            {dict.account.forgotPassword}
+          </Link>
+        </div>
         <input
           id="password"
           type="password"

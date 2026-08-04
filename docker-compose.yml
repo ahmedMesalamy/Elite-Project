@@ -14,5 +14,14 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
 
+  # Catches outgoing mail in development so password-reset links are readable
+  # without wiring up a real provider. Nothing is ever delivered onward.
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - '1025:1025' # SMTP — point SMTP_HOST/SMTP_PORT here
+      - '8025:8025' # web inbox — http://localhost:8025
+
 volumes:
   pgdata:
