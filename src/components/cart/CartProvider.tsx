@@ -1,6 +1,14 @@
 'use client'
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react'
 
 import type { CartItem } from '@/lib/cart-types'
 
@@ -45,7 +53,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     if (hydrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(items))
   }, [items, hydrated])
 
-  function addItem(item: CartItem) {
+  // Every updater below goes through the functional form of setItems, so none of
+  // them close over `items` and all four keep a stable identity for the life of
+  // the provider. That matters twice over: consumers can list them in effect
+  // dependencies honestly, and the memoised context value stays referentially
+  // equal so a re-render here doesn't cascade into every component using useCart.
+  const addItem = useCallback((item: CartItem) => {
     setItems((prev) => {
       const existing = prev.find((line) => line.lineId === item.lineId)
       if (existing) {
@@ -57,13 +70,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       }
       return [...prev, { ...item, quantity: Math.min(item.quantity, item.maxStock) }]
     })
-  }
+  }, [])
 
-  function removeItem(lineId: string) {
+  const removeItem = useCallback((lineId: string) => {
     setItems((prev) => prev.filter((line) => line.lineId !== lineId))
-  }
+  }, [])
 
-  function updateQuantity(lineId: string, quantity: number) {
+  const updateQuantity = useCallback((lineId: string, quantity: number) => {
     setItems((prev) =>
       prev.map((line) =>
         line.lineId === lineId
@@ -71,11 +84,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
           : line,
       ),
     )
-  }
+  }, [])
 
-  function clear() {
+  const clear = useCallback(() => {
     setItems([])
-  }
+  }, [])
 
   const count = useMemo(() => items.reduce((sum, line) => sum + line.quantity, 0), [items])
   const subtotal = useMemo(
@@ -83,16 +96,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
     [items],
   )
 
-  const value: CartContextValue = {
-    items,
-    count,
-    subtotal,
-    hydrated,
-    addItem,
-    removeItem,
-    updateQuantity,
-    clear,
-  }
+  const value = useMemo<CartContextValue>(
+    () => ({ items, count, subtotal, hydrated, addItem, removeItem, updateQuantity, clear }),
+    [items, count, subtotal, hydrated, addItem, removeItem, updateQuantity, clear],
+  )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

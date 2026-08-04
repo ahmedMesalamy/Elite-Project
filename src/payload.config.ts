@@ -29,11 +29,19 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     components: {
+      // Top-right of every admin view. Payload supports light and dark out of
+      // the box (`theme` below) but only exposes the choice on the account
+      // screen; this puts it one click away, matching the storefront header.
+      actions: ['/components/admin/ThemeToggle#AdminThemeToggle'],
       // Ties the panel's interface language to the locale switcher, so staff
       // have one language control rather than two. See the component for why
       // this needs a cookie plus a refresh rather than plain client state.
       providers: ['/components/admin/AdminLanguageSync#AdminLanguageSync'],
     },
+    // The default, spelled out: staff pick light, dark, or follow the OS.
+    // Setting this to 'light' or 'dark' would pin the panel and hide the
+    // toggle above.
+    theme: 'all',
   },
   // Without an email adapter Payload falls back to a console stub that logs
   // the message instead of sending it, so "forgot password" appears to work

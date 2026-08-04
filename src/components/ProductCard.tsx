@@ -6,34 +6,53 @@ import type { Product } from '@/payload-types'
 import { formatPrice } from '@/lib/format'
 import { getFirstImage } from '@/lib/media'
 
-export function ProductCard({ product, lang }: { product: Product; lang: Locale }) {
+export function ProductCard({
+  product,
+  lang,
+  priority = false,
+}: {
+  product: Product
+  lang: Locale
+  /**
+   * Set on the cards in the first grid row. One of those images is the Largest
+   * Contentful Paint on the shop page, and Next.js lazy-loads `fill` images by
+   * default — which delays the very thing the page is measured on, and logs a
+   * warning saying so. Everything below the fold keeps the lazy default.
+   */
+  priority?: boolean
+}) {
   const image = getFirstImage(product)
   const colorCount = new Set((product.variants ?? []).map((variant) => variant.color)).size
   const dict = getDictionary(lang)
 
   return (
     <Link href={withLocale(lang, `/products/${product.slug}`)} className="group block">
-      <div className="relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100">
+      <div className="relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100 dark:bg-stone-900">
         {image ? (
           <Image
             src={image.url}
             alt={image.alt}
             fill
             sizes="(min-width: 1280px) 22vw, (min-width: 640px) 30vw, 50vw"
+            priority={priority}
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-stone-400">
+          <div className="flex h-full items-center justify-center text-sm text-stone-400 dark:text-antique">
             {dict.common.noImage}
           </div>
         )}
       </div>
       <div className="mt-3 flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-medium text-stone-900">{product.title}</h3>
-        <p className="shrink-0 text-sm text-stone-600">{formatPrice(product.price, lang)}</p>
+        <h3 className="text-sm font-medium text-stone-900 dark:text-stone-100">{product.title}</h3>
+        <p className="shrink-0 text-sm text-stone-600 dark:text-antique">
+          {formatPrice(product.price, lang)}
+        </p>
       </div>
       {colorCount > 0 && (
-        <p className="mt-0.5 text-xs text-stone-400">{dict.product.colorCount(colorCount)}</p>
+        <p className="mt-0.5 text-xs text-stone-400 dark:text-antique">
+          {dict.product.colorCount(colorCount)}
+        </p>
       )}
     </Link>
   )

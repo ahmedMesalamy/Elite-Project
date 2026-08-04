@@ -26,15 +26,19 @@ export function LanguageSwitcher() {
         const path = switchLocalePath(pathname, target)
         return (
           <span key={target} className="flex items-center gap-1.5">
-            {index > 0 && <span aria-hidden className="text-stone-300">/</span>}
+            {index > 0 && (
+              <span aria-hidden className="text-stone-300 dark:text-antique">
+                /
+              </span>
+            )}
             <Link
               href={query ? `${path}?${query}` : path}
               hrefLang={target}
               aria-current={active ? 'true' : undefined}
               className={
                 active
-                  ? 'font-medium text-stone-900'
-                  : 'text-stone-500 transition-colors hover:text-stone-900'
+                  ? 'font-medium text-stone-900 dark:text-stone-100'
+                  : 'text-stone-500 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100'
               }
             >
               {LOCALE_LABELS[target]}

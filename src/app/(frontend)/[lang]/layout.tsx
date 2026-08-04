@@ -8,6 +8,8 @@ import { CartProvider } from '@/components/cart/CartProvider'
 import { I18nProvider } from '@/components/i18n/I18nProvider'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
+import { ThemeScript } from '@/components/theme/ThemeScript'
+import { THEME_COLORS } from '@/components/theme/theme'
 import { LOCALES, LOCALE_DIR, isLocale } from '@/i18n'
 import { getSiteContent } from '@/lib/site-settings'
 import '../styles.css'
@@ -80,8 +82,20 @@ export default async function RootLayout({
   if (!isLocale(lang)) notFound()
 
   return (
-    <html lang={lang} dir={LOCALE_DIR[lang]} className={FONT_VARIABLES}>
-      <body className="flex min-h-screen flex-col bg-white font-sans text-stone-900 antialiased">
+    // ThemeScript stamps `data-theme` onto this element before React hydrates,
+    // so the server markup and the live DOM legitimately differ — that is the
+    // whole point of it. suppressHydrationWarning silences the resulting notice
+    // on <html> only; it does not extend to anything rendered below.
+    <html lang={lang} dir={LOCALE_DIR[lang]} className={FONT_VARIABLES} suppressHydrationWarning>
+      <head>
+        {/* Declared here rather than via `viewport.themeColor` so ThemeScript
+            has a tag to rewrite: the metadata API can only express the OS
+            preference, which would leave mobile browser chrome light while the
+            page next to it is dark. */}
+        <meta name="theme-color" content={THEME_COLORS.light} />
+        <ThemeScript />
+      </head>
+      <body className="flex min-h-screen flex-col bg-white font-sans text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
         <I18nProvider locale={lang}>
           <CartProvider>
             <AnnouncementBar lang={lang} />

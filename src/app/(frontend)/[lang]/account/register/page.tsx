@@ -19,10 +19,12 @@ export default async function RegisterPage({ params }: Params) {
 
   return (
     <div className="mx-auto max-w-sm py-8">
-      <h1 className="text-center font-serif text-3xl text-stone-900">
+      <h1 className="text-center font-serif text-3xl text-stone-900 dark:text-stone-50">
         {dict.account.registerTitle}
       </h1>
-      <p className="mt-2 mb-8 text-center text-sm text-stone-500">{dict.account.registerSubtitle}</p>
+      <p className="mt-2 mb-8 text-center text-sm text-stone-500 dark:text-antique">
+        {dict.account.registerSubtitle}
+      </p>
       <RegisterForm />
     </div>
   )

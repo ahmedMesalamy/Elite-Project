@@ -1,0 +1,33 @@
+/* Styles for our own admin-panel components. Everything here is expressed in
+   Payload's CSS variables (`--theme-elevation-*`, `--base`, …) rather than
+   fixed colours, so it re-themes along with the panel instead of having to
+   duplicate a light and a dark rule for each declaration. */
+
+/* The header theme switch — see src/components/admin/ThemeToggle.tsx. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: calc(var(--base) * 1.4);
+  height: calc(var(--base) * 1.4);
+  padding: 0;
+  border: none;
+  border-radius: 100%;
+  background: transparent;
+  color: var(--theme-elevation-600);
+  cursor: pointer;
+  transition:
+    background-color 100ms ease,
+    color 100ms ease;
+
+  &:hover {
+    background: var(--theme-elevation-100);
+    color: var(--theme-elevation-1000);
+  }
+
+  &:focus-visible {
+    outline: var(--accessibility-outline);
+    outline-offset: var(--accessibility-outline-offset);
+  }
+}

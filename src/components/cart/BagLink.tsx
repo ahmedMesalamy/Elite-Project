@@ -11,7 +11,10 @@ export function BagLink() {
   const { dict, href } = useI18n()
 
   return (
-    <Link href={href('/cart')} className="text-stone-600 transition-colors hover:text-stone-900">
+    <Link
+      href={href('/cart')}
+      className="text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
+    >
       {dict.nav.bag}
       {hydrated && count > 0 ? ` (${count})` : ''}
     </Link>

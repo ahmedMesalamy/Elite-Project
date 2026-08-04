@@ -18,31 +18,34 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start"
   },
   "dependencies": {
-    "@payloadcms/db-postgres": "3.85.2",
-    "@payloadcms/email-nodemailer": "^3.85.2",
-    "@payloadcms/next": "3.85.2",
-    "@payloadcms/richtext-lexical": "3.85.2",
-    "@payloadcms/ui": "3.85.2",
+    "@payloadcms/db-postgres": "3.87.0",
+    "@payloadcms/email-nodemailer": "^3.87.0",
+    "@payloadcms/next": "3.87.0",
+    "@payloadcms/richtext-lexical": "3.87.0",
+    "@payloadcms/ui": "3.87.0",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
     "graphql": "^16.8.1",
-    "next": "16.2.6",
-    "payload": "3.85.2",
-    "react": "19.2.6",
-    "react-dom": "19.2.6",
-    "sharp": "0.34.2",
-    "stripe": "^22.3.0"
+    "next": "16.3.0",
+    "payload": "3.87.0",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "sharp": "0.35.3",
+    "stripe": "^22.4.0"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "22.19.9",
-    "@types/react": "19.2.14",
-    "@types/react-dom": "19.2.3",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
     "eslint": "^9.16.0",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.3.0",
     "prettier": "^3.4.2",
     "tailwindcss": "^4",
-    "typescript": "5.7.3"
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "undici": "^7.29.0"
   },
   "engines": {
     "node": "^18.20.2 || >=20.9.0"

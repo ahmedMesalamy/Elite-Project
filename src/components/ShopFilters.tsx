@@ -29,14 +29,14 @@ export function ShopFilters({
 
   return (
     <aside className="mb-10 lg:mb-0">
-      <div className="flex items-center justify-between border-b border-stone-200 pb-3">
-        <h2 className="text-sm font-medium tracking-wide text-stone-900 uppercase">
+      <div className="flex items-center justify-between border-b border-stone-200 pb-3 dark:border-stone-800">
+        <h2 className="text-sm font-medium tracking-wide text-stone-900 uppercase dark:text-stone-100">
           {dict.filters.heading}
         </h2>
         {hasAnyFilter(filters) && (
           <Link
             href={withLocale(lang)}
-            className="text-xs text-stone-500 underline underline-offset-4 hover:text-stone-900"
+            className="text-xs text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
           >
             {dict.filters.clear}
           </Link>
@@ -54,8 +54,8 @@ export function ShopFilters({
                   scroll={false}
                   className={`text-sm transition-colors ${
                     active
-                      ? 'font-medium text-stone-900 underline underline-offset-4'
-                      : 'text-stone-600 hover:text-stone-900'
+                      ? 'font-medium text-stone-900 underline underline-offset-4 dark:text-stone-100'
+                      : 'text-stone-600 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100'
                   }`}
                 >
                   {category.title}
@@ -81,8 +81,8 @@ export function ShopFilters({
                   data-bidi="isolate"
                   className={`flex h-9 min-w-9 items-center justify-center rounded-sm border px-2 text-xs uppercase transition ${
                     active
-                      ? 'border-stone-900 bg-stone-900 text-white'
-                      : 'border-stone-300 text-stone-700 hover:border-stone-900'
+                      ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+                      : 'border-stone-300 text-stone-700 hover:border-stone-900 dark:border-stone-500 dark:text-stone-300 dark:hover:border-stone-200'
                   }`}
                 >
                   {size}
@@ -107,12 +107,12 @@ export function ShopFilters({
                   scroll={false}
                   className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs transition ${
                     active
-                      ? 'border-stone-900 text-stone-900'
-                      : 'border-stone-200 text-stone-600 hover:border-stone-400'
+                      ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100'
+                      : 'border-stone-200 text-stone-600 hover:border-stone-400 dark:border-stone-500 dark:text-antique dark:hover:border-stone-300'
                   }`}
                 >
                   <span
-                    className="h-3 w-3 rounded-full ring-1 ring-stone-300/60"
+                    className="h-3 w-3 rounded-full ring-1 ring-stone-300/60 dark:ring-stone-500/60"
                     style={{ backgroundColor: colorToHex(color) }}
                   />
                   {colorLabel(color, lang)}
@@ -129,7 +129,9 @@ export function ShopFilters({
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mt-6">
-      <h3 className="mb-3 text-xs font-medium tracking-wide text-stone-400 uppercase">{title}</h3>
+      <h3 className="mb-3 text-xs font-medium tracking-wide text-stone-400 dark:text-antique uppercase">
+        {title}
+      </h3>
       {children}
     </div>
   )

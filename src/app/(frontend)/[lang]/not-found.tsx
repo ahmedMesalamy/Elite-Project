@@ -12,10 +12,12 @@ export default function NotFound() {
 
   return (
     <div className="py-24 text-center">
-      <h1 className="font-serif text-4xl text-stone-900">{dict.meta.notFound}</h1>
+      <h1 className="font-serif text-4xl text-stone-900 dark:text-stone-50">
+        {dict.meta.notFound}
+      </h1>
       <Link
         href={href()}
-        className="mt-8 inline-block rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800"
+        className="mt-8 inline-block rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
       >
         {dict.common.continueShopping}
       </Link>

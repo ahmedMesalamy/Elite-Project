@@ -21,6 +21,16 @@ export const en = {
     bag: 'Bag',
     language: 'Language',
   },
+  theme: {
+    // One button cycling through all three, so the label names the action
+    // rather than the destination.
+    label: 'Change theme',
+    system: 'System',
+    light: 'Light',
+    dark: 'Dark',
+    // Read out by screen readers after each press — the icon alone says nothing.
+    announce: (mode: string) => `Theme: ${mode}`,
+  },
   home: {
     eyebrow: 'New Season',
     heading: 'Wardrobe essentials, made to last.',

@@ -7,7 +7,7 @@ import { useState, type FormEvent } from 'react'
 import { useI18n } from '@/components/i18n/I18nProvider'
 
 const fieldClass =
-  'w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none'
+  'w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none dark:border-stone-500 dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-200'
 
 export function ResetPasswordForm() {
   const router = useRouter()
@@ -22,10 +22,10 @@ export function ResetPasswordForm() {
   if (!token) {
     return (
       <div className="space-y-6 text-center">
-        <p className="text-sm text-red-600">{dict.account.resetTokenMissing}</p>
+        <p className="text-sm text-red-600 dark:text-red-400">{dict.account.resetTokenMissing}</p>
         <Link
           href={href('/account/forgot-password')}
-          className="inline-block text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900"
+          className="inline-block text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
         >
           {dict.account.requestNewLink}
         </Link>
@@ -64,7 +64,7 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="password" className="text-sm text-stone-600">
+        <label htmlFor="password" className="text-sm text-stone-600 dark:text-antique">
           {dict.account.newPassword}
         </label>
         <input
@@ -78,10 +78,10 @@ export function ResetPasswordForm() {
           dir="ltr"
           className={`mt-1 ${fieldClass}`}
         />
-        <p className="mt-1 text-xs text-stone-400">{dict.account.passwordHint}</p>
+        <p className="mt-1 text-xs text-stone-400 dark:text-antique">{dict.account.passwordHint}</p>
       </div>
       <div>
-        <label htmlFor="confirmPassword" className="text-sm text-stone-600">
+        <label htmlFor="confirmPassword" className="text-sm text-stone-600 dark:text-antique">
           {dict.account.confirmPassword}
         </label>
         <input
@@ -97,20 +97,20 @@ export function ResetPasswordForm() {
         />
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:opacity-60"
+        className="w-full rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:enabled:hover:bg-white"
       >
         {loading ? dict.account.updatingPassword : dict.account.updatePassword}
       </button>
 
-      <p className="text-center text-sm text-stone-500">
+      <p className="text-center text-sm text-stone-500 dark:text-antique">
         <Link
           href={href('/account/login')}
-          className="underline underline-offset-4 hover:text-stone-900"
+          className="underline underline-offset-4 hover:text-stone-900 dark:hover:text-stone-100"
         >
           {dict.account.backToSignIn}
         </Link>

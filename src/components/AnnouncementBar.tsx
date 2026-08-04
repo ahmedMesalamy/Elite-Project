@@ -9,7 +9,10 @@ export async function AnnouncementBar({ lang }: { lang: Locale }) {
   if (!announcement) return null
 
   return (
-    <div className="bg-stone-900 text-stone-100">
+    // The dark strip needs no dark-mode counterpart: against a stone-950 page it
+    // reads as one step of elevation instead of a contrast band. Only the text
+    // softens, so it stops competing with the headings below it.
+    <div className="bg-stone-900 text-stone-100 dark:text-stone-300">
       <p className="mx-auto max-w-6xl px-4 py-2 text-center text-xs tracking-wide sm:px-6 lg:px-8">
         {announcement}
       </p>

@@ -7,7 +7,7 @@ import { useState, type FormEvent } from 'react'
 import { useI18n } from '@/components/i18n/I18nProvider'
 
 const fieldClass =
-  'w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none'
+  'w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none dark:border-stone-500 dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-200'
 
 export function RegisterForm() {
   const router = useRouter()
@@ -51,7 +51,7 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="firstName" className="text-sm text-stone-600">
+        <label htmlFor="firstName" className="text-sm text-stone-600 dark:text-antique">
           {dict.account.firstName}
         </label>
         <input
@@ -63,7 +63,7 @@ export function RegisterForm() {
         />
       </div>
       <div>
-        <label htmlFor="email" className="text-sm text-stone-600">
+        <label htmlFor="email" className="text-sm text-stone-600 dark:text-antique">
           {dict.account.email}
         </label>
         <input
@@ -79,7 +79,7 @@ export function RegisterForm() {
         />
       </div>
       <div>
-        <label htmlFor="password" className="text-sm text-stone-600">
+        <label htmlFor="password" className="text-sm text-stone-600 dark:text-antique">
           {dict.account.password}
         </label>
         <input
@@ -92,24 +92,24 @@ export function RegisterForm() {
           dir="ltr"
           className={`mt-1 ${fieldClass}`}
         />
-        <p className="mt-1 text-xs text-stone-400">{dict.account.passwordHint}</p>
+        <p className="mt-1 text-xs text-stone-400 dark:text-antique">{dict.account.passwordHint}</p>
       </div>
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:opacity-60"
+        className="w-full rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:enabled:hover:bg-white"
       >
         {loading ? dict.account.creatingAccount : dict.account.registerTitle}
       </button>
 
-      <p className="text-center text-sm text-stone-500">
+      <p className="text-center text-sm text-stone-500 dark:text-antique">
         {dict.account.haveAccount}{' '}
         <Link
           href={href('/account/login')}
-          className="underline underline-offset-4 hover:text-stone-900"
+          className="underline underline-offset-4 hover:text-stone-900 dark:hover:text-stone-100"
         >
           {dict.account.signInTitle}
         </Link>

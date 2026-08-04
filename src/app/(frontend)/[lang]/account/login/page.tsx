@@ -20,8 +20,12 @@ export default async function LoginPage({ params }: Params) {
 
   return (
     <div className="mx-auto max-w-sm py-8">
-      <h1 className="text-center font-serif text-3xl text-stone-900">{dict.account.signInTitle}</h1>
-      <p className="mt-2 mb-8 text-center text-sm text-stone-500">{dict.account.signInSubtitle}</p>
+      <h1 className="text-center font-serif text-3xl text-stone-900 dark:text-stone-50">
+        {dict.account.signInTitle}
+      </h1>
+      <p className="mt-2 mb-8 text-center text-sm text-stone-500 dark:text-antique">
+        {dict.account.signInSubtitle}
+      </p>
       <LoginForm />
     </div>
   )

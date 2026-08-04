@@ -2,13 +2,7 @@
 
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
 
-import {
-  type Dictionary,
-  type Locale,
-  LOCALE_DIR,
-  getDictionary,
-  withLocale,
-} from '@/i18n'
+import { type Dictionary, type Locale, LOCALE_DIR, getDictionary, withLocale } from '@/i18n'
 
 type I18nValue = {
   locale: Locale

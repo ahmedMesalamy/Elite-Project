@@ -29,15 +29,19 @@ export default async function ShopPage({
     <div>
       {/* Hero — copy comes from Site Settings in the admin panel. */}
       <section className="pt-2 pb-10">
-        <p className="text-xs tracking-[0.2em] text-stone-500 uppercase">{site.hero.eyebrow}</p>
-        <h1 className="mt-3 max-w-2xl font-serif text-4xl leading-[1.05] text-stone-900 sm:text-5xl">
+        <p className="text-xs tracking-[0.2em] text-stone-500 uppercase dark:text-antique">
+          {site.hero.eyebrow}
+        </p>
+        <h1 className="mt-3 max-w-2xl font-serif text-4xl leading-[1.05] text-stone-900 sm:text-5xl dark:text-stone-50">
           {site.hero.heading}
         </h1>
-        <p className="mt-4 max-w-xl whitespace-pre-line text-stone-600">{site.hero.subheading}</p>
+        <p className="mt-4 max-w-xl whitespace-pre-line text-stone-600 dark:text-stone-300">
+          {site.hero.subheading}
+        </p>
       </section>
 
       {/* Search */}
-      <div className="border-t border-stone-200 pt-8">
+      <div className="border-t border-stone-200 pt-8 dark:border-stone-800">
         <SearchBar />
       </div>
 
@@ -46,21 +50,30 @@ export default async function ShopPage({
         <ShopFilters filters={filters} options={options} lang={lang} />
 
         <div>
-          <div className="flex items-baseline justify-between border-b border-stone-200 pb-3">
-            <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase">
+          <div className="flex items-baseline justify-between border-b border-stone-200 pb-3 dark:border-stone-800">
+            <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
               {filters.search ? dict.home.resultsFor(filters.search) : dict.home.allProducts}
             </h2>
-            <p className="text-sm text-stone-500">{dict.home.itemCount(products.length)}</p>
+            <p className="text-sm text-stone-500 dark:text-antique">
+              {dict.home.itemCount(products.length)}
+            </p>
           </div>
 
           {products.length === 0 ? (
-            <p className="py-24 text-center text-stone-500">
+            <p className="py-24 text-center text-stone-500 dark:text-antique">
               {filters.search ? dict.home.emptySearch : dict.home.emptyFilters}
             </p>
           ) : (
             <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 xl:grid-cols-4">
-              {products.map((product) => (
-                <ProductCard key={product.id} product={product} lang={lang} />
+              {products.map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  lang={lang}
+                  // The widest breakpoint shows four per row; eagerly loading
+                  // that many covers the fold without preloading the whole grid.
+                  priority={index < 4}
+                />
               ))}
             </div>
           )}

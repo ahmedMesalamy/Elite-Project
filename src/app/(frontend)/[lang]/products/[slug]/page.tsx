@@ -53,8 +53,8 @@ export default async function ProductPage({ params }: Params) {
   return (
     <div>
       {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-2 text-xs text-stone-500">
-        <Link href={withLocale(lang)} className="hover:text-stone-900">
+      <nav className="mb-6 flex items-center gap-2 text-xs text-stone-500 dark:text-antique">
+        <Link href={withLocale(lang)} className="hover:text-stone-900 dark:hover:text-stone-100">
           {dict.product.home}
         </Link>
         {category && (
@@ -62,14 +62,14 @@ export default async function ProductPage({ params }: Params) {
             <span aria-hidden>/</span>
             <Link
               href={`${withLocale(lang)}?category=${category.slug}`}
-              className="hover:text-stone-900"
+              className="hover:text-stone-900 dark:hover:text-stone-100"
             >
               {category.title}
             </Link>
           </>
         )}
         <span aria-hidden>/</span>
-        <span className="text-stone-900">{product.title}</span>
+        <span className="text-stone-900 dark:text-stone-100">{product.title}</span>
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
@@ -79,7 +79,7 @@ export default async function ProductPage({ params }: Params) {
             images.map((image, i) => (
               <div
                 key={i}
-                className={`relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100 ${
+                className={`relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100 dark:bg-stone-900 ${
                   i === 0 ? 'sm:col-span-2 lg:col-span-1' : ''
                 }`}
               >
@@ -94,7 +94,7 @@ export default async function ProductPage({ params }: Params) {
               </div>
             ))
           ) : (
-            <div className="flex aspect-4/5 items-center justify-center rounded-sm bg-stone-100 text-stone-400">
+            <div className="flex aspect-4/5 items-center justify-center rounded-sm bg-stone-100 text-stone-400 dark:text-antique dark:bg-stone-900">
               {dict.common.noImage}
             </div>
           )}
@@ -103,15 +103,21 @@ export default async function ProductPage({ params }: Params) {
         {/* Details */}
         <div className="lg:sticky lg:top-28 lg:self-start">
           {category && (
-            <p className="text-xs tracking-[0.2em] text-stone-500 uppercase">{category.title}</p>
+            <p className="text-xs tracking-[0.2em] text-stone-500 uppercase dark:text-antique">
+              {category.title}
+            </p>
           )}
-          <h1 className="mt-2 font-serif text-3xl leading-tight text-stone-900 sm:text-4xl">
+          <h1 className="mt-2 font-serif text-3xl leading-tight text-stone-900 sm:text-4xl dark:text-stone-50">
             {product.title}
           </h1>
-          <p className="mt-4 text-lg text-stone-900">{formatPrice(product.price, lang)}</p>
+          <p className="mt-4 text-lg text-stone-900 dark:text-stone-100">
+            {formatPrice(product.price, lang)}
+          </p>
 
           {product.description && (
-            <p className="mt-6 max-w-prose leading-relaxed text-stone-600">{product.description}</p>
+            <p className="mt-6 max-w-prose leading-relaxed text-stone-600 dark:text-stone-300">
+              {product.description}
+            </p>
           )}
 
           <AddToCart
@@ -125,7 +131,9 @@ export default async function ProductPage({ params }: Params) {
             colors={colors}
           />
 
-          <p className="mt-4 text-center text-xs text-stone-400">{dict.product.shippingNote}</p>
+          <p className="mt-4 text-center text-xs text-stone-400 dark:text-antique">
+            {dict.product.shippingNote}
+          </p>
         </div>
       </div>
     </div>

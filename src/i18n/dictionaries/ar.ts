@@ -51,6 +51,13 @@ export const ar = {
     bag: 'الحقيبة',
     language: 'اللغة',
   },
+  theme: {
+    label: 'تغيير المظهر',
+    system: 'حسب النظام',
+    light: 'فاتح',
+    dark: 'داكن',
+    announce: (mode: string) => `المظهر: ${mode}`,
+  },
   home: {
     eyebrow: 'موسم جديد',
     heading: 'أساسيات خزانتك، صُنعت لتدوم.',

@@ -29,8 +29,10 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
     <div className="mx-auto max-w-3xl">
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="font-serif text-3xl text-stone-900">{dict.account.heading}</h1>
-          <p className="mt-2 text-stone-600">
+          <h1 className="font-serif text-3xl text-stone-900 dark:text-stone-50">
+            {dict.account.heading}
+          </h1>
+          <p className="mt-2 text-stone-600 dark:text-stone-300">
             {dict.account.signedInAs} {customer.firstName ? `${customer.firstName} · ` : ''}
             <span dir="ltr">{customer.email}</span>
           </p>
@@ -38,26 +40,33 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
         <LogoutButton />
       </div>
 
-      <h2 className="mt-12 text-sm font-medium tracking-wide text-stone-500 uppercase">
+      <h2 className="mt-12 text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
         {dict.account.orderHistory}
       </h2>
 
       {orders.length === 0 ? (
-        <p className="mt-4 text-stone-500">{dict.account.noOrders}</p>
+        <p className="mt-4 text-stone-500 dark:text-antique">{dict.account.noOrders}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-stone-200 border-y border-stone-200">
+        <ul className="mt-4 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
           {orders.map((order) => {
-            const itemCount = (order.items ?? []).reduce((sum, item) => sum + (item.quantity ?? 0), 0)
+            const itemCount = (order.items ?? []).reduce(
+              (sum, item) => sum + (item.quantity ?? 0),
+              0,
+            )
             return (
               <li key={order.id} className="flex items-center justify-between py-4">
                 <div>
-                  <p className="font-medium text-stone-900">{dict.account.orderNumber(order.id)}</p>
-                  <p className="mt-1 text-sm text-stone-500">
+                  <p className="font-medium text-stone-900 dark:text-stone-100">
+                    {dict.account.orderNumber(order.id)}
+                  </p>
+                  <p className="mt-1 text-sm text-stone-500 dark:text-antique">
                     {formatDate(order.createdAt, lang)} · {dict.account.itemCount(itemCount)} ·{' '}
                     {statusLabel(dict, order.status)}
                   </p>
                 </div>
-                <p className="text-stone-900">{formatPrice(order.total, lang)}</p>
+                <p className="text-stone-900 dark:text-stone-100">
+                  {formatPrice(order.total, lang)}
+                </p>
               </li>
             )
           })}

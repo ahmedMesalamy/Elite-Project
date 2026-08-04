@@ -22,7 +22,16 @@ type Props = {
   colors: string[]
 }
 
-export function AddToCart({ productId, slug, title, price, image, variants, sizes, colors }: Props) {
+export function AddToCart({
+  productId,
+  slug,
+  title,
+  price,
+  image,
+  variants,
+  sizes,
+  colors,
+}: Props) {
   const { addItem } = useCart()
   const { dict, locale, href } = useI18n()
   const [size, setSize] = useState<string | null>(null)
@@ -31,9 +40,7 @@ export function AddToCart({ productId, slug, title, price, image, variants, size
 
   // The exact variant for the current size+color, if one exists.
   const selected =
-    size && color
-      ? (variants.find((v) => v.size === size && v.color === color) ?? null)
-      : null
+    size && color ? (variants.find((v) => v.size === size && v.color === color) ?? null) : null
   const canAdd = Boolean(selected && selected.stock > 0)
 
   // Enable a size only if some in-stock variant has it (given any chosen color).
@@ -55,7 +62,9 @@ export function AddToCart({ productId, slug, title, price, image, variants, size
   }
 
   if (variants.length === 0) {
-    return <p className="mt-8 text-sm text-stone-500">{dict.product.noVariants}</p>
+    return (
+      <p className="mt-8 text-sm text-stone-500 dark:text-antique">{dict.product.noVariants}</p>
+    )
   }
 
   function handleAdd() {
@@ -81,7 +90,7 @@ export function AddToCart({ productId, slug, title, price, image, variants, size
     <div>
       {sizes.length > 0 && (
         <div className="mt-8">
-          <h2 className="text-xs font-medium tracking-wide text-stone-500 uppercase">
+          <h2 className="text-xs font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
             {dict.product.size}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -97,9 +106,9 @@ export function AddToCart({ productId, slug, title, price, image, variants, size
                   data-bidi="isolate"
                   className={`flex h-10 min-w-10 items-center justify-center rounded-sm border px-3 text-sm uppercase transition ${
                     active
-                      ? 'border-stone-900 bg-stone-900 text-white'
-                      : 'border-stone-300 text-stone-800 hover:border-stone-900'
-                  } ${disabled ? 'cursor-not-allowed text-stone-300 line-through hover:border-stone-300' : ''}`}
+                      ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
+                      : 'border-stone-300 text-stone-800 hover:border-stone-900 dark:border-stone-500 dark:text-stone-200 dark:hover:border-stone-200'
+                  } ${disabled ? 'cursor-not-allowed text-stone-300 line-through hover:border-stone-300 dark:text-stone-600 dark:hover:border-stone-500' : ''}`}
                 >
                   {s}
                 </button>
@@ -111,7 +120,7 @@ export function AddToCart({ productId, slug, title, price, image, variants, size
 
       {colors.length > 0 && (
         <div className="mt-6">
-          <h2 className="text-xs font-medium tracking-wide text-stone-500 uppercase">
+          <h2 className="text-xs font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
             {dict.product.color}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -126,12 +135,12 @@ export function AddToCart({ productId, slug, title, price, image, variants, size
                   onClick={() => pickColor(active ? null : c)}
                   className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${
                     active
-                      ? 'border-stone-900 text-stone-900'
-                      : 'border-stone-200 text-stone-700 hover:border-stone-400'
+                      ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100'
+                      : 'border-stone-200 text-stone-700 hover:border-stone-400 dark:border-stone-500 dark:text-stone-300 dark:hover:border-stone-300'
                   } ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}
                 >
                   <span
-                    className="h-3.5 w-3.5 rounded-full ring-1 ring-stone-300/60"
+                    className="h-3.5 w-3.5 rounded-full ring-1 ring-stone-300/60 dark:ring-stone-500/60"
                     style={{ backgroundColor: colorToHex(c) }}
                   />
                   {colorLabel(c, locale)}
@@ -144,17 +153,21 @@ export function AddToCart({ productId, slug, title, price, image, variants, size
 
       {/* Contextual hint about the current selection. */}
       {size && color && !canAdd && (
-        <p className="mt-6 text-sm text-amber-700">{dict.product.soldOutCombo}</p>
+        <p className="mt-6 text-sm text-amber-700 dark:text-amber-400">
+          {dict.product.soldOutCombo}
+        </p>
       )}
       {canAdd && selected && selected.stock <= 5 && (
-        <p className="mt-6 text-sm text-stone-500">{dict.product.lowStock(selected.stock)}</p>
+        <p className="mt-6 text-sm text-stone-500 dark:text-antique">
+          {dict.product.lowStock(selected.stock)}
+        </p>
       )}
 
       <button
         type="button"
         onClick={handleAdd}
         disabled={!canAdd}
-        className="mt-8 w-full rounded-sm bg-stone-900 px-6 py-4 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-40"
+        className="mt-8 w-full rounded-sm bg-stone-900 px-6 py-4 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-stone-100 dark:text-stone-900 dark:enabled:hover:bg-white"
       >
         {!size || !color
           ? dict.product.selectOptions
@@ -164,9 +177,12 @@ export function AddToCart({ productId, slug, title, price, image, variants, size
       </button>
 
       {added && (
-        <p className="mt-4 text-center text-sm text-stone-600">
+        <p className="mt-4 text-center text-sm text-stone-600 dark:text-antique">
           {dict.product.addedToBag} ·{' '}
-          <Link href={href('/cart')} className="underline underline-offset-4 hover:text-stone-900">
+          <Link
+            href={href('/cart')}
+            className="underline underline-offset-4 hover:text-stone-900 dark:hover:text-stone-100"
+          >
             {dict.product.viewBag}
           </Link>
         </p>

@@ -47,11 +47,11 @@ export function CheckoutButton() {
         type="button"
         onClick={handleCheckout}
         disabled={loading || items.length === 0}
-        className="w-full rounded-sm bg-stone-900 px-6 py-4 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-sm bg-stone-900 px-6 py-4 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:enabled:hover:bg-white"
       >
         {loading ? dict.cart.redirecting : dict.cart.checkout}
       </button>
-      {error && <p className="mt-3 text-sm text-red-600">{error}</p>}
+      {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>
   )
 }

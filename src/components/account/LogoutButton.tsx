@@ -22,7 +22,7 @@ export function LogoutButton() {
       type="button"
       onClick={handleLogout}
       disabled={loading}
-      className="text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900"
+      className="text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
     >
       {loading ? dict.account.signingOut : dict.account.signOut}
     </button>
