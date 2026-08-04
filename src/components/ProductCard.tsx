@@ -1,0 +1,40 @@
+import Image from 'next/image'
+import Link from 'next/link'
+
+import { type Locale, getDictionary, withLocale } from '@/i18n'
+import type { Product } from '@/payload-types'
+import { formatPrice } from '@/lib/format'
+import { getFirstImage } from '@/lib/media'
+
+export function ProductCard({ product, lang }: { product: Product; lang: Locale }) {
+  const image = getFirstImage(product)
+  const colorCount = new Set((product.variants ?? []).map((variant) => variant.color)).size
+  const dict = getDictionary(lang)
+
+  return (
+    <Link href={withLocale(lang, `/products/${product.slug}`)} className="group block">
+      <div className="relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100">
+        {image ? (
+          <Image
+            src={image.url}
+            alt={image.alt}
+            fill
+            sizes="(min-width: 1280px) 22vw, (min-width: 640px) 30vw, 50vw"
+            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center text-sm text-stone-400">
+            {dict.common.noImage}
+          </div>
+        )}
+      </div>
+      <div className="mt-3 flex items-baseline justify-between gap-3">
+        <h3 className="text-sm font-medium text-stone-900">{product.title}</h3>
+        <p className="shrink-0 text-sm text-stone-600">{formatPrice(product.price, lang)}</p>
+      </div>
+      {colorCount > 0 && (
+        <p className="mt-0.5 text-xs text-stone-400">{dict.product.colorCount(colorCount)}</p>
+      )}
+    </Link>
+  )
+}

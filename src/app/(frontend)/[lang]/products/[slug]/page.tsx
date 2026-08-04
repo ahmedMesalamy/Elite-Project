@@ -1,0 +1,133 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+
+import { AddToCart } from '@/components/cart/AddToCart'
+import { LOCALES, getDictionary, toLocale, withLocale } from '@/i18n'
+import type { Category } from '@/payload-types'
+import { formatPrice } from '@/lib/format'
+import { getProductImages } from '@/lib/media'
+import { getProductBySlug } from '@/lib/queries'
+
+type Params = { params: Promise<{ slug: string; lang: string }> }
+
+export async function generateMetadata({ params }: Params) {
+  const { slug, lang: rawLang } = await params
+  const lang = toLocale(rawLang)
+  const dict = getDictionary(lang)
+  const product = await getProductBySlug(slug, lang)
+
+  return {
+    title: product ? `${product.title} — ${dict.meta.title}` : dict.meta.notFound,
+    description: product?.description ?? dict.meta.description,
+    // The slug is shared across languages, so each product has a clean
+    // one-to-one translation pair for search engines to follow.
+    alternates: {
+      canonical: withLocale(lang, `/products/${slug}`),
+      languages: Object.fromEntries(
+        LOCALES.map((locale) => [locale, withLocale(locale, `/products/${slug}`)]),
+      ),
+    },
+  }
+}
+
+export default async function ProductPage({ params }: Params) {
+  const { slug, lang: rawLang } = await params
+  const lang = toLocale(rawLang)
+  const dict = getDictionary(lang)
+
+  const product = await getProductBySlug(slug, lang)
+  if (!product) notFound()
+
+  const images = getProductImages(product)
+  const variants = (product.variants ?? []).map((v) => ({
+    size: v.size,
+    color: v.color,
+    stock: v.stock,
+  }))
+  const sizes = [...new Set(variants.map((v) => v.size))]
+  const colors = [...new Set(variants.map((v) => v.color))]
+  // With depth >= 1 the categories are populated objects; grab the first.
+  const category = (product.categories ?? []).find((c): c is Category => typeof c === 'object')
+
+  return (
+    <div>
+      {/* Breadcrumb */}
+      <nav className="mb-6 flex items-center gap-2 text-xs text-stone-500">
+        <Link href={withLocale(lang)} className="hover:text-stone-900">
+          {dict.product.home}
+        </Link>
+        {category && (
+          <>
+            <span aria-hidden>/</span>
+            <Link
+              href={`${withLocale(lang)}?category=${category.slug}`}
+              className="hover:text-stone-900"
+            >
+              {category.title}
+            </Link>
+          </>
+        )}
+        <span aria-hidden>/</span>
+        <span className="text-stone-900">{product.title}</span>
+      </nav>
+
+      <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+        {/* Gallery */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+          {images.length > 0 ? (
+            images.map((image, i) => (
+              <div
+                key={i}
+                className={`relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100 ${
+                  i === 0 ? 'sm:col-span-2 lg:col-span-1' : ''
+                }`}
+              >
+                <Image
+                  src={image.url}
+                  alt={image.alt}
+                  fill
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className="object-cover"
+                  priority={i === 0}
+                />
+              </div>
+            ))
+          ) : (
+            <div className="flex aspect-4/5 items-center justify-center rounded-sm bg-stone-100 text-stone-400">
+              {dict.common.noImage}
+            </div>
+          )}
+        </div>
+
+        {/* Details */}
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          {category && (
+            <p className="text-xs tracking-[0.2em] text-stone-500 uppercase">{category.title}</p>
+          )}
+          <h1 className="mt-2 font-serif text-3xl leading-tight text-stone-900 sm:text-4xl">
+            {product.title}
+          </h1>
+          <p className="mt-4 text-lg text-stone-900">{formatPrice(product.price, lang)}</p>
+
+          {product.description && (
+            <p className="mt-6 max-w-prose leading-relaxed text-stone-600">{product.description}</p>
+          )}
+
+          <AddToCart
+            productId={product.id}
+            slug={product.slug}
+            title={product.title}
+            price={product.price}
+            image={images[0] ? { url: images[0].url, alt: images[0].alt } : null}
+            variants={variants}
+            sizes={sizes}
+            colors={colors}
+          />
+
+          <p className="mt-4 text-center text-xs text-stone-400">{dict.product.shippingNote}</p>
+        </div>
+      </div>
+    </div>
+  )
+}

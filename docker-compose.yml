@@ -1,43 +1,18 @@
-version: '3'
-
+# Local Postgres for development only.
+# The Next.js + Payload app runs on your host via `npm run dev` — not in Docker.
+# Host port 5433 (not the default 5432) so this DB can't clash with your other project.
 services:
-  payload:
-    image: node:20-alpine
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: store
     ports:
-      - '3000:3000'
+      - '5433:5432' # host:container — connect from the app at 127.0.0.1:5433
     volumes:
-      - .:/home/node/app
-      - node_modules:/home/node/app/node_modules
-    working_dir: /home/node/app/
-    command: sh -c "corepack enable && corepack prepare pnpm@latest --activate && pnpm install && pnpm dev"
-    depends_on:
-      - mongo
-      # - postgres
-    env_file:
-      - .env
-
-  # Ensure your DATABASE_URL uses 'mongo' as the hostname ie. mongodb://mongo/my-db-name
-  mongo:
-    image: mongo:latest
-    ports:
-      - '27017:27017'
-    command:
-      - --storageEngine=wiredTiger
-    volumes:
-      - data:/data/db
-    logging:
-      driver: none
-
-  # Uncomment the following to use postgres
-  # postgres:
-  #   restart: always
-  #   image: postgres:latest
-  #   volumes:
-  #     - pgdata:/var/lib/postgresql/data
-  #   ports:
-  #     - "5432:5432"
+      - pgdata:/var/lib/postgresql/data
 
 volumes:
-  data:
-  # pgdata:
-  node_modules:
+  pgdata:

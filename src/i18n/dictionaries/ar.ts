@@ -1,0 +1,191 @@
+import type { Dictionary } from './en'
+
+/**
+ * Arabic has six plural categories (zero/one/two/few/many/other), not the two
+ * English gets away with. This picks the right noun form for a count.
+ *
+ *   1 -> عنصر واحد   2 -> عنصران   3–10 -> 5 عناصر   11–99 -> 15 عنصرًا
+ */
+function plural(
+  count: number,
+  forms: { zero: string; one: string; two: string; few: string; many: string; other: string },
+): string {
+  const mod100 = count % 100
+  if (count === 0) return forms.zero
+  if (count === 1) return forms.one
+  if (count === 2) return forms.two
+  if (mod100 >= 3 && mod100 <= 10) return `${count} ${forms.few}`
+  if (mod100 >= 11 && mod100 <= 99) return `${count} ${forms.many}`
+  return `${count} ${forms.other}`
+}
+
+const items = (count: number) =>
+  plural(count, {
+    zero: 'لا عناصر',
+    one: 'عنصر واحد',
+    two: 'عنصران',
+    few: 'عناصر',
+    many: 'عنصرًا',
+    other: 'عنصر',
+  })
+
+// `satisfies Dictionary` keeps this file honest: if a key is added to en.ts and
+// not here, TypeScript fails the build rather than silently falling back.
+export const ar = {
+  meta: {
+    title: 'متجر إيليت',
+    description: 'أساسيات عصرية لخزانة ملابسك، صُنعت بعناية لتدوم.',
+    notFound: 'غير موجود',
+  },
+  common: {
+    brand: 'إيليت',
+    continueShopping: 'متابعة التسوق',
+    noImage: 'لا توجد صورة',
+    loading: 'جارٍ التحميل…',
+  },
+  announcement: 'شحن مجاني للطلبات فوق 75 دولارًا · إرجاع سهل خلال 30 يومًا',
+  nav: {
+    shop: 'المتجر',
+    account: 'حسابي',
+    signIn: 'تسجيل الدخول',
+    bag: 'الحقيبة',
+    language: 'اللغة',
+  },
+  home: {
+    eyebrow: 'موسم جديد',
+    heading: 'أساسيات خزانتك، صُنعت لتدوم.',
+    subheading:
+      'قطع أساسية مدروسة من أفخر الأقمشة — صُممت لترتديها وتغسلها وترتديها من جديد.',
+    allProducts: 'كل المنتجات',
+    resultsFor: (query: string) => `نتائج البحث عن «${query}»`,
+    itemCount: items,
+    emptySearch: 'لا توجد منتجات تطابق بحثك.',
+    emptyFilters: 'لا توجد منتجات تطابق عوامل التصفية هذه.',
+  },
+  search: {
+    placeholder: 'ابحث عن المنتجات…',
+    label: 'ابحث عن المنتجات',
+    submit: 'بحث',
+  },
+  filters: {
+    heading: 'تصفية',
+    clear: 'مسح',
+    category: 'الفئة',
+    size: 'المقاس',
+    color: 'اللون',
+  },
+  product: {
+    home: 'الرئيسية',
+    size: 'المقاس',
+    color: 'اللون',
+    colorCount: (count: number) =>
+      plural(count, {
+        zero: 'لا ألوان',
+        one: 'لون واحد',
+        two: 'لونان',
+        few: 'ألوان',
+        many: 'لونًا',
+        other: 'لون',
+      }),
+    noVariants: 'لا تتوفر خيارات لهذا المنتج بعد.',
+    soldOutCombo: 'هذه التوليفة من المقاس واللون نفدت من المخزون.',
+    lowStock: (count: number) => `لم يتبقَ سوى ${count} من هذا الخيار.`,
+    selectOptions: 'اختر المقاس واللون',
+    addToBag: 'أضف إلى الحقيبة',
+    soldOut: 'نفدت الكمية',
+    addedToBag: 'أُضيف إلى الحقيبة',
+    viewBag: 'عرض الحقيبة',
+    shippingNote: 'شحن مجاني فوق 75 دولارًا · إرجاع خلال 30 يومًا',
+  },
+  cart: {
+    loadingBag: 'جارٍ تحميل حقيبتك…',
+    emptyHeading: 'حقيبتك فارغة',
+    emptyBody: 'لا شيء هنا بعد — لنُصلح ذلك.',
+    heading: 'حقيبتك',
+    decrease: 'إنقاص الكمية',
+    increase: 'زيادة الكمية',
+    remove: 'إزالة',
+    summary: 'ملخص الطلب',
+    subtotal: 'المجموع الفرعي',
+    shipping: 'الشحن',
+    shippingAtCheckout: 'يُحتسب عند الدفع',
+    total: 'الإجمالي',
+    checkout: 'إتمام الشراء',
+    redirecting: 'جارٍ التحويل إلى صفحة الدفع…',
+    checkoutFailed: 'فشل إتمام الشراء.',
+    genericError: 'حدث خطأ ما.',
+  },
+  checkout: {
+    emptyBag: 'حقيبتك فارغة.',
+    nothingPurchasable: 'لا توجد عناصر قابلة للشراء في حقيبتك.',
+    couldNotStart: 'تعذّر بدء عملية الدفع. تأكد من إعداد Stripe.',
+  },
+  orderConfirmed: {
+    eyebrow: 'تم تأكيد الطلب',
+    heading: 'شكرًا لك على طلبك',
+    body: 'تمت عملية الدفع بنجاح وتم تسجيل طلبك. يمكنك مراجعته في أي وقت من لوحة التحكم.',
+  },
+  account: {
+    signInTitle: 'تسجيل الدخول',
+    signInSubtitle: 'أهلًا بعودتك. سجّل الدخول لعرض طلباتك.',
+    signInMeta: 'تسجيل الدخول — متجر إيليت',
+    registerTitle: 'إنشاء حساب',
+    registerSubtitle: 'احفظ بياناتك وتابع طلباتك.',
+    registerMeta: 'إنشاء حساب — متجر إيليت',
+    heading: 'حسابك',
+    signedInAs: 'مسجّل الدخول باسم',
+    orderHistory: 'سجل الطلبات',
+    noOrders: 'لم تقم بأي طلبات بعد.',
+    orderNumber: (id: number | string) => `طلب رقم ${id}`,
+    itemCount: items,
+    signOut: 'تسجيل الخروج',
+    signingOut: 'جارٍ تسجيل الخروج…',
+    email: 'البريد الإلكتروني',
+    password: 'كلمة المرور',
+    firstName: 'الاسم الأول',
+    passwordHint: '8 أحرف على الأقل.',
+    signingIn: 'جارٍ تسجيل الدخول…',
+    creatingAccount: 'جارٍ إنشاء الحساب…',
+    newHere: 'جديد هنا؟',
+    createOne: 'أنشئ حسابًا',
+    haveAccount: 'لديك حساب بالفعل؟',
+    invalidCredentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
+    loginFailed: 'فشل تسجيل الدخول.',
+    createFailed: 'تعذّر إنشاء الحساب.',
+    createdPleaseSignIn: 'تم إنشاء الحساب — يُرجى تسجيل الدخول.',
+    registrationFailed: 'فشل التسجيل.',
+  },
+  orderStatus: {
+    pending: 'بانتظار الدفع',
+    paid: 'مدفوع',
+    fulfilled: 'تم التنفيذ',
+    cancelled: 'ملغى',
+  },
+  footer: {
+    tagline: 'قطع أساسية عصرية لخزانتك، صُنعت لتدوم.',
+    shopAll: 'تسوّق الكل',
+    rights: (year: number) => `© ${year} متجر إيليت. جميع الحقوق محفوظة.`,
+  },
+  colors: {
+    white: 'أبيض',
+    black: 'أسود',
+    navy: 'كحلي',
+    blue: 'أزرق',
+    indigo: 'نيلي',
+    grey: 'رمادي',
+    gray: 'رمادي',
+    charcoal: 'فحمي',
+    sand: 'رملي',
+    beige: 'بيج',
+    cream: 'كريمي',
+    khaki: 'كاكي',
+    brown: 'بني',
+    olive: 'زيتوني',
+    green: 'أخضر',
+    red: 'أحمر',
+    pink: 'وردي',
+    yellow: 'أصفر',
+    orange: 'برتقالي',
+    purple: 'بنفسجي',
+  } as Record<string, string>,
+} satisfies Dictionary

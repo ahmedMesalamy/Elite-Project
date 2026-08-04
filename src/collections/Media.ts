@@ -10,6 +10,7 @@ export const Media: CollectionConfig = {
       name: 'alt',
       type: 'text',
       required: true,
+      localized: true, // screen readers should hear the shopper's language
     },
   ],
   upload: true,

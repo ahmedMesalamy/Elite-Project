@@ -1,0 +1,96 @@
+import type { Metadata } from 'next'
+import { Amiri, Fraunces, Inter, Noto_Sans_Arabic } from 'next/font/google'
+import { notFound } from 'next/navigation'
+import type { ReactNode } from 'react'
+
+import { AnnouncementBar } from '@/components/AnnouncementBar'
+import { CartProvider } from '@/components/cart/CartProvider'
+import { I18nProvider } from '@/components/i18n/I18nProvider'
+import { SiteFooter } from '@/components/SiteFooter'
+import { SiteHeader } from '@/components/SiteHeader'
+import { LOCALES, LOCALE_DIR, getDictionary, isLocale } from '@/i18n'
+import '../styles.css'
+
+// Latin: Inter for UI/body, Fraunces (a refined old-style serif) for display.
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
+const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' })
+
+// Arabic counterparts — neither Latin face above ships Arabic glyphs, so without
+// these the browser would fall back to a default system Arabic font and the
+// Arabic site would lose the typographic character of the English one.
+// Noto Sans Arabic answers Inter; Amiri is a Naskh serif that answers Fraunces.
+const notoArabic = Noto_Sans_Arabic({
+  subsets: ['arabic'],
+  variable: '--font-noto-arabic',
+  display: 'swap',
+})
+const amiri = Amiri({
+  subsets: ['arabic'],
+  weight: ['400', '700'],
+  variable: '--font-amiri',
+  display: 'swap',
+})
+
+const FONT_VARIABLES = [inter, fraunces, notoArabic, amiri].map((font) => font.variable).join(' ')
+
+// Pre-render both languages at build time instead of on first request.
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }))
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ lang: string }>
+}): Promise<Metadata> {
+  const { lang } = await params
+  if (!isLocale(lang)) return {}
+  const dict = getDictionary(lang)
+
+  return {
+    title: dict.meta.title,
+    description: dict.meta.description,
+    // Tells search engines these are translations of one another rather than
+    // duplicate content, and which one to serve for a given user's language.
+    alternates: {
+      canonical: `/${lang}`,
+      languages: Object.fromEntries(LOCALES.map((locale) => [locale, `/${locale}`])),
+    },
+    openGraph: {
+      title: dict.meta.title,
+      description: dict.meta.description,
+      locale: lang === 'ar' ? 'ar_EG' : 'en_US',
+    },
+  }
+}
+
+export default async function RootLayout({
+  children,
+  params,
+}: {
+  children: ReactNode
+  params: Promise<{ lang: string }>
+}) {
+  const { lang } = await params
+  // The middleware only ever routes valid locales here, but a hand-typed
+  // /fr/... would still reach this layout — reject it rather than render
+  // against an undefined dictionary.
+  if (!isLocale(lang)) notFound()
+
+  return (
+    <html lang={lang} dir={LOCALE_DIR[lang]} className={FONT_VARIABLES}>
+      <body className="flex min-h-screen flex-col bg-white font-sans text-stone-900 antialiased">
+        <I18nProvider locale={lang}>
+          <CartProvider>
+            <AnnouncementBar lang={lang} />
+            <SiteHeader lang={lang} />
+            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+              {children}
+            </main>
+            <SiteFooter lang={lang} />
+          </CartProvider>
+        </I18nProvider>
+      </body>
+    </html>
+  )
+}

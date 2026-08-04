@@ -1,164 +1,59 @@
+@import 'tailwindcss';
+
+/* Design tokens. Tailwind v4 reads these to generate `font-sans` / `font-serif`.
+   The --font-* variables are provided by next/font in [lang]/layout.tsx. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+
 :root {
-  --font-mono: 'Roboto Mono', monospace;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  font-size: 18px;
-  line-height: 32px;
-
-  background: rgb(0, 0, 0);
-  -webkit-font-smoothing: antialiased;
-}
-
-html,
-body,
-#app {
-  height: 100%;
+  color-scheme: light;
 }
 
 body {
-  font-family: system-ui;
-  font-size: 18px;
-  line-height: 32px;
-
-  margin: 0;
-  color: rgb(1000, 1000, 1000);
-
-  @media (max-width: 1024px) {
-    font-size: 15px;
-    line-height: 24px;
-  }
+  text-rendering: optimizeLegibility;
 }
 
-img {
-  max-width: 100%;
-  height: auto;
-  display: block;
+/* ---------------------------------------------------------------------------
+   Arabic / RTL
+   ---------------------------------------------------------------------------
+   Layout direction itself needs no work here: the storefront is built from
+   flexbox, grid and logical spacing utilities (gap/px/mx), all of which mirror
+   automatically once <html dir="rtl"> is set. What does need handling is type.
+*/
+
+/* Swap the font stacks rather than the utilities, so every existing `font-sans`
+   / `font-serif` class picks up the Arabic face with no markup changes. The
+   Latin faces stay in the stack after the Arabic one to cover digits, prices
+   and any Latin brand names appearing inside Arabic copy. */
+[dir='rtl'] {
+  --font-sans: var(--font-noto-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-amiri), var(--font-fraunces), ui-serif, Georgia, serif;
 }
 
-h1 {
-  margin: 40px 0;
-  font-size: 64px;
-  line-height: 70px;
-  font-weight: bold;
-
-  @media (max-width: 1024px) {
-    margin: 24px 0;
-    font-size: 42px;
-    line-height: 42px;
-  }
-
-  @media (max-width: 768px) {
-    font-size: 38px;
-    line-height: 38px;
-  }
-
-  @media (max-width: 400px) {
-    font-size: 32px;
-    line-height: 32px;
-  }
+/* `uppercase` and wide `tracking` are Latin typographic devices. Arabic script
+   is unicase — it has no capital forms — and it is cursive, so letter-spacing
+   pulls apart joined letterforms and makes words hard to read. Neutralise both
+   for Arabic text while leaving the English side untouched. */
+[dir='rtl'] .uppercase {
+  text-transform: none;
 }
 
-p {
-  margin: 24px 0;
-
-  @media (max-width: 1024px) {
-    margin: calc(var(--base) * 0.75) 0;
-  }
+[dir='rtl'] {
+  letter-spacing: normal;
 }
 
-a {
-  color: currentColor;
-
-  &:focus {
-    opacity: 0.8;
-    outline: none;
-  }
-
-  &:active {
-    opacity: 0.7;
-    outline: none;
-  }
+/* Arabic ascenders/descenders are taller than Latin ones; a little extra
+   leading keeps stacked lines from colliding at display sizes. */
+[dir='rtl'] body {
+  line-height: 1.7;
 }
 
-svg {
-  vertical-align: middle;
-}
-
-.home {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  height: 100vh;
-  padding: 45px;
-  max-width: 1024px;
-  margin: 0 auto;
-  overflow: hidden;
-
-  @media (max-width: 400px) {
-    padding: 24px;
-  }
-
-  .content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex-grow: 1;
-
-    h1 {
-      text-align: center;
-    }
-  }
-
-  .links {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-
-    a {
-      text-decoration: none;
-      padding: 0.25rem 0.5rem;
-      border-radius: 4px;
-    }
-
-    .admin {
-      color: rgb(0, 0, 0);
-      background: rgb(1000, 1000, 1000);
-      border: 1px solid rgb(0, 0, 0);
-    }
-
-    .docs {
-      color: rgb(1000, 1000, 1000);
-      background: rgb(0, 0, 0);
-      border: 1px solid rgb(1000, 1000, 1000);
-    }
-  }
-
-  .footer {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-
-    @media (max-width: 1024px) {
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    p {
-      margin: 0;
-    }
-
-    .codeLink {
-      text-decoration: none;
-      padding: 0 0.5rem;
-      background: rgb(60, 60, 60);
-      border-radius: 4px;
-    }
-  }
+/* The `−` / `+` quantity steppers and the `/` breadcrumb separators are neutral
+   characters whose direction is inherited. Pinning them to LTR stops the pair
+   from visually swapping inside otherwise-RTL rows. */
+[dir='rtl'] [data-bidi='isolate'] {
+  direction: ltr;
+  unicode-bidi: isolate;
 }

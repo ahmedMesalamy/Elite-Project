@@ -1,17 +1,17 @@
-import { dirname } from 'path'
-import { fileURLToPath } from 'url'
-import { FlatCompat } from '@eslint/eslintrc'
+// eslint-config-next ships a native flat config (core-web-vitals includes the
+// base rules + TypeScript). Using it directly avoids the FlatCompat/@eslint/eslintrc
+// path, which crashes with a "circular structure" error on ESLint 9.
+import next from 'eslint-config-next/core-web-vitals'
+import tseslint from 'typescript-eslint'
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-})
-
+/** @type {import('eslint').Linter.Config[]} */
 const eslintConfig = [
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  ...next,
   {
+    // TS-only overrides — the plugin must be declared in the same object that
+    // references its rules (flat config doesn't share plugins across objects).
+    files: ['**/*.ts', '**/*.tsx'],
+    plugins: { '@typescript-eslint': tseslint.plugin },
     rules: {
       '@typescript-eslint/ban-ts-comment': 'warn',
       '@typescript-eslint/no-empty-object-type': 'warn',
