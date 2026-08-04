@@ -28,6 +28,12 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      // Ties the panel's interface language to the locale switcher, so staff
+      // have one language control rather than two. See the component for why
+      // this needs a cookie plus a refresh rather than plain client state.
+      providers: ['/components/admin/AdminLanguageSync#AdminLanguageSync'],
+    },
   },
   // Without an email adapter Payload falls back to a console stub that logs
   // the message instead of sending it, so "forgot password" appears to work
