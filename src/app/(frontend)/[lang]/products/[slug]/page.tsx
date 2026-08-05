@@ -8,11 +8,13 @@ import type { Category } from '@/payload-types'
 import { formatPrice } from '@/lib/format'
 import { getProductImages } from '@/lib/media'
 import { getProductBySlug } from '@/lib/queries'
+import { decodeSlugParam } from '@/lib/route-params'
 
 type Params = { params: Promise<{ slug: string; lang: string }> }
 
 export async function generateMetadata({ params }: Params) {
-  const { slug, lang: rawLang } = await params
+  const { slug: rawSlug, lang: rawLang } = await params
+  const slug = decodeSlugParam(rawSlug)
   const lang = toLocale(rawLang)
   const dict = getDictionary(lang)
   const product = await getProductBySlug(slug, lang)
@@ -32,7 +34,8 @@ export async function generateMetadata({ params }: Params) {
 }
 
 export default async function ProductPage({ params }: Params) {
-  const { slug, lang: rawLang } = await params
+  const { slug: rawSlug, lang: rawLang } = await params
+  const slug = decodeSlugParam(rawSlug)
   const lang = toLocale(rawLang)
   const dict = getDictionary(lang)
 

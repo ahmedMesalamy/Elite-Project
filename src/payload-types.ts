@@ -236,24 +236,22 @@ export interface Product {
   /**
    * Each row is one buyable size/color combination with its own stock count.
    */
-  variants?:
-    | {
-        size: 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl';
-        /**
-         * Canonical English name, e.g. Black, White, Navy. Kept unlocalized so filters, cart lines and Stripe all agree on one value — the storefront translates it for display (see src/i18n/dictionaries).
-         */
-        color: string;
-        /**
-         * Units available for this size/color.
-         */
-        stock: number;
-        /**
-         * Optional stock-keeping unit / product code.
-         */
-        sku?: string | null;
-        id?: string | null;
-      }[]
-    | null;
+  variants: {
+    size: 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl';
+    /**
+     * Canonical English name, e.g. Black, White, Navy. Kept unlocalized so filters, cart lines and Stripe all agree on one value — the storefront translates it for display (see src/i18n/dictionaries).
+     */
+    color: string;
+    /**
+     * Units available for this size/color.
+     */
+    stock: number;
+    /**
+     * Optional stock-keeping unit / product code.
+     */
+    sku?: string | null;
+    id?: string | null;
+  }[];
   updatedAt: string;
   createdAt: string;
 }
@@ -594,7 +592,7 @@ export interface SiteSetting {
    */
   brandName?: string | null;
   /**
-   * Replaces the brand name in the header. Transparent PNG or SVG works best. Upload a separate file per language, or leave Arabic empty to reuse the English one.
+   * Replaces the brand name in the header and the footer. Transparent PNG or SVG works best. Upload a separate file per language, or leave Arabic empty to reuse the English one.
    */
   logo?: (number | null) | Media;
   announcementEnabled?: boolean | null;

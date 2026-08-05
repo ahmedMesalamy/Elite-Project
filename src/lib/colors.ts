@@ -30,6 +30,29 @@ export function colorToHex(name: string): string {
 }
 
 /**
+ * The colours a variant may be stored as, in their canonical spelling.
+ *
+ * Derived from COLOR_HEX rather than written out again, so a colour can never
+ * exist as an option without a swatch to draw it with. The storefront also
+ * needs a translation for each one — see `colors` in src/i18n/dictionaries.
+ *
+ * Case matters more than it looks: variant colours are grouped by exact string
+ * to build the colour filter, so "Black" and "black" would list twice under one
+ * translated label and each filter only half the products. `canonicalColor`
+ * folds any casing back onto one spelling before it reaches the database.
+ */
+export const CANONICAL_COLORS: string[] = Object.keys(COLOR_HEX).map(
+  (name) => name[0].toUpperCase() + name.slice(1),
+)
+
+/** The canonical spelling of a colour, or null if it isn't one we can render. */
+export function canonicalColor(value: string): string | null {
+  const key = value.trim().toLowerCase()
+  if (!(key in COLOR_HEX)) return null
+  return key[0].toUpperCase() + key.slice(1)
+}
+
+/**
  * The display name for a stored color in the shopper's language.
  *
  * Colors are stored unlocalized (one canonical English value per variant) so

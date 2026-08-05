@@ -1,6 +1,10 @@
 import type { CollectionConfig } from 'payload'
 
+import { CANONICAL_COLORS, canonicalColor } from '../lib/colors'
 import { slugField } from '../fields/slugField'
+
+/** Admin-panel language, for validation messages staff actually read. */
+const isArabic = (req: { i18n?: { language?: string } } | undefined) => req?.i18n?.language === 'ar'
 
 export const Products: CollectionConfig = {
   slug: 'products',
@@ -82,7 +86,37 @@ export const Products: CollectionConfig = {
     {
       name: 'variants',
       type: 'array',
+      required: true,
       minRows: 1,
+      // This validator carries the emptiness check itself. Neither `required`
+      // nor `minRows` rejected a product saved with no variants at all — such
+      // products reached the storefront with nothing to buy — and supplying a
+      // custom `validate` replaces Payload's built-in checks outright, so the
+      // two attributes above are documentation, not enforcement.
+      //
+      // It also rejects two rows sharing a size and colour: they collapse into
+      // one cart line (same line id), so the second row's stock silently
+      // governs the first, which surfaces much later as a checkout bug.
+      validate: (value: unknown, { req }: { req?: { i18n?: { language?: string } } }) => {
+        if (!Array.isArray(value) || value.length === 0) {
+          return isArabic(req)
+            ? 'أضف صفًا واحدًا على الأقل. المنتج بلا نسخ لا يمكن شراؤه من المتجر.'
+            : 'Add at least one row. A product with no variants cannot be bought on the storefront.'
+        }
+        const seen = new Set<string>()
+        for (const variant of value) {
+          const row = variant as { size?: string; color?: string }
+          if (!row?.size || !row?.color) continue
+          const key = `${row.size}:${row.color.trim().toLowerCase()}`
+          if (seen.has(key)) {
+            return isArabic(req)
+              ? `تكرار: يوجد أكثر من صف بالمقاس ${row.size.toUpperCase()} واللون ${row.color}. ادمج الصفين في صف واحد.`
+              : `Duplicate variant: more than one row has size ${row.size.toUpperCase()} in ${row.color}. Merge them into a single row.`
+          }
+          seen.add(key)
+        }
+        return true
+      },
       label: { en: 'Variants', ar: 'النسخ' },
       // `label` names the section; `labels` names each row inside it.
       labels: {
@@ -117,6 +151,28 @@ export const Products: CollectionConfig = {
               name: 'color',
               type: 'text',
               required: true,
+              // Left as free text rather than a select so the colours already
+              // stored stay editable, but validated against the same list a
+              // select would offer — a typo used to save happily and then show
+              // up on the storefront as an untranslated word beside a blank
+              // grey swatch.
+              hooks: {
+                // Fold casing onto one spelling before it is stored, so the
+                // colour filter can't list "Black" and "black" separately.
+                beforeValidate: [({ value }) =>
+                  typeof value === 'string' ? (canonicalColor(value) ?? value.trim()) : value,
+                ],
+              },
+              validate: (
+                value: unknown,
+                { req }: { req?: { i18n?: { language?: string } } },
+              ) => {
+                if (typeof value !== 'string' || value.length === 0) return true // `required` covers this
+                if (canonicalColor(value)) return true
+                return isArabic(req)
+                  ? `لون غير معروف: «${value}». الألوان المتاحة: ${CANONICAL_COLORS.join('، ')}.`
+                  : `Unknown colour "${value}". Available colours: ${CANONICAL_COLORS.join(', ')}.`
+              },
               label: { en: 'Color', ar: 'اللون' },
               admin: {
                 description: {
