@@ -49,6 +49,7 @@ export const ar = {
     account: 'حسابي',
     signIn: 'تسجيل الدخول',
     bag: 'الحقيبة',
+    bagCount: (count: number) => `الحقيبة (${items(count)})`,
     language: 'اللغة',
     menu: 'القائمة',
     openMenu: 'فتح القائمة',

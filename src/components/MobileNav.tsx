@@ -137,7 +137,7 @@ export function MobileNav({
             {accountLabel}
           </Link>
           <WishlistLink className={rowClass} />
-          <BagLink className={rowClass} />
+          <BagLink variant="text" className={rowClass} />
         </nav>
 
         <div className="mt-3 flex items-center justify-between gap-4 border-t border-stone-200 px-3 pt-4 dark:border-stone-800">

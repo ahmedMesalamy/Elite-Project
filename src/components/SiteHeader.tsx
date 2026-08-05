@@ -1,6 +1,8 @@
 import Link from 'next/link'
+import type { SVGProps } from 'react'
 
 import { MobileNav } from '@/components/MobileNav'
+import { NavIconLink } from '@/components/NavIconLink'
 import { SiteLogo } from '@/components/SiteLogo'
 import { BagLink } from '@/components/cart/BagLink'
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher'
@@ -50,12 +52,9 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
           >
             {dict.nav.shop}
           </Link>
-          <Link
-            href={accountHref}
-            className="text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
-          >
-            {accountLabel}
-          </Link>
+          {/* The label still names the state — "Account" once signed in,
+              "Sign in" before — so hovering the same icon says which one. */}
+          <NavIconLink href={accountHref} label={accountLabel} icon={<UserIcon />} />
           <WishlistLink />
           <BagLink />
           <LanguageSwitcher />
@@ -65,11 +64,31 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
         {/* Phones: the bag stays out in the open — it is the one header link
             with a running total the shopper is tracking — and the rest folds
             into the menu. */}
-        <div className="flex items-center gap-2 text-sm md:hidden">
-          <BagLink className="inline-flex min-h-11 items-center px-1 text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100" />
+        <div className="flex items-center gap-1 md:hidden">
+          <BagLink />
           <MobileNav accountHref={accountHref} accountLabel={accountLabel} />
         </div>
       </div>
     </header>
+  )
+}
+
+function UserIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      width={18}
+      height={18}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      {...props}
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 21a8 8 0 0 1 16 0" />
+    </svg>
   )
 }

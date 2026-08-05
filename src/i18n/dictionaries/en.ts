@@ -19,6 +19,9 @@ export const en = {
     account: 'Account',
     signIn: 'Sign in',
     bag: 'Bag',
+    // The bar shows the bag as an icon with the count as a badge, and the badge
+    // is `aria-hidden` — so this is how the count reaches a screen reader.
+    bagCount: (count: number) => `Bag (${count} ${count === 1 ? 'item' : 'items'})`,
     language: 'Language',
     // The phone header collapses the links behind one button. The label names
     // the action rather than the destination, because the same button closes.
