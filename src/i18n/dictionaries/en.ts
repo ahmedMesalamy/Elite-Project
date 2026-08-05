@@ -23,6 +23,12 @@ export const en = {
     // is `aria-hidden` — so this is how the count reaches a screen reader.
     bagCount: (count: number) => `Bag (${count} ${count === 1 ? 'item' : 'items'})`,
     language: 'Language',
+    // The switcher shows one chip naming where a click leads, so the label has
+    // to say so too — "AR" alone gives a screen reader nothing to go on.
+    switchTo: (language: string) => `Switch to ${language}`,
+    // Language names as this language calls them, so the sentence above reads
+    // as English throughout rather than switching script mid-phrase.
+    languages: { en: 'English', ar: 'Arabic' },
     // The phone header collapses the links behind one button. The label names
     // the action rather than the destination, because the same button closes.
     menu: 'Menu',
@@ -41,6 +47,9 @@ export const en = {
   },
   wishlist: {
     nav: 'Saved',
+    // Same reason as `nav.bagCount`: the header badge is `aria-hidden`, so the
+    // count has to travel in the accessible name.
+    navCount: (count: number) => `Saved (${count} ${count === 1 ? 'item' : 'items'})`,
     heading: 'Saved items',
     meta: 'Saved items — Elite Store',
     emptyHeading: 'Nothing saved yet',
@@ -91,6 +100,11 @@ export const en = {
     home: 'Home',
     size: 'Size',
     color: 'Color',
+    // A discounted price is two numbers side by side. Sighted shoppers read the
+    // strike-through; these labels are what carries that same "was / now" to a
+    // screen reader, which would otherwise announce two bare amounts.
+    priceWas: 'Was',
+    priceNow: 'Now',
     colorCount: (count: number) => `${count} ${count === 1 ? 'color' : 'colors'}`,
     noVariants: 'This product has no options available yet.',
     soldOutCombo: 'That size and color combination is sold out.',

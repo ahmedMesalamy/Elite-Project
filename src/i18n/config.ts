@@ -14,6 +14,28 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   ar: 'العربية',
 }
 
+/**
+ * Two-letter codes for the header switcher, which has room for a chip and not
+ * a word. Latin in both directions on purpose: these are language *codes*, read
+ * the same way on either side of the switch, and "AR" next to "EN" reads as a
+ * pair in a way that "ع" beside "EN" does not.
+ */
+export const LOCALE_SHORT: Record<Locale, string> = {
+  en: 'EN',
+  ar: 'AR',
+}
+
+/**
+ * The locale a shopper would switch to from `current`.
+ *
+ * Written for exactly two languages — with a third it would have to become a
+ * list rather than a single "the other one", and the switcher would need to
+ * become a menu.
+ */
+export function otherLocale(current: Locale): Locale {
+  return current === 'en' ? 'ar' : 'en'
+}
+
 /** Text direction per locale — drives the `dir` attribute on <html>. */
 export const LOCALE_DIR: Record<Locale, 'ltr' | 'rtl'> = {
   en: 'ltr',

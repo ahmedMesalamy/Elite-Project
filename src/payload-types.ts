@@ -225,9 +225,13 @@ export interface Product {
    */
   description?: string | null;
   /**
-   * Price in USD (e.g. 29.99). We revisit currency units when we add Stripe.
+   * What the customer pays today. This is the only price the checkout ever charges.
    */
   price: number;
+  /**
+   * Optional. Shown struck through beside the price, to mark a sale. Leave blank when the product is not discounted.
+   */
+  compareAtPrice?: number | null;
   /**
    * Product photos. The first image is used as the main thumbnail.
    */
@@ -501,6 +505,7 @@ export interface ProductsSelect<T extends boolean = true> {
   slug?: T;
   description?: T;
   price?: T;
+  compareAtPrice?: T;
   images?: T;
   categories?: T;
   variants?:

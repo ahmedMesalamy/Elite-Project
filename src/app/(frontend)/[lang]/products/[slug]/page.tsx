@@ -6,9 +6,9 @@ import { AddToCart } from '@/components/cart/AddToCart'
 import { WishlistButton } from '@/components/wishlist/WishlistButton'
 import { LOCALES, getDictionary, toLocale, withLocale } from '@/i18n'
 import type { Category } from '@/payload-types'
-import { formatPrice } from '@/lib/format'
 import { getProductImages } from '@/lib/media'
 import { ProductCard } from '@/components/ProductCard'
+import { ProductPrice } from '@/components/ProductPrice'
 import { ProductJsonLd } from '@/components/ProductJsonLd'
 import { getProductBySlug, getRelatedProducts } from '@/lib/queries'
 import { decodeSlugParam } from '@/lib/route-params'
@@ -99,18 +99,26 @@ export default async function ProductPage({ params }: Params) {
             images.map((image, i) => (
               <div
                 key={i}
-                className={`relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100 dark:bg-stone-900 ${
+                // Same tinted tile and same `object-contain` as the grid card,
+                // so the product a shopper tapped is the product they land on
+                // — a cut-out cropped here after being whole on the card reads
+                // as a different photo.
+                className={`aspect-4/5 overflow-hidden rounded-sm bg-tile p-6 sm:p-8 dark:bg-stone-900 ${
                   i === 0 ? 'sm:col-span-2 lg:col-span-1' : ''
                 }`}
               >
-                <Image
-                  src={image.url}
-                  alt={image.alt}
-                  fill
-                  sizes="(min-width: 1024px) 45vw, 100vw"
-                  className="object-cover"
-                  priority={i === 0}
-                />
+                {/* Inner box carries the positioning; see ProductCard for why
+                    the padding cannot sit on the image's own container. */}
+                <div className="relative h-full w-full">
+                  <Image
+                    src={image.url}
+                    alt={image.alt}
+                    fill
+                    sizes="(min-width: 1024px) 45vw, 100vw"
+                    className="object-contain"
+                    priority={i === 0}
+                  />
+                </div>
               </div>
             ))
           ) : (
@@ -131,9 +139,12 @@ export default async function ProductPage({ params }: Params) {
             {product.title}
           </h1>
           <div className="mt-4 flex items-center justify-between gap-4">
-            <p className="text-lg text-stone-900 dark:text-stone-100">
-              {formatPrice(product.price, lang)}
-            </p>
+            <ProductPrice
+              price={product.price}
+              compareAtPrice={product.compareAtPrice}
+              lang={lang}
+              size="lg"
+            />
             <WishlistButton productId={product.id} />
           </div>
 

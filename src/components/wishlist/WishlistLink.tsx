@@ -3,29 +3,51 @@
 import Link from 'next/link'
 
 import { useI18n } from '@/components/i18n/I18nProvider'
+import { NavIconLink } from '@/components/NavIconLink'
 
+import { HeartIcon } from './HeartIcon'
 import { useWishlist } from './WishlistProvider'
 
 /**
- * Header link to the saved items, with a count once storage has loaded.
- *
- * `className` replaces the default styling — the mobile menu renders this as a
- * full-width row rather than an inline header link.
+ * The saved list, in the two shapes the header needs it — the same split as
+ * BagLink. `icon` is the heart in the bar, matching the heart you press on a
+ * product; `text` is the named row inside the phone menu.
  */
-export function WishlistLink({ className }: { className?: string } = {}) {
+export function WishlistLink({
+  variant = 'icon',
+  className,
+}: {
+  variant?: 'icon' | 'text'
+  className?: string
+} = {}) {
   const { count, hydrated } = useWishlist()
   const { dict, href } = useI18n()
 
+  // Nothing until storage has loaded — "0 saved" is a claim we cannot yet make.
+  const showCount = hydrated && count > 0
+
+  if (variant === 'text') {
+    return (
+      <Link
+        href={href('/wishlist')}
+        className={
+          className ??
+          'text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100'
+        }
+      >
+        {dict.wishlist.nav}
+        {showCount ? ` (${count})` : ''}
+      </Link>
+    )
+  }
+
   return (
-    <Link
+    <NavIconLink
       href={href('/wishlist')}
-      className={
-        className ??
-        'text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100'
-      }
-    >
-      {dict.wishlist.nav}
-      {hydrated && count > 0 ? ` (${count})` : ''}
-    </Link>
+      label={showCount ? dict.wishlist.navCount(count) : dict.wishlist.nav}
+      tooltip={dict.wishlist.nav}
+      badge={showCount ? count : null}
+      icon={<HeartIcon />}
+    />
   )
 }

@@ -11,6 +11,16 @@
      black page; this warm cream keeps them legible and matches the serif
      display type better than a neutral grey would. Generates `text-antique`. */
   --color-antique: antiquewhite;
+
+  /* The surface a product sits on — the card tile, and the gallery frames on
+     the product page. Product shots are cut-outs on transparent backgrounds,
+     so without a tint they float on the page with nothing holding them.
+
+     Deliberately a step deeper than `stone-100` (#f5f5f4), which measured only
+     about three points of lightness away from white and read as a rendering
+     artefact rather than a surface. Warm rather than neutral grey, to sit with
+     the stone palette the rest of the site is built from. Generates `bg-tile`. */
+  --color-tile: #f1efed;
 }
 
 /* ---------------------------------------------------------------------------

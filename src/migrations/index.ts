@@ -2,6 +2,7 @@ import * as migration_20260804_161350_i18n_localization from './20260804_161350_
 import * as migration_20260804_182219_site_settings from './20260804_182219_site_settings';
 import * as migration_20260805_140557_footer_copyright from './20260805_140557_footer_copyright';
 import * as migration_20260805_142838_order_shipping from './20260805_142838_order_shipping';
+import * as migration_20260805_155450_compare_at_price from './20260805_155450_compare_at_price';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20260805_142838_order_shipping.up,
     down: migration_20260805_142838_order_shipping.down,
-    name: '20260805_142838_order_shipping'
+    name: '20260805_142838_order_shipping',
+  },
+  {
+    up: migration_20260805_155450_compare_at_price.up,
+    down: migration_20260805_155450_compare_at_price.down,
+    name: '20260805_155450_compare_at_price'
   },
 ];

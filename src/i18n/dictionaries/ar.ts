@@ -51,6 +51,8 @@ export const ar = {
     bag: 'الحقيبة',
     bagCount: (count: number) => `الحقيبة (${items(count)})`,
     language: 'اللغة',
+    switchTo: (language: string) => `التبديل إلى ${language}`,
+    languages: { en: 'الإنجليزية', ar: 'العربية' },
     menu: 'القائمة',
     openMenu: 'فتح القائمة',
     closeMenu: 'إغلاق القائمة',
@@ -64,6 +66,7 @@ export const ar = {
   },
   wishlist: {
     nav: 'المحفوظات',
+    navCount: (count: number) => `المحفوظات (${items(count)})`,
     heading: 'العناصر المحفوظة',
     meta: 'العناصر المحفوظة — متجر إيليت',
     emptyHeading: 'لم تحفظ أي شيء بعد',
@@ -119,6 +122,8 @@ export const ar = {
     home: 'الرئيسية',
     size: 'المقاس',
     color: 'اللون',
+    priceWas: 'كان',
+    priceNow: 'الآن',
     colorCount: (count: number) =>
       plural(count, {
         zero: 'لا ألوان',

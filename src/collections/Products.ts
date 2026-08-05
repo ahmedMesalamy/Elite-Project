@@ -47,17 +47,64 @@ export const Products: CollectionConfig = {
       },
     },
     {
-      name: 'price',
-      type: 'number',
-      required: true,
-      min: 0,
-      label: { en: 'Price', ar: 'السعر' },
-      admin: {
-        description: {
-          en: 'Price in USD (e.g. 29.99). We revisit currency units when we add Stripe.',
-          ar: 'السعر بالدولار الأمريكي (مثال: 29.99).',
+      // A row so the two prices sit side by side in the admin — they are read
+      // as a pair, and "was 1,999, now 1,299" is easier to check that way.
+      // Rows are a layout device only; they add nothing to the database.
+      type: 'row',
+      fields: [
+        {
+          name: 'price',
+          type: 'number',
+          required: true,
+          min: 0,
+          label: { en: 'Price', ar: 'السعر' },
+          admin: {
+            description: {
+              en: 'What the customer pays today. This is the only price the checkout ever charges.',
+              ar: 'ما يدفعه العميل اليوم. هذا هو السعر الوحيد الذي تتم المحاسبة عليه.',
+            },
+          },
         },
-      },
+        {
+          name: 'compareAtPrice',
+          type: 'number',
+          min: 0,
+          label: { en: 'Was (before discount)', ar: 'السعر قبل الخصم' },
+          // Deliberately never used for charging — see the storefront's
+          // ProductPrice component. It exists to be struck through next to the
+          // price above, so a sale reads as a sale.
+          validate: (
+            value: unknown,
+            {
+              siblingData,
+              req,
+            }: {
+              siblingData?: Partial<{ price: unknown }>
+              req?: { i18n?: { language?: string } }
+            },
+          ) => {
+            if (value === null || value === undefined || value === '') return true
+            const was = Number(value)
+            const now = Number(siblingData?.price)
+            if (!Number.isFinite(was) || !Number.isFinite(now)) return true
+            // A "was" price at or below the current one is not a discount; it
+            // would render as a strike-through claiming the shopper saved
+            // nothing, or lost money.
+            if (was <= now) {
+              return isArabic(req)
+                ? 'السعر قبل الخصم يجب أن يكون أعلى من السعر الحالي، وإلا فليس هناك خصم.'
+                : 'The "was" price must be higher than the current price, otherwise there is no discount to show.'
+            }
+            return true
+          },
+          admin: {
+            description: {
+              en: 'Optional. Shown struck through beside the price, to mark a sale. Leave blank when the product is not discounted.',
+              ar: 'اختياري. يظهر مشطوبًا بجانب السعر للدلالة على التخفيض. اتركه فارغًا إذا لم يكن المنتج مخفّضًا.',
+            },
+          },
+        },
+      ],
     },
     {
       name: 'images',
@@ -159,14 +206,12 @@ export const Products: CollectionConfig = {
               hooks: {
                 // Fold casing onto one spelling before it is stored, so the
                 // colour filter can't list "Black" and "black" separately.
-                beforeValidate: [({ value }) =>
-                  typeof value === 'string' ? (canonicalColor(value) ?? value.trim()) : value,
+                beforeValidate: [
+                  ({ value }) =>
+                    typeof value === 'string' ? (canonicalColor(value) ?? value.trim()) : value,
                 ],
               },
-              validate: (
-                value: unknown,
-                { req }: { req?: { i18n?: { language?: string } } },
-              ) => {
+              validate: (value: unknown, { req }: { req?: { i18n?: { language?: string } } }) => {
                 if (typeof value !== 'string' || value.length === 0) return true // `required` covers this
                 if (canonicalColor(value)) return true
                 return isArabic(req)

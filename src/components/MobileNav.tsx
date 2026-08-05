@@ -136,12 +136,14 @@ export function MobileNav({
           <Link href={accountHref} className={rowClass}>
             {accountLabel}
           </Link>
-          <WishlistLink className={rowClass} />
+          <WishlistLink variant="text" className={rowClass} />
           <BagLink variant="text" className={rowClass} />
         </nav>
 
-        <div className="mt-3 flex items-center justify-between gap-4 border-t border-stone-200 px-3 pt-4 dark:border-stone-800">
-          <LanguageSwitcher />
+        <div className="mt-3 flex items-center justify-between gap-4 border-t border-stone-200 px-1 pt-4 dark:border-stone-800">
+          {/* Spelled out here rather than as the header's two-letter chip —
+              this panel has the width, and a menu row reads better as a word. */}
+          <LanguageSwitcher variant="name" />
           <ThemeToggle />
         </div>
       </div>

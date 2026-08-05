@@ -1,8 +1,7 @@
 import Link from 'next/link'
-import type { SVGProps } from 'react'
 
+import { AccountMenu } from '@/components/AccountMenu'
 import { MobileNav } from '@/components/MobileNav'
-import { NavIconLink } from '@/components/NavIconLink'
 import { SiteLogo } from '@/components/SiteLogo'
 import { BagLink } from '@/components/cart/BagLink'
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher'
@@ -45,16 +44,16 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
             header is the widest thing on the page that gave *every* page a
             horizontal scrollbar. It would technically fit from ~525px, but the
             fit is tight at that width in Arabic, so it collapses below `md`. */}
-        <nav className="hidden items-center gap-4 text-sm md:flex lg:gap-6">
+        <nav className="hidden items-center gap-3 text-sm md:flex lg:gap-4">
           <Link
             href={href()}
-            className="text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
+            className="px-1 text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
           >
             {dict.nav.shop}
           </Link>
-          {/* The label still names the state — "Account" once signed in,
-              "Sign in" before — so hovering the same icon says which one. */}
-          <NavIconLink href={accountHref} label={accountLabel} icon={<UserIcon />} />
+          {/* Not a NavIconLink: this one opens a panel rather than naming
+              itself, so the panel is the label. */}
+          <AccountMenu lang={lang} customer={customer} />
           <WishlistLink />
           <BagLink />
           <LanguageSwitcher />
@@ -70,25 +69,5 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
         </div>
       </div>
     </header>
-  )
-}
-
-function UserIcon(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg
-      width={18}
-      height={18}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden
-      {...props}
-    >
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21a8 8 0 0 1 16 0" />
-    </svg>
   )
 }
