@@ -91,6 +91,17 @@ export const en = {
     subtotal: 'Subtotal',
     shipping: 'Shipping',
     shippingAtCheckout: 'Calculated at checkout',
+    free: 'Free',
+    freeShippingProgress: (amount: string) => `Add ${amount} more for free delivery.`,
+    freeShippingReached: 'Your order qualifies for free delivery.',
+    // Shown when the bag was re-checked against the shop on opening the page.
+    bagUpdated: 'Your bag was updated:',
+    lineRemoved: (title: string, variant: string) =>
+      `${title} (${variant}) sold out and was removed.`,
+    linePriceChanged: (title: string, variant: string, from: string, to: string) =>
+      `${title} (${variant}) changed from ${from} to ${to}.`,
+    lineReduced: (title: string, variant: string, available: number) =>
+      `${title} (${variant}) — only ${available} left, so the quantity was reduced.`,
     total: 'Total',
     checkout: 'Checkout',
     redirecting: 'Redirecting to checkout…',
@@ -103,6 +114,14 @@ export const en = {
     emptyBag: 'Your bag is empty.',
     nothingPurchasable: 'No purchasable items in your bag.',
     couldNotStart: 'Could not start checkout. Is Stripe configured?',
+    // Returned with the corrected bag when stock moved while it was sitting there.
+    bagChanged: 'Your bag changed while you were away. Please review it before paying.',
+    soldOutLine: (title: string, variant: string) => `${title} (${variant}) is no longer available.`,
+    reducedLine: (title: string, variant: string, available: number) =>
+      `${title} (${variant}) — only ${available} left, so the quantity was reduced.`,
+    // Stripe shows these as the delivery method on its checkout page.
+    freeShipping: 'Free delivery',
+    standardShipping: 'Standard delivery',
   },
   orderConfirmed: {
     eyebrow: 'Order confirmed',
@@ -119,6 +138,9 @@ export const en = {
     heading: 'Your account',
     signedInAs: 'Signed in as',
     orderHistory: 'Order history',
+    backToAccount: 'Back to your account',
+    deliveryAddress: 'Delivery address',
+    viewOrder: 'View order',
     noOrders: 'You haven’t placed any orders yet.',
     orderNumber: (id: number | string) => `Order #${id}`,
     itemCount: (count: number) => `${count} ${count === 1 ? 'item' : 'items'}`,

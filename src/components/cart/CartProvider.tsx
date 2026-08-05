@@ -23,6 +23,23 @@ type CartContextValue = {
   removeItem: (lineId: string) => void
   updateQuantity: (lineId: string, quantity: number) => void
   clear: () => void
+  /**
+   * Replaces each line's snapshot with what the server says it is worth now,
+   * dropping lines whose product or variant no longer exists. Returns the lines
+   * that actually changed so the page can say what happened.
+   */
+  reconcile: (fresh: FreshLine[]) => ReconcileResult
+}
+
+/** One line as the server currently sees it. */
+export type FreshLine =
+  | { lineId: string; gone: true }
+  | { lineId: string; gone: false; title: string; price: number; maxStock: number }
+
+export type ReconcileResult = {
+  removed: { title: string; size: string; color: string }[]
+  repriced: { title: string; size: string; color: string; from: number; to: number }[]
+  reduced: { title: string; size: string; color: string; available: number }[]
 }
 
 const CartContext = createContext<CartContextValue | null>(null)
@@ -90,6 +107,57 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setItems([])
   }, [])
 
+  // Computed against the current items and applied in one pass, so a bag with
+  // three stale lines re-renders once rather than three times.
+  const reconcile = useCallback((fresh: FreshLine[]): ReconcileResult => {
+    const byLineId = new Map(fresh.map((line) => [line.lineId, line]))
+    const result: ReconcileResult = { removed: [], repriced: [], reduced: [] }
+
+    setItems((prev) => {
+      const next: CartItem[] = []
+      for (const item of prev) {
+        const update = byLineId.get(item.lineId)
+        // A line the server said nothing about keeps its snapshot untouched.
+        if (!update) {
+          next.push(item)
+          continue
+        }
+        if (update.gone || update.maxStock < 1) {
+          result.removed.push({ title: item.title, size: item.size, color: item.color })
+          continue
+        }
+        if (update.price !== item.price) {
+          result.repriced.push({
+            title: update.title,
+            size: item.size,
+            color: item.color,
+            from: item.price,
+            to: update.price,
+          })
+        }
+        const quantity = Math.min(item.quantity, update.maxStock)
+        if (quantity < item.quantity) {
+          result.reduced.push({
+            title: update.title,
+            size: item.size,
+            color: item.color,
+            available: update.maxStock,
+          })
+        }
+        next.push({
+          ...item,
+          title: update.title,
+          price: update.price,
+          maxStock: update.maxStock,
+          quantity,
+        })
+      }
+      return next
+    })
+
+    return result
+  }, [])
+
   const count = useMemo(() => items.reduce((sum, line) => sum + line.quantity, 0), [items])
   const subtotal = useMemo(
     () => items.reduce((sum, line) => sum + line.price * line.quantity, 0),
@@ -97,8 +165,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   )
 
   const value = useMemo<CartContextValue>(
-    () => ({ items, count, subtotal, hydrated, addItem, removeItem, updateQuantity, clear }),
-    [items, count, subtotal, hydrated, addItem, removeItem, updateQuantity, clear],
+    () => ({
+      items,
+      count,
+      subtotal,
+      hydrated,
+      addItem,
+      removeItem,
+      updateQuantity,
+      clear,
+      reconcile,
+    }),
+    [items, count, subtotal, hydrated, addItem, removeItem, updateQuantity, clear, reconcile],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

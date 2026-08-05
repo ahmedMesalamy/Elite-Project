@@ -63,12 +63,15 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   /**
-   * Run on storefront routes only. Everything Payload owns (/admin, /api) and
-   * the Stripe routes must keep their unprefixed paths — Stripe posts webhooks
-   * to a fixed URL and the admin panel builds its own links. The trailing
-   * `.*\..*` clause skips anything with a file extension (favicons, images).
+   * Run on storefront routes only. Everything Payload owns (/admin, /api), the
+   * Stripe routes and the storefront's own API routes must keep their
+   * unprefixed paths — Stripe posts webhooks to a fixed URL, the admin panel
+   * builds its own links, and a POST that gets locale-prefixed here comes back
+   * as a 307 the caller never asked for. Any new top-level route handler needs
+   * adding here too. The trailing `.*\..*` clause skips anything with a file
+   * extension (favicons, images).
    */
   matcher: [
-    '/((?!api|admin|checkout-session|stripe-webhook|_next/static|_next/image|favicon.ico|.*\\..*).*)',
+    '/((?!api|admin|checkout-session|cart-revalidate|stripe-webhook|_next/static|_next/image|favicon.ico|.*\\..*).*)',
   ],
 }

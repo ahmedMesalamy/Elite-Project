@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { LogoutButton } from '@/components/account/LogoutButton'
@@ -56,9 +57,12 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
             return (
               <li key={order.id} className="flex items-center justify-between py-4">
                 <div>
-                  <p className="font-medium text-stone-900 dark:text-stone-100">
+                  <Link
+                    href={withLocale(lang, `/account/orders/${order.id}`)}
+                    className="font-medium text-stone-900 underline-offset-4 hover:underline dark:text-stone-100"
+                  >
                     {dict.account.orderNumber(order.id)}
-                  </p>
+                  </Link>
                   <p className="mt-1 text-sm text-stone-500 dark:text-antique">
                     {formatDate(order.createdAt, lang)} · {dict.account.itemCount(itemCount)} ·{' '}
                     {statusLabel(dict, order.status)}

@@ -126,6 +126,15 @@ export const ar = {
     subtotal: 'المجموع الفرعي',
     shipping: 'الشحن',
     shippingAtCheckout: 'يُحتسب عند الدفع',
+    free: 'مجاني',
+    freeShippingProgress: (amount: string) => `أضف ${amount} لتحصل على شحن مجاني.`,
+    freeShippingReached: 'طلبك مؤهل للشحن المجاني.',
+    bagUpdated: 'جرى تحديث حقيبتك:',
+    lineRemoved: (title: string, variant: string) => `${title} (${variant}) نفد وأُزيل من الحقيبة.`,
+    linePriceChanged: (title: string, variant: string, from: string, to: string) =>
+      `${title} (${variant}) تغيّر سعره من ${from} إلى ${to}.`,
+    lineReduced: (title: string, variant: string, available: number) =>
+      `${title} (${variant}) — لم يتبقَ سوى ${available}، لذا قُلّلت الكمية.`,
     total: 'الإجمالي',
     checkout: 'إتمام الشراء',
     redirecting: 'جارٍ التحويل إلى صفحة الدفع…',
@@ -136,6 +145,12 @@ export const ar = {
     emptyBag: 'حقيبتك فارغة.',
     nothingPurchasable: 'لا توجد عناصر قابلة للشراء في حقيبتك.',
     couldNotStart: 'تعذّر بدء عملية الدفع. تأكد من إعداد Stripe.',
+    bagChanged: 'تغيّرت حقيبتك أثناء غيابك. راجعها من فضلك قبل الدفع.',
+    soldOutLine: (title: string, variant: string) => `${title} (${variant}) لم يعد متوفرًا.`,
+    reducedLine: (title: string, variant: string, available: number) =>
+      `${title} (${variant}) — لم يتبقَ سوى ${available}، لذا قُلّلت الكمية.`,
+    freeShipping: 'شحن مجاني',
+    standardShipping: 'شحن عادي',
   },
   orderConfirmed: {
     eyebrow: 'تم تأكيد الطلب',
@@ -152,6 +167,9 @@ export const ar = {
     heading: 'حسابك',
     signedInAs: 'مسجّل الدخول باسم',
     orderHistory: 'سجل الطلبات',
+    backToAccount: 'العودة إلى حسابك',
+    deliveryAddress: 'عنوان التوصيل',
+    viewOrder: 'عرض الطلب',
     noOrders: 'لم تقم بأي طلبات بعد.',
     orderNumber: (id: number | string) => `طلب رقم ${id}`,
     itemCount: items,

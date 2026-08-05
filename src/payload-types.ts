@@ -268,10 +268,35 @@ export interface Order {
    */
   customer?: (number | null) | Customer;
   /**
-   * Order total in USD.
+   * The items only, before delivery. Blank on orders placed before delivery was charged.
+   */
+  subtotal?: number | null;
+  /**
+   * Zero once the order reaches the free-delivery threshold.
+   */
+  shipping?: number | null;
+  /**
+   * Goods plus delivery — what the customer paid.
    */
   total: number;
   currency?: string | null;
+  /**
+   * The language the customer checked out in. Transactional email about this order is written in it.
+   */
+  locale?: ('en' | 'ar') | null;
+  /**
+   * Collected and validated by Stripe during checkout, then copied here when payment succeeds. Empty until then.
+   */
+  shippingAddress?: {
+    name?: string | null;
+    line1?: string | null;
+    line2?: string | null;
+    city?: string | null;
+    state?: string | null;
+    postalCode?: string | null;
+    country?: string | null;
+    phone?: string | null;
+  };
   /**
    * A snapshot of what was purchased (kept even if the product changes later).
    */
@@ -498,8 +523,23 @@ export interface OrdersSelect<T extends boolean = true> {
   status?: T;
   email?: T;
   customer?: T;
+  subtotal?: T;
+  shipping?: T;
   total?: T;
   currency?: T;
+  locale?: T;
+  shippingAddress?:
+    | T
+    | {
+        name?: T;
+        line1?: T;
+        line2?: T;
+        city?: T;
+        state?: T;
+        postalCode?: T;
+        country?: T;
+        phone?: T;
+      };
   items?:
     | T
     | {

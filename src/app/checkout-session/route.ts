@@ -4,6 +4,7 @@ import type Stripe from 'stripe'
 import { type Locale, getDictionary, toLocale, withLocale } from '@/i18n'
 import { colorLabel } from '@/lib/colors'
 import { getPayloadClient } from '@/lib/payload'
+import { SHIPPING_COUNTRIES, shippingFor } from '@/lib/shipping'
 import { getStripe } from '@/lib/stripe'
 
 export const runtime = 'nodejs'
@@ -15,10 +16,24 @@ const STRIPE_LOCALE: Record<Locale, Stripe.Checkout.SessionCreateParams.Locale> 
 }
 
 type IncomingItem = {
+  /** The cart's own id for this line, echoed back so the browser can fix it. */
+  lineId: string
   productId: number
   size: string
   color: string
   quantity: number
+  /** Only used to name a product that has since been deleted. */
+  title?: string
+}
+
+/** A bag line the server could not honour as sent. */
+export type RejectedLine = {
+  lineId: string
+  title: string
+  size: string
+  color: string
+  /** Present when the line survives at a smaller quantity. */
+  available?: number
 }
 
 export async function POST(request: Request) {
@@ -45,6 +60,12 @@ export async function POST(request: Request) {
       unitPrice: number
       lineTotal: number
     }[] = []
+    // Lines we cannot honour, and lines we can only partly honour. Both used to
+    // be skipped in silence, which meant a shopper who added the last two of
+    // something and paid an hour later was charged for one — or for nothing but
+    // the rest of their bag — with no indication anything had changed.
+    const unavailable: RejectedLine[] = []
+    const reduced: RejectedLine[] = []
     let total = 0
 
     // Re-price every line from the database. NEVER trust prices from the client —
@@ -59,14 +80,42 @@ export async function POST(request: Request) {
         disableErrors: true,
         locale,
       })
-      if (!product) continue
+      // The product itself is gone (deleted or unpublished since it was added).
+      // We have no title to show, so describe it with what the bag remembers.
+      if (!product) {
+        unavailable.push({
+          lineId: item.lineId,
+          title: item.title ?? '',
+          size: item.size,
+          color: item.color,
+        })
+        continue
+      }
 
       const variant = (product.variants ?? []).find(
         (v) => v.size === item.size && v.color === item.color,
       )
-      if (!variant || variant.stock < 1) continue
+      if (!variant || variant.stock < 1) {
+        unavailable.push({
+          lineId: item.lineId,
+          title: product.title,
+          size: item.size,
+          color: item.color,
+        })
+        continue
+      }
 
-      const quantity = Math.max(1, Math.min(Math.floor(Number(item.quantity) || 1), variant.stock))
+      const wanted = Math.max(1, Math.floor(Number(item.quantity) || 1))
+      const quantity = Math.min(wanted, variant.stock)
+      if (quantity < wanted) {
+        reduced.push({
+          lineId: item.lineId,
+          title: product.title,
+          size: item.size,
+          color: item.color,
+          available: variant.stock,
+        })
+      }
       const unitPrice = product.price
       const lineTotal = unitPrice * quantity
       total += lineTotal
@@ -96,11 +145,26 @@ export async function POST(request: Request) {
     }
 
     if (lineItems.length === 0) {
-      return NextResponse.json({ error: dict.checkout.nothingPurchasable }, { status: 400 })
+      return NextResponse.json(
+        { error: dict.checkout.nothingPurchasable, unavailable, reduced },
+        { status: 409 },
+      )
+    }
+
+    // Something in the bag changed while it sat there. Stop short of payment and
+    // let the shopper look at the corrected bag first: charging them for a
+    // quietly smaller order is the one outcome nobody would accept.
+    if (unavailable.length > 0 || reduced.length > 0) {
+      return NextResponse.json(
+        { error: dict.checkout.bagChanged, unavailable, reduced },
+        { status: 409 },
+      )
     }
 
     // Fail fast (before creating an order) if Stripe isn't configured.
     const stripe = getStripe()
+
+    const shipping = shippingFor(total)
 
     // If a customer is signed in, attach the order to them (from the auth cookie).
     const { user } = await payload.auth({ headers: request.headers })
@@ -109,7 +173,18 @@ export async function POST(request: Request) {
     // 1) Record a pending order before sending the customer to Stripe.
     const order = await payload.create({
       collection: 'orders',
-      data: { status: 'pending', total, currency: 'usd', items: orderItems, customer: customerId },
+      data: {
+        status: 'pending',
+        // The webhook has no browser to infer a language from, so the order
+        // carries the one the shopper checked out in.
+        locale,
+        subtotal: total,
+        shipping,
+        total: total + shipping,
+        currency: 'usd',
+        items: orderItems,
+        customer: customerId,
+      },
     })
 
     // 2) Create the hosted Checkout Session, linked back to the order.
@@ -125,6 +200,21 @@ export async function POST(request: Request) {
       // Accept-Language rather than being pinned to English. Both redirect URLs
       // still land back on the locale the shopper started in.
       locale: STRIPE_LOCALE[locale],
+      // Without this a paid order arrives with nowhere to send it. Stripe
+      // collects and validates the address, then hands it back on the webhook.
+      shipping_address_collection: { allowed_countries: SHIPPING_COUNTRIES },
+      // Charged as a Stripe shipping rate rather than an extra line item, so it
+      // shows up as delivery on the receipt instead of looking like a product.
+      shipping_options: [
+        {
+          shipping_rate_data: {
+            type: 'fixed_amount',
+            fixed_amount: { amount: Math.round(shipping * 100), currency: 'usd' },
+            display_name:
+              shipping === 0 ? dict.checkout.freeShipping : dict.checkout.standardShipping,
+          },
+        },
+      ],
       success_url: `${origin}${withLocale(locale, '/order-confirmed')}?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${origin}${withLocale(locale, '/cart')}`,
       metadata: { orderId: String(order.id) },

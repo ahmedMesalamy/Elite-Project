@@ -2,6 +2,7 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
 
 import { CheckoutButton } from '@/components/cart/CheckoutButton'
 import { useCart } from '@/components/cart/CartProvider'
@@ -9,10 +10,68 @@ import { useI18n } from '@/components/i18n/I18nProvider'
 import { colorLabel } from '@/lib/colors'
 import { formatPrice } from '@/lib/format'
 import { toMediaSrc } from '@/lib/media'
+import { amountToFreeShipping, shippingFor } from '@/lib/shipping'
 
 export default function CartPage() {
-  const { items, subtotal, updateQuantity, removeItem, hydrated } = useCart()
+  const { items, subtotal, updateQuantity, removeItem, hydrated, reconcile } = useCart()
   const { dict, locale, href } = useI18n()
+  const [changes, setChanges] = useState<string[]>([])
+
+  // Check the bag against the database once, when the page opens. Doing it here
+  // rather than in the provider keeps the fetch off every page of the site, and
+  // the cart page is the one place the numbers are actually read.
+  const checked = useRef(false)
+  useEffect(() => {
+    if (!hydrated || checked.current || items.length === 0) return
+    checked.current = true
+
+    const controller = new AbortController()
+    fetch('/cart-revalidate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        locale,
+        lines: items.map((item) => ({
+          lineId: item.lineId,
+          productId: item.productId,
+          size: item.size,
+          color: item.color,
+        })),
+      }),
+    })
+      .then((response) => (response.ok ? response.json() : Promise.reject(new Error('failed'))))
+      .then((data: { lines?: Parameters<typeof reconcile>[0] }) => {
+        const result = reconcile(data.lines ?? [])
+        const describe = (line: { size: string; color: string }) =>
+          `${line.size.toUpperCase()} / ${colorLabel(line.color, locale)}`
+        setChanges([
+          ...result.removed.map((line) => dict.cart.lineRemoved(line.title, describe(line))),
+          ...result.repriced.map((line) =>
+            dict.cart.linePriceChanged(
+              line.title,
+              describe(line),
+              formatPrice(line.from, locale),
+              formatPrice(line.to, locale),
+            ),
+          ),
+          ...result.reduced.map((line) =>
+            dict.cart.lineReduced(line.title, describe(line), line.available),
+          ),
+        ])
+      })
+      .catch(() => {
+        // Offline or a server hiccup: keep showing the stored bag. Checkout
+        // re-prices server-side regardless, so nothing can be mispriced.
+      })
+
+    return () => controller.abort()
+  }, [hydrated, items, locale, reconcile, dict])
+
+  // The same rule the checkout charges, so the summary here and the Stripe page
+  // cannot disagree — see src/lib/shipping.ts.
+  const shipping = shippingFor(subtotal)
+  const remainingForFree = amountToFreeShipping(subtotal)
 
   // Until localStorage has loaded, we don't know what's in the bag.
   if (!hydrated) {
@@ -43,6 +102,19 @@ export default function CartPage() {
       <h1 className="font-serif text-3xl text-stone-900 sm:text-4xl dark:text-stone-50">
         {dict.cart.heading}
       </h1>
+
+      {changes.length > 0 && (
+        <div className="mt-6 rounded-sm border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-500/40 dark:bg-amber-500/10">
+          <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
+            {dict.cart.bagUpdated}
+          </p>
+          <ul className="mt-1 space-y-0.5 text-sm text-amber-700 dark:text-amber-400">
+            {changes.map((change) => (
+              <li key={change}>{change}</li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <div className="mt-10 gap-12 lg:grid lg:grid-cols-[1fr_20rem]">
         {/* Line items */}
@@ -136,11 +208,18 @@ export default function CartPage() {
           </div>
           <div className="mt-2 flex justify-between text-sm">
             <span className="text-stone-600 dark:text-antique">{dict.cart.shipping}</span>
-            <span className="text-stone-500 dark:text-antique">{dict.cart.shippingAtCheckout}</span>
+            <span className="text-stone-900 dark:text-stone-100">
+              {shipping === 0 ? dict.cart.free : formatPrice(shipping, locale)}
+            </span>
           </div>
+          <p className="mt-2 text-xs text-stone-500 dark:text-antique">
+            {remainingForFree > 0
+              ? dict.cart.freeShippingProgress(formatPrice(remainingForFree, locale))
+              : dict.cart.freeShippingReached}
+          </p>
           <div className="mt-4 flex justify-between border-t border-stone-200 pt-4 font-medium dark:border-stone-800">
             <span>{dict.cart.total}</span>
-            <span>{formatPrice(subtotal, locale)}</span>
+            <span>{formatPrice(subtotal + shipping, locale)}</span>
           </div>
 
           <CheckoutButton />

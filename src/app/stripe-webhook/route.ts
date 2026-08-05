@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 
 import { decrementStock } from '@/lib/inventory'
+import { sendOrderConfirmation } from '@/lib/order-email'
 import { getPayloadClient } from '@/lib/payload'
 import { getStripe } from '@/lib/stripe'
 
@@ -42,7 +43,12 @@ export async function POST(request: Request) {
         // Stripe can deliver a webhook more than once — only finalize an unpaid
         // order, so we never mark it twice or double-decrement stock.
         if (order && order.status !== 'paid') {
-          await payload.update({
+          // Stripe collected and validated the delivery address during checkout;
+          // copy it onto the order so the shop has somewhere to send the parcel.
+          const details = session.collected_information?.shipping_details ?? null
+          const address = details?.address
+
+          const paid = await payload.update({
             collection: 'orders',
             id: orderId,
             data: {
@@ -50,9 +56,29 @@ export async function POST(request: Request) {
               email: session.customer_details?.email ?? undefined,
               stripePaymentIntentId:
                 typeof session.payment_intent === 'string' ? session.payment_intent : undefined,
+              shippingAddress: address
+                ? {
+                    name: details?.name ?? undefined,
+                    line1: address.line1 ?? undefined,
+                    line2: address.line2 ?? undefined,
+                    city: address.city ?? undefined,
+                    state: address.state ?? undefined,
+                    postalCode: address.postal_code ?? undefined,
+                    country: address.country ?? undefined,
+                    phone: session.customer_details?.phone ?? undefined,
+                  }
+                : undefined,
             },
           })
           await decrementStock(payload, order.items)
+
+          // Best-effort: a receipt that fails to send must not fail the webhook,
+          // or Stripe retries and the order gets finalized twice.
+          try {
+            await sendOrderConfirmation(payload, paid)
+          } catch (error) {
+            payload.logger.error({ err: error }, 'Order confirmation email failed')
+          }
         }
       } catch (error) {
         console.error('Failed to finalize order:', error)

@@ -60,13 +60,40 @@ export const Orders: CollectionConfig = {
       type: 'row',
       fields: [
         {
+          name: 'subtotal',
+          type: 'number',
+          min: 0,
+          label: { en: 'Goods subtotal', ar: 'مجموع البضاعة' },
+          admin: {
+            description: {
+              en: 'The items only, before delivery. Blank on orders placed before delivery was charged.',
+              ar: 'العناصر فقط قبل الشحن. فارغ في الطلبات التي سبقت احتساب الشحن.',
+            },
+          },
+        },
+        {
+          name: 'shipping',
+          type: 'number',
+          min: 0,
+          label: { en: 'Delivery', ar: 'الشحن' },
+          admin: {
+            description: {
+              en: 'Zero once the order reaches the free-delivery threshold.',
+              ar: 'صفر عندما يبلغ الطلب حد الشحن المجاني.',
+            },
+          },
+        },
+        {
           name: 'total',
           type: 'number',
           required: true,
           min: 0,
           label: { en: 'Total', ar: 'الإجمالي' },
           admin: {
-            description: { en: 'Order total in USD.', ar: 'إجمالي الطلب بالدولار الأمريكي.' },
+            description: {
+              en: 'Goods plus delivery — what the customer paid.',
+              ar: 'البضاعة زائد الشحن — ما دفعه العميل.',
+            },
           },
         },
         {
@@ -75,6 +102,49 @@ export const Orders: CollectionConfig = {
           defaultValue: 'usd',
           label: { en: 'Currency', ar: 'العملة' },
         },
+      ],
+    },
+    {
+      name: 'locale',
+      type: 'select',
+      defaultValue: 'en',
+      options: [
+        { label: 'English', value: 'en' },
+        { label: 'العربية', value: 'ar' },
+      ],
+      label: { en: 'Language', ar: 'اللغة' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'The language the customer checked out in. Transactional email about this order is written in it.',
+          ar: 'اللغة التي أتمّ بها العميل الشراء. تُكتب رسائل هذا الطلب بها.',
+        },
+      },
+    },
+    {
+      name: 'shippingAddress',
+      type: 'group',
+      label: { en: 'Delivery address', ar: 'عنوان التوصيل' },
+      admin: {
+        description: {
+          en: 'Collected and validated by Stripe during checkout, then copied here when payment succeeds. Empty until then.',
+          ar: 'يجمعه Stripe ويتحقق منه أثناء الدفع، ثم يُنسخ هنا عند نجاح العملية. يبقى فارغًا قبل ذلك.',
+        },
+      },
+      fields: [
+        { name: 'name', type: 'text', label: { en: 'Recipient', ar: 'المستلم' } },
+        { name: 'line1', type: 'text', label: { en: 'Address', ar: 'العنوان' } },
+        { name: 'line2', type: 'text', label: { en: 'Address line 2', ar: 'تتمة العنوان' } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'city', type: 'text', label: { en: 'City', ar: 'المدينة' } },
+            { name: 'state', type: 'text', label: { en: 'Governorate', ar: 'المحافظة' } },
+            { name: 'postalCode', type: 'text', label: { en: 'Postal code', ar: 'الرمز البريدي' } },
+            { name: 'country', type: 'text', label: { en: 'Country', ar: 'الدولة' } },
+          ],
+        },
+        { name: 'phone', type: 'text', label: { en: 'Phone', ar: 'الهاتف' } },
       ],
     },
     {
