@@ -24,18 +24,18 @@ export function SearchBar() {
   }
 
   return (
-    <form onSubmit={handleSubmit} role="search" className="flex max-w-md gap-2">
+    <form onSubmit={handleSubmit} role="search" className="flex w-full max-w-md gap-2">
       <input
         type="search"
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder={dict.search.placeholder}
         aria-label={dict.search.label}
-        className="w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 dark:placeholder:text-antique focus:border-stone-900 focus:outline-none dark:border-stone-500 dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-200"
+        className="min-h-11 w-full min-w-0 rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder:text-stone-400 dark:placeholder:text-antique focus:border-stone-900 focus:outline-none sm:min-h-0 dark:border-stone-500 dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-200"
       />
       <button
         type="submit"
-        className="rounded-sm bg-stone-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+        className="min-h-11 shrink-0 rounded-sm bg-stone-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-stone-800 sm:min-h-0 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
       >
         {dict.search.submit}
       </button>

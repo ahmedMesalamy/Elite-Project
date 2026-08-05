@@ -30,12 +30,14 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="font-serif text-3xl text-stone-900 dark:text-stone-50">
+      {/* Stacked on a phone: the email beside a "sign out" button left neither
+          enough room, and the address is the longer of the two. */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-serif text-2xl text-stone-900 sm:text-3xl dark:text-stone-50">
             {dict.account.heading}
           </h1>
-          <p className="mt-2 text-stone-600 dark:text-stone-300">
+          <p className="mt-2 wrap-break-word text-stone-600 dark:text-stone-300">
             {dict.account.signedInAs} {customer.firstName ? `${customer.firstName} · ` : ''}
             <span dir="ltr">{customer.email}</span>
           </p>
@@ -76,11 +78,11 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
               0,
             )
             return (
-              <li key={order.id} className="flex items-center justify-between py-4">
-                <div>
+              <li key={order.id} className="flex items-center justify-between gap-4 py-4">
+                <div className="min-w-0">
                   <Link
                     href={withLocale(lang, `/account/orders/${order.id}`)}
-                    className="font-medium text-stone-900 underline-offset-4 hover:underline dark:text-stone-100"
+                    className="inline-flex min-h-11 items-center font-medium text-stone-900 underline-offset-4 hover:underline sm:min-h-0 dark:text-stone-100"
                   >
                     {dict.account.orderNumber(order.id)}
                   </Link>
@@ -89,7 +91,7 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
                     {statusLabel(dict, order.status)}
                   </p>
                 </div>
-                <p className="text-stone-900 dark:text-stone-100">
+                <p className="shrink-0 text-stone-900 dark:text-stone-100">
                   {formatPrice(order.total, lang)}
                 </p>
               </li>

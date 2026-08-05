@@ -30,4 +30,13 @@
     outline: var(--accessibility-outline);
     outline-offset: var(--accessibility-outline-offset);
   }
+
+  /* Payload's own header controls are sized for a mouse. On a touch screen this
+     button is a 28px circle in a row of them, so it grows to the 44px minimum —
+     keyed off the pointer rather than the viewport, because a small window on a
+     desktop is still being driven with a cursor. */
+  @media (pointer: coarse) {
+    width: 44px;
+    height: 44px;
+  }
 }

@@ -66,8 +66,15 @@ export default async function ProductPage({ params }: Params) {
       />
 
       {/* Breadcrumb */}
-      <nav className="mb-6 flex items-center gap-2 text-xs text-stone-500 dark:text-antique">
-        <Link href={withLocale(lang)} className="hover:text-stone-900 dark:hover:text-stone-100">
+      {/* Wraps because the last crumb is the product title, which is editable
+          copy and routinely longer than a phone is wide. */}
+      <nav className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 dark:text-antique">
+        {/* 24px is WCAG 2.5.8's minimum target; a breadcrumb sized for a thumb
+            would out-weigh the product title it sits above. */}
+        <Link
+          href={withLocale(lang)}
+          className="inline-flex min-h-6 items-center hover:text-stone-900 dark:hover:text-stone-100"
+        >
           {dict.product.home}
         </Link>
         {category && (
@@ -75,7 +82,7 @@ export default async function ProductPage({ params }: Params) {
             <span aria-hidden>/</span>
             <Link
               href={`${withLocale(lang)}?category=${category.slug}`}
-              className="hover:text-stone-900 dark:hover:text-stone-100"
+              className="inline-flex min-h-6 items-center hover:text-stone-900 dark:hover:text-stone-100"
             >
               {category.title}
             </Link>
@@ -120,7 +127,7 @@ export default async function ProductPage({ params }: Params) {
               {category.title}
             </p>
           )}
-          <h1 className="mt-2 font-serif text-3xl leading-tight text-stone-900 sm:text-4xl dark:text-stone-50">
+          <h1 className="mt-2 font-serif text-2xl leading-tight text-stone-900 sm:text-3xl md:text-4xl dark:text-stone-50">
             {product.title}
           </h1>
           <div className="mt-4 flex items-center justify-between gap-4">
@@ -158,7 +165,7 @@ export default async function ProductPage({ params }: Params) {
           <h2 className="border-b border-stone-200 pb-3 text-sm font-medium tracking-wide text-stone-500 uppercase dark:border-stone-800 dark:text-antique">
             {dict.product.related}
           </h2>
-          <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 xl:grid-cols-4">
+          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 xl:grid-cols-4">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} lang={lang} />
             ))}

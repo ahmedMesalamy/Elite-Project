@@ -20,6 +20,11 @@ export const en = {
     signIn: 'Sign in',
     bag: 'Bag',
     language: 'Language',
+    // The phone header collapses the links behind one button. The label names
+    // the action rather than the destination, because the same button closes.
+    menu: 'Menu',
+    openMenu: 'Open menu',
+    closeMenu: 'Close menu',
   },
   theme: {
     // One button cycling through all three, so the label names the action
@@ -75,6 +80,9 @@ export const en = {
     category: 'Category',
     size: 'Size',
     color: 'Color',
+    // Announced on the phone-width toggle, which is collapsed by default — the
+    // count is the only way to know filters are on without opening the panel.
+    activeCount: (count: number) => `${count} filter${count === 1 ? '' : 's'} applied`,
   },
   product: {
     home: 'Home',
@@ -129,7 +137,8 @@ export const en = {
     couldNotStart: 'Could not start checkout. Is Stripe configured?',
     // Returned with the corrected bag when stock moved while it was sitting there.
     bagChanged: 'Your bag changed while you were away. Please review it before paying.',
-    soldOutLine: (title: string, variant: string) => `${title} (${variant}) is no longer available.`,
+    soldOutLine: (title: string, variant: string) =>
+      `${title} (${variant}) is no longer available.`,
     reducedLine: (title: string, variant: string, available: number) =>
       `${title} (${variant}) — only ${available} left, so the quantity was reduced.`,
     // Stripe shows these as the delivery method on its checkout page.
@@ -195,7 +204,8 @@ export const en = {
     sendingResetLink: 'Sending…',
     // Deliberately identical whether or not the address exists — a different
     // message would tell a stranger which emails have accounts here.
-    resetLinkSent: 'If an account exists for that email, a reset link is on its way. Check your inbox.',
+    resetLinkSent:
+      'If an account exists for that email, a reset link is on its way. Check your inbox.',
     resetRequestFailed: 'Could not send the reset link. Please try again.',
     backToSignIn: 'Back to sign in',
     resetTitle: 'Choose a new password',

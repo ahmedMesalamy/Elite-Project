@@ -30,11 +30,14 @@ export default async function ShopPage({
   return (
     <div>
       {/* Hero — copy comes from Site Settings in the admin panel. */}
-      <section className="pt-2 pb-10">
+      <section className="pt-2 pb-8 sm:pb-10">
         <p className="text-xs tracking-[0.2em] text-stone-500 uppercase dark:text-antique">
           {site.hero.eyebrow}
         </p>
-        <h1 className="mt-3 max-w-2xl font-serif text-4xl leading-[1.05] text-stone-900 sm:text-5xl dark:text-stone-50">
+        {/* The heading is editable copy, so it can be any length in either
+            language — `text-balance` keeps a phone-width wrap from stranding a
+            single word on the last line. */}
+        <h1 className="mt-3 max-w-2xl font-serif text-3xl leading-[1.1] text-balance text-stone-900 sm:text-4xl sm:leading-[1.05] md:text-5xl dark:text-stone-50">
           {site.hero.heading}
         </h1>
         <p className="mt-4 max-w-xl whitespace-pre-line text-stone-600 dark:text-stone-300">
@@ -43,7 +46,7 @@ export default async function ShopPage({
       </section>
 
       {/* Search */}
-      <div className="border-t border-stone-200 pt-8 dark:border-stone-800">
+      <div className="border-t border-stone-200 pt-6 sm:pt-8 dark:border-stone-800">
         <SearchBar />
       </div>
 
@@ -73,7 +76,7 @@ export default async function ShopPage({
               {filters.search ? dict.home.emptySearch : dict.home.emptyFilters}
             </p>
           ) : (
-            <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 xl:grid-cols-4">
+            <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 xl:grid-cols-4">
               {products.map((product, index) => (
                 <ProductCard
                   key={product.id}

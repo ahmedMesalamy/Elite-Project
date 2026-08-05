@@ -18,10 +18,10 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
               {site.footerTagline}
             </p>
           </div>
-          <nav className="flex gap-12 text-sm text-stone-600 dark:text-antique">
+          <nav className="flex flex-wrap gap-x-12 gap-y-2 text-sm text-stone-600 dark:text-antique">
             <Link
               href={withLocale(lang)}
-              className="transition-colors hover:text-stone-900 dark:hover:text-stone-100"
+              className="inline-flex min-h-11 items-center transition-colors hover:text-stone-900 sm:min-h-0 dark:hover:text-stone-100"
             >
               {dict.footer.shopAll}
             </Link>

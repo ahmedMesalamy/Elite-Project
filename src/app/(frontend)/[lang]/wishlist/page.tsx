@@ -81,8 +81,8 @@ export default function WishlistPage() {
 
   return (
     <div>
-      <div className="flex items-baseline justify-between border-b border-stone-200 pb-3 dark:border-stone-800">
-        <h1 className="font-serif text-3xl text-stone-900 dark:text-stone-50">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-stone-200 pb-3 dark:border-stone-800">
+        <h1 className="font-serif text-2xl text-stone-900 sm:text-3xl dark:text-stone-50">
           {dict.wishlist.heading}
         </h1>
         <p className="text-sm text-stone-500 dark:text-antique">
@@ -90,7 +90,7 @@ export default function WishlistPage() {
         </p>
       </div>
 
-      <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 xl:grid-cols-4">
         {products.map((product, index) => (
           <ProductCard
             key={product.id}

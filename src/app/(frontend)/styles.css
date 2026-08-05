@@ -69,6 +69,45 @@ body {
 }
 
 /* ---------------------------------------------------------------------------
+   Small screens
+   --------------------------------------------------------------------------- */
+
+/* iOS Safari inflates text in landscape unless told the page has already been
+   designed for a narrow viewport. Without this, rotating the phone silently
+   resizes body copy and breaks the type scale. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Long unbroken strings — an emailed order reference, a product slug, a pasted
+   URL in editable copy — are the one thing a fluid layout cannot absorb, and a
+   single one of them gives the whole document a horizontal scrollbar. Headings
+   carry the risk because they are set large; body copy wraps on spaces. */
+h1,
+h2,
+h3 {
+  overflow-wrap: break-word;
+}
+
+/* iOS Safari zooms the viewport when a control smaller than 16px takes focus,
+   and does not zoom back out — which leaves the shopper stranded mid-form on a
+   page that now scrolls sideways. Matching the design's `text-sm` fields would
+   trigger it, so below `sm` the fields step up to 16px instead.
+
+   The `:not()` pair is what carries this past Tailwind's utilities: it raises
+   specificity above the single-class `text-sm`, without an `!important` that
+   later component styles could not override. Checkboxes and radios are exempt —
+   they have no text to zoom toward, and their size is their hit area. */
+@media (max-width: 639px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
+}
+
+/* ---------------------------------------------------------------------------
    Arabic / RTL
    ---------------------------------------------------------------------------
    Layout direction itself needs no work here: the storefront is built from

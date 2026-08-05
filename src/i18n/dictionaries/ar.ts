@@ -50,6 +50,9 @@ export const ar = {
     signIn: 'تسجيل الدخول',
     bag: 'الحقيبة',
     language: 'اللغة',
+    menu: 'القائمة',
+    openMenu: 'فتح القائمة',
+    closeMenu: 'إغلاق القائمة',
   },
   theme: {
     label: 'تغيير المظهر',
@@ -71,8 +74,7 @@ export const ar = {
   home: {
     eyebrow: 'موسم جديد',
     heading: 'أساسيات خزانتك، صُنعت لتدوم.',
-    subheading:
-      'قطع أساسية مدروسة من أفخر الأقمشة — صُممت لترتديها وتغسلها وترتديها من جديد.',
+    subheading: 'قطع أساسية مدروسة من أفخر الأقمشة — صُممت لترتديها وتغسلها وترتديها من جديد.',
     allProducts: 'كل المنتجات',
     resultsFor: (query: string) => `نتائج البحث عن «${query}»`,
     itemCount: items,
@@ -102,6 +104,15 @@ export const ar = {
     category: 'الفئة',
     size: 'المقاس',
     color: 'اللون',
+    activeCount: (count: number) =>
+      plural(count, {
+        zero: 'لا عوامل تصفية',
+        one: 'عامل تصفية واحد',
+        two: 'عاملا تصفية',
+        few: 'عوامل تصفية',
+        many: 'عامل تصفية',
+        other: 'عامل تصفية',
+      }),
   },
   product: {
     home: 'الرئيسية',

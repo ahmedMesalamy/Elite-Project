@@ -99,7 +99,7 @@ export default function CartPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl text-stone-900 sm:text-4xl dark:text-stone-50">
+      <h1 className="font-serif text-2xl text-stone-900 sm:text-3xl md:text-4xl dark:text-stone-50">
         {dict.cart.heading}
       </h1>
 
@@ -116,14 +116,14 @@ export default function CartPage() {
         </div>
       )}
 
-      <div className="mt-10 gap-12 lg:grid lg:grid-cols-[1fr_20rem]">
+      <div className="mt-8 gap-12 sm:mt-10 lg:grid lg:grid-cols-[1fr_20rem]">
         {/* Line items */}
         <ul className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
           {items.map((item) => (
-            <li key={item.lineId} className="flex gap-4 py-6">
+            <li key={item.lineId} className="flex gap-3 py-6 sm:gap-4">
               <Link
                 href={href(`/products/${item.slug}`)}
-                className="relative aspect-4/5 w-24 shrink-0 overflow-hidden rounded-sm bg-stone-100 dark:bg-stone-900"
+                className="relative aspect-4/5 w-20 shrink-0 overflow-hidden rounded-sm bg-stone-100 sm:w-24 dark:bg-stone-900"
               >
                 {item.image && (
                   <Image
@@ -132,17 +132,19 @@ export default function CartPage() {
                     src={toMediaSrc(item.image.url)}
                     alt={item.image.alt}
                     fill
-                    sizes="96px"
+                    sizes="(min-width: 640px) 96px, 80px"
                     className="object-cover"
                   />
                 )}
               </Link>
 
-              <div className="flex flex-1 flex-col">
+              {/* `min-w-0` is what allows a long product title to wrap here
+                  rather than pushing the price off the side of the phone. */}
+              <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex justify-between gap-3">
                   <Link
                     href={href(`/products/${item.slug}`)}
-                    className="font-medium text-stone-900 dark:text-stone-100"
+                    className="min-w-0 font-medium wrap-break-word text-stone-900 dark:text-stone-100"
                   >
                     {item.title}
                   </Link>
@@ -155,7 +157,7 @@ export default function CartPage() {
                   <span className="capitalize">{colorLabel(item.color, locale)}</span>
                 </p>
 
-                <div className="mt-auto flex items-center justify-between pt-4">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-4">
                   {/* The −/quantity/+ trio reads left-to-right in every language;
                       isolating it keeps "−" on the decrement side under RTL. */}
                   <div
@@ -166,7 +168,7 @@ export default function CartPage() {
                       type="button"
                       aria-label={dict.cart.decrease}
                       onClick={() => updateQuantity(item.lineId, item.quantity - 1)}
-                      className="px-3 py-1.5 text-stone-600 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
+                      className="flex h-10 w-10 items-center justify-center text-stone-600 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
                     >
                       −
                     </button>
@@ -176,7 +178,7 @@ export default function CartPage() {
                       aria-label={dict.cart.increase}
                       disabled={item.quantity >= item.maxStock}
                       onClick={() => updateQuantity(item.lineId, item.quantity + 1)}
-                      className="px-3 py-1.5 text-stone-600 hover:text-stone-900 disabled:cursor-not-allowed disabled:text-stone-300 dark:text-antique dark:hover:text-stone-100 dark:disabled:text-stone-600"
+                      className="flex h-10 w-10 items-center justify-center text-stone-600 hover:text-stone-900 disabled:cursor-not-allowed disabled:text-stone-300 dark:text-antique dark:hover:text-stone-100 dark:disabled:text-stone-600"
                     >
                       +
                     </button>
@@ -185,7 +187,7 @@ export default function CartPage() {
                   <button
                     type="button"
                     onClick={() => removeItem(item.lineId)}
-                    className="text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
+                    className="inline-flex min-h-11 items-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 sm:min-h-0 dark:text-antique dark:hover:text-stone-100"
                   >
                     {dict.cart.remove}
                   </button>
@@ -196,7 +198,7 @@ export default function CartPage() {
         </ul>
 
         {/* Summary */}
-        <aside className="mt-10 h-fit rounded-sm border border-stone-200 p-6 lg:mt-0 dark:border-stone-800">
+        <aside className="mt-8 h-fit rounded-sm border border-stone-200 p-4 sm:mt-10 sm:p-6 lg:mt-0 dark:border-stone-800">
           <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
             {dict.cart.summary}
           </h2>

@@ -56,12 +56,12 @@ export default async function OrderPage({ params }: Params) {
     <div className="mx-auto max-w-3xl">
       <Link
         href={withLocale(lang, '/account')}
-        className="text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
+        className="inline-flex min-h-11 items-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 sm:min-h-0 dark:text-antique dark:hover:text-stone-100"
       >
         {dict.account.backToAccount}
       </Link>
 
-      <h1 className="mt-6 font-serif text-3xl text-stone-900 dark:text-stone-50">
+      <h1 className="mt-4 font-serif text-2xl text-stone-900 sm:mt-6 sm:text-3xl dark:text-stone-50">
         {dict.account.orderNumber(order.id)}
       </h1>
       <p className="mt-2 text-sm text-stone-500 dark:text-antique">
@@ -71,8 +71,10 @@ export default async function OrderPage({ params }: Params) {
       <ul className="mt-8 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
         {(order.items ?? []).map((item, index) => (
           <li key={item.id ?? index} className="flex items-baseline justify-between gap-4 py-4">
-            <div>
-              <p className="font-medium text-stone-900 dark:text-stone-100">{item.title}</p>
+            <div className="min-w-0">
+              <p className="font-medium wrap-break-word text-stone-900 dark:text-stone-100">
+                {item.title}
+              </p>
               <p className="mt-1 text-sm text-stone-500 dark:text-antique">
                 {item.size && <span className="uppercase">{item.size}</span>}
                 {item.size && item.color ? ' · ' : ''}
@@ -88,7 +90,7 @@ export default async function OrderPage({ params }: Params) {
         ))}
       </ul>
 
-      <div className="mt-6 ms-auto max-w-xs">
+      <div className="mt-6 ms-auto w-full max-w-xs">
         <div className="flex justify-between text-sm">
           <span className="text-stone-600 dark:text-antique">{dict.cart.subtotal}</span>
           <span className="text-stone-900 dark:text-stone-100">{formatPrice(subtotal, lang)}</span>

@@ -43,7 +43,9 @@ export function ThemeToggle() {
       onClick={handleClick}
       aria-label={dict.theme.label}
       title={dict.theme.label}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none dark:text-antique dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
+      // `shrink-0` matters in the header row: without it the flex layout was
+      // free to squash this button below its own icon when space ran short.
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none md:h-8 md:w-8 dark:text-antique dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
     >
       {/* System is the default, so it shows unless a theme was explicitly picked
           — which also covers the no-JavaScript case, where neither attribute is

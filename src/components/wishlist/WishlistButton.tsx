@@ -35,7 +35,9 @@ export function WishlistButton({
       aria-pressed={saved}
       aria-label={label}
       title={label}
-      className={`inline-flex h-9 w-9 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none dark:focus-visible:ring-stone-500 ${
+      // Full 44px on touch, tightening to the original 36 from `sm` where a
+      // cursor makes the extra ring of padding needless weight on the card.
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none sm:h-9 sm:w-9 dark:focus-visible:ring-stone-500 ${
         saved
           ? 'text-red-600 dark:text-red-400'
           : 'text-stone-500 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100'

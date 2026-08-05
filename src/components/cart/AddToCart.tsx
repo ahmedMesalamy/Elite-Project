@@ -104,7 +104,7 @@ export function AddToCart({
                   disabled={disabled}
                   onClick={() => pickSize(active ? null : s)}
                   data-bidi="isolate"
-                  className={`flex h-10 min-w-10 items-center justify-center rounded-sm border px-3 text-sm uppercase transition ${
+                  className={`flex h-11 min-w-11 items-center justify-center rounded-sm border px-3 text-sm uppercase transition sm:h-10 sm:min-w-10 ${
                     active
                       ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
                       : 'border-stone-300 text-stone-800 hover:border-stone-900 dark:border-stone-500 dark:text-stone-200 dark:hover:border-stone-200'
@@ -133,7 +133,7 @@ export function AddToCart({
                   type="button"
                   disabled={disabled}
                   onClick={() => pickColor(active ? null : c)}
-                  className={`flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition ${
+                  className={`flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm transition sm:min-h-10 ${
                     active
                       ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100'
                       : 'border-stone-200 text-stone-700 hover:border-stone-400 dark:border-stone-500 dark:text-stone-300 dark:hover:border-stone-300'

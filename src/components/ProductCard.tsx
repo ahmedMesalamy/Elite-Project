@@ -64,8 +64,10 @@ export function ProductCard({
             </div>
           )}
         </div>
-        <div className="mt-3 flex items-baseline justify-between gap-3">
-          <h3 className="text-sm font-medium text-stone-900 dark:text-stone-100">
+        <div className="mt-3 flex items-baseline justify-between gap-2 sm:gap-3">
+          {/* `min-w-0` lets a long title wrap instead of forcing the row wider
+              than the card — at two columns on a phone there is no slack. */}
+          <h3 className="min-w-0 text-sm font-medium wrap-break-word text-stone-900 dark:text-stone-100">
             {product.title}
           </h3>
           <p className="shrink-0 text-sm text-stone-600 dark:text-antique">

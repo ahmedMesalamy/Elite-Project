@@ -31,14 +31,14 @@ export function Pagination({
   const hrefFor = (target: number) =>
     `${withLocale(lang)}${filtersToQuery(withPage(filters, target))}`
 
-  const linkClass =
-    'rounded-sm border border-stone-300 px-4 py-2 text-sm transition-colors hover:border-stone-900 dark:border-stone-500 dark:hover:border-stone-200'
-  const disabledClass =
-    'cursor-not-allowed rounded-sm border border-stone-200 px-4 py-2 text-sm text-stone-400 dark:border-stone-800 dark:text-stone-600'
+  const buttonClass =
+    'inline-flex min-h-11 items-center rounded-sm border px-3 text-sm transition-colors sm:px-4'
+  const linkClass = `${buttonClass} border-stone-300 hover:border-stone-900 dark:border-stone-500 dark:hover:border-stone-200`
+  const disabledClass = `${buttonClass} cursor-not-allowed border-stone-200 text-stone-400 dark:border-stone-800 dark:text-stone-600`
 
   return (
     <nav
-      className="mt-12 flex items-center justify-between gap-4"
+      className="mt-12 flex flex-wrap items-center justify-between gap-x-4 gap-y-3"
       aria-label={dict.pagination.label}
     >
       {page > 1 ? (
@@ -51,7 +51,9 @@ export function Pagination({
         </span>
       )}
 
-      <p className="text-sm text-stone-500 dark:text-antique">
+      {/* Ordered second in the markup so a wrap puts the two buttons together
+          on one line, rather than stranding "next" below the position text. */}
+      <p className="order-last w-full text-center text-sm text-stone-500 sm:order-none sm:w-auto dark:text-antique">
         {dict.pagination.position(page, totalPages)}
       </p>
 

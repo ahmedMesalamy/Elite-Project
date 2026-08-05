@@ -1,5 +1,6 @@
 import Link from 'next/link'
 
+import { MobileNav } from '@/components/MobileNav'
 import { SiteLogo } from '@/components/SiteLogo'
 import { BagLink } from '@/components/cart/BagLink'
 import { LanguageSwitcher } from '@/components/i18n/LanguageSwitcher'
@@ -15,13 +16,34 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
   const site = await getSiteContent(lang)
   const href = (path?: string) => withLocale(lang, path)
 
+  const accountHref = href(customer ? '/account' : '/account/login')
+  const accountLabel = customer ? dict.nav.account : dict.nav.signIn
+
   return (
-    <header className="sticky top-0 z-20 border-b border-stone-200 bg-white/85 backdrop-blur dark:border-stone-800 dark:bg-stone-950/85">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-        <Link href={href()} className="flex items-center" aria-label={site.brand}>
+    // `relative` anchors the mobile menu panel, which drops out of the bottom
+    // edge of this bar. The stacking context has to sit above the panel's own
+    // backdrop, hence z-30 rather than the z-20 it needed when it was only
+    // competing with the page.
+    <header className="sticky top-0 z-30 border-b border-stone-200 bg-white/85 backdrop-blur dark:border-stone-800 dark:bg-stone-950/85">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
+        {/* `min-h-11` costs no header height — the menu button already sets the
+            row to 44px — and turns the wordmark into a full-height home link
+            rather than a 24px sliver of text. */}
+        <Link
+          href={href()}
+          className="flex min-h-11 items-center md:min-h-0"
+          aria-label={site.brand}
+        >
           <SiteLogo logo={site.logo} brand={site.brand} size="header" priority />
         </Link>
-        <nav className="flex items-center gap-4 text-sm sm:gap-6">
+
+        {/* Tablet and up: every destination in the bar. This row wants about
+            420px in English and 490px in Arabic, so no phone can hold it — it
+            was overflowing by 18px at 390 and by 63px in Arabic, and since the
+            header is the widest thing on the page that gave *every* page a
+            horizontal scrollbar. It would technically fit from ~525px, but the
+            fit is tight at that width in Arabic, so it collapses below `md`. */}
+        <nav className="hidden items-center gap-4 text-sm md:flex lg:gap-6">
           <Link
             href={href()}
             className="text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
@@ -29,16 +51,24 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
             {dict.nav.shop}
           </Link>
           <Link
-            href={href(customer ? '/account' : '/account/login')}
+            href={accountHref}
             className="text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
           >
-            {customer ? dict.nav.account : dict.nav.signIn}
+            {accountLabel}
           </Link>
           <WishlistLink />
           <BagLink />
           <LanguageSwitcher />
           <ThemeToggle />
         </nav>
+
+        {/* Phones: the bag stays out in the open — it is the one header link
+            with a running total the shopper is tracking — and the rest folds
+            into the menu. */}
+        <div className="flex items-center gap-2 text-sm md:hidden">
+          <BagLink className="inline-flex min-h-11 items-center px-1 text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100" />
+          <MobileNav accountHref={accountHref} accountLabel={accountLabel} />
+        </div>
       </div>
     </header>
   )
