@@ -31,10 +31,60 @@ function localeFromHeader(header: string | null): Locale | null {
   return null
 }
 
+const AUTH_COOKIE = 'payload-token'
+const ADMIN_COLLECTION = 'users'
+
+/**
+ * Which collection a Payload auth token belongs to, or null.
+ *
+ * The signature is deliberately not checked: this only decides whether to clear
+ * a cookie and redirect to a login page, so a forged token buys nothing beyond
+ * logging yourself out. Anything that grants access is verified by Payload.
+ */
+function collectionFromToken(token: string | undefined): string | null {
+  if (!token) return null
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return null
+    const json = JSON.parse(Buffer.from(payload, 'base64').toString('utf8')) as {
+      collection?: unknown
+    }
+    return typeof json.collection === 'string' ? json.collection : null
+  } catch {
+    return null
+  }
+}
+
 // Next.js 16 renamed the `middleware` file convention to `proxy`; the export
 // name must match the filename.
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl
+
+  /**
+   * Escape hatch for a loop the admin panel cannot get itself out of.
+   *
+   * Payload names its auth cookie `<cookiePrefix>-token` globally, with no
+   * per-collection override, so storefront customers and admin staff share one
+   * cookie: signing in as a customer silently replaces any admin session. Visit
+   * /admin after that and you get "this user does not have access to the admin
+   * panel" — and the Log out button links to /admin/logout, whose view calls
+   * /api/users/logout, which answers 400 "No User" and sets no cookie. The
+   * customer token survives, /admin rejects it again, and the button leads
+   * straight back to the same screen forever.
+   *
+   * When the token belongs to some other collection, clear it here and send the
+   * visitor to the login screen. A genuine admin logout is left entirely to
+   * Payload, which also revokes the session server-side.
+   */
+  if (pathname === '/admin/logout') {
+    const collection = collectionFromToken(request.cookies.get(AUTH_COOKIE)?.value)
+    if (collection && collection !== ADMIN_COLLECTION) {
+      const response = NextResponse.redirect(new URL('/admin/login', request.url))
+      response.cookies.delete(AUTH_COOKIE)
+      return response
+    }
+    return NextResponse.next()
+  }
 
   // Already locale-prefixed (/en/..., /ar/...) — nothing to do.
   const firstSegment = pathname.split('/')[1]
@@ -73,5 +123,7 @@ export const config = {
    */
   matcher: [
     '/((?!api|admin|checkout-session|cart-revalidate|account-password|stripe-webhook|_next/static|_next/image|favicon.ico|.*\\..*).*)',
+    // The one admin path this proxy handles — see the logout note above.
+    '/admin/logout',
   ],
 }
