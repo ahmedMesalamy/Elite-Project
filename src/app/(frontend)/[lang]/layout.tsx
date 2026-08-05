@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Amiri, Fraunces, Inter, Noto_Sans_Arabic } from 'next/font/google'
+import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 
@@ -8,8 +9,8 @@ import { CartProvider } from '@/components/cart/CartProvider'
 import { I18nProvider } from '@/components/i18n/I18nProvider'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
-import { ThemeScript } from '@/components/theme/ThemeScript'
-import { THEME_COLORS } from '@/components/theme/theme'
+import { ThemeProvider } from '@/components/theme/ThemeProvider'
+import { THEME_COLORS, THEME_COOKIE, toThemePreference } from '@/components/theme/theme'
 import { LOCALES, LOCALE_DIR, isLocale } from '@/i18n'
 import { getSiteContent } from '@/lib/site-settings'
 import '../styles.css'
@@ -81,31 +82,46 @@ export default async function RootLayout({
   // against an undefined dictionary.
   if (!isLocale(lang)) notFound()
 
+  // The shopper's theme, read server-side so the very first byte of HTML is
+  // already in the right theme. `system` is left unresolved on purpose — CSS
+  // resolves it against prefers-color-scheme, which the server cannot know.
+  const preference = toThemePreference((await cookies()).get(THEME_COOKIE)?.value)
+
   return (
-    // ThemeScript stamps `data-theme` onto this element before React hydrates,
-    // so the server markup and the live DOM legitimately differ — that is the
-    // whole point of it. suppressHydrationWarning silences the resulting notice
-    // on <html> only; it does not extend to anything rendered below.
-    <html lang={lang} dir={LOCALE_DIR[lang]} className={FONT_VARIABLES} suppressHydrationWarning>
+    <html lang={lang} dir={LOCALE_DIR[lang]} className={FONT_VARIABLES} data-theme={preference}>
       <head>
-        {/* Declared here rather than via `viewport.themeColor` so ThemeScript
-            has a tag to rewrite: the metadata API can only express the OS
-            preference, which would leave mobile browser chrome light while the
-            page next to it is dark. */}
-        <meta name="theme-color" content={THEME_COLORS.light} />
-        <ThemeScript />
+        {/* Mobile browser chrome. While following the OS we hand the browser
+            both options and let it pick; an explicit choice needs only one. */}
+        {preference === 'system' ? (
+          <>
+            <meta
+              name="theme-color"
+              media="(prefers-color-scheme: light)"
+              content={THEME_COLORS.light}
+            />
+            <meta
+              name="theme-color"
+              media="(prefers-color-scheme: dark)"
+              content={THEME_COLORS.dark}
+            />
+          </>
+        ) : (
+          <meta name="theme-color" content={THEME_COLORS[preference]} />
+        )}
       </head>
       <body className="flex min-h-screen flex-col bg-white font-sans text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
-        <I18nProvider locale={lang}>
-          <CartProvider>
-            <AnnouncementBar lang={lang} />
-            <SiteHeader lang={lang} />
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-              {children}
-            </main>
-            <SiteFooter lang={lang} />
-          </CartProvider>
-        </I18nProvider>
+        <ThemeProvider initialPreference={preference}>
+          <I18nProvider locale={lang}>
+            <CartProvider>
+              <AnnouncementBar lang={lang} />
+              <SiteHeader lang={lang} />
+              <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+                {children}
+              </main>
+              <SiteFooter lang={lang} />
+            </CartProvider>
+          </I18nProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

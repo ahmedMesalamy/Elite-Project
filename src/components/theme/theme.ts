@@ -1,16 +1,19 @@
 /**
  * Shared theme vocabulary for the storefront.
  *
- * The theme lives on <html> as two data attributes:
+ * `<html data-theme>` carries the shopper's *preference* — "system", "light" or
+ * "dark" — and the server renders it from a cookie. Nothing resolves "system"
+ * into a concrete theme in JavaScript: the `dark` variant in styles.css treats
+ * `[data-theme='system']` plus a `prefers-color-scheme: dark` media query as
+ * dark, so the correct theme paints from CSS alone.
  *
- *   data-theme      "light" | "dark"            — what is painted right now.
- *   data-theme-pref "system" | "light" | "dark" — what the shopper picked.
- *
- * Styling keys off `data-theme` (see the `dark` variant in styles.css); the
- * toggle keys off `data-theme-pref` so it can show "System" as its own state
- * rather than collapsing it into whichever theme the OS happens to be on.
- * Both are written before the first paint by ThemeScript, which is what keeps
- * a dark-mode visitor from seeing a white flash on every page load.
+ * That is why there is no blocking inline script here any more. The previous
+ * approach kept the choice in localStorage, which the server cannot read, so a
+ * script had to patch <html> before the first paint to avoid a white flash —
+ * and React rightly warns that a <script> rendered inside a component never
+ * executes on client navigations. A cookie is readable during SSR, so the
+ * markup arrives correct, with no script, no flash, and no hydration
+ * suppression. It also means the theme is right with JavaScript disabled.
  */
 
 /** What actually gets painted. */
@@ -19,7 +22,14 @@ export type Theme = 'light' | 'dark'
 /** What the shopper picked. `system` keeps following the OS as it changes. */
 export type ThemePreference = 'system' | Theme
 
-export const THEME_STORAGE_KEY = 'elite-theme'
+/**
+ * Read on the server by the layout and written on the client by the toggle.
+ * `SameSite=Lax` is enough — this is a display preference, not a credential,
+ * and it needs to survive top-level navigations from outside the site.
+ */
+export const THEME_COOKIE = 'elite-theme'
+
+export const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 /** Colour of the browser chrome on mobile — matches each theme's page background. */
 export const THEME_COLORS: Record<Theme, string> = {
@@ -38,44 +48,17 @@ export function isThemePreference(value: unknown): value is ThemePreference {
   return value === 'system' || value === 'light' || value === 'dark'
 }
 
+/** Anything unrecognised (or absent) means "follow the OS". */
+export function toThemePreference(value: unknown): ThemePreference {
+  return isThemePreference(value) ? value : 'system'
+}
+
+/** Client-only: what `system` currently resolves to. */
 export function systemTheme(): Theme {
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
+/** Client-only: the theme a preference paints right now. */
 export function resolveTheme(preference: ThemePreference): Theme {
   return preference === 'system' ? systemTheme() : preference
-}
-
-/**
- * Reads the saved choice. Storage can throw (Safari private mode, cookies
- * blocked), and a broken localStorage shouldn't take the page down with it —
- * falling back to `system` just means following the OS.
- */
-export function readStoredPreference(): ThemePreference {
-  try {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY)
-    return isThemePreference(stored) ? stored : 'system'
-  } catch {
-    return 'system'
-  }
-}
-
-export function storePreference(preference: ThemePreference): void {
-  try {
-    window.localStorage.setItem(THEME_STORAGE_KEY, preference)
-  } catch {
-    // Not fatal — the choice simply won't survive the next page load.
-  }
-}
-
-/** Paints a preference onto the document. Returns the theme it resolved to. */
-export function applyTheme(preference: ThemePreference): Theme {
-  const theme = resolveTheme(preference)
-  const root = document.documentElement
-
-  root.dataset.themePref = preference
-  root.dataset.theme = theme
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme])
-
-  return theme
 }

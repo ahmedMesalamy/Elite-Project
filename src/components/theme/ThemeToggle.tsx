@@ -6,18 +6,16 @@ import { useI18n } from '@/components/i18n/I18nProvider'
 
 import { MonitorIcon, MoonIcon, SunIcon } from './icons'
 import { type ThemePreference, nextPreference } from './theme'
-import { useTheme } from './useTheme'
+import { useTheme } from './ThemeProvider'
 
 /**
  * One compact button in the header that cycles System → Light → Dark.
  *
- * Which icon shows is decided by CSS from `data-theme-pref` on <html>, not by
- * React state — all three are always rendered, and the `theme-*` variants (see
- * styles.css) reveal one. That matters because the choice lives in localStorage,
- * which the server cannot read: a state-driven icon would be server-rendered as
- * the default and visibly correct itself a moment after hydration. ThemeScript
- * sets the attribute before the first paint, so the icon is right immediately
- * and React never has to reconcile it.
+ * Which icon shows is decided by CSS from `data-theme` on <html>, not by React
+ * state — all three are always rendered and the `theme-*` variants (see
+ * styles.css) reveal one. Keeping it in CSS means the icon is correct in the
+ * server's very first byte of HTML and stays correct the instant the attribute
+ * changes, without React re-rendering anything to keep up.
  */
 export function ThemeToggle() {
   const { preference, setPreference } = useTheme()

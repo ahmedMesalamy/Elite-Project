@@ -16,21 +16,37 @@
 /* ---------------------------------------------------------------------------
    Dark mode
    ---------------------------------------------------------------------------
-   Tailwind's stock `dark:` variant follows the OS via prefers-color-scheme,
-   which would leave the shopper no way to override it. Point the variant at the
-   `data-theme` attribute instead — ThemeScript writes that attribute before the
-   first paint, resolving "system" against the OS itself, so following the OS is
-   still the default but is no longer the only option.
+   `<html data-theme>` holds the shopper's *preference*, server-rendered from a
+   cookie: "light", "dark", or "system". Tailwind's stock `dark:` variant only
+   knows about prefers-color-scheme, which would leave no way to override the
+   OS, so the variant below covers both halves of the question:
 
-   `:where()` keeps the variant at zero specificity, so `dark:` utilities beat
-   their light counterparts on source order exactly like every other variant. */
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+     - an explicit `dark` choice, whatever the OS says; or
+     - `system`, when the OS itself asks for dark.
+
+   Resolving "system" in CSS rather than JavaScript is what lets the server
+   send correct markup: no inline script, no flash, and the right theme even
+   with JavaScript switched off.
+
+   `:where()` keeps the selectors at zero specificity, so `dark:` utilities beat
+   their light counterparts on source order like every other variant. */
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where([data-theme='system'], [data-theme='system'] *) {
+      @slot;
+    }
+  }
+}
 
 /* The toggle's own state, which is a different question to the one above: it
    distinguishes "following the OS" from "explicitly light/dark", so the button
    can show a monitor icon rather than pretending the shopper chose a side. */
-@custom-variant theme-light (&:where([data-theme-pref='light'] *));
-@custom-variant theme-dark (&:where([data-theme-pref='dark'] *));
+@custom-variant theme-light (&:where([data-theme='light'] *));
+@custom-variant theme-dark (&:where([data-theme='dark'] *));
 
 /* Tell the browser which way its own widgets should lean — form controls,
    scrollbars, the caret. Without this a dark page keeps white scrollbars. */
@@ -40,6 +56,12 @@
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+  }
 }
 
 body {
