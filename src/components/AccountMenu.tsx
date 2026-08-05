@@ -40,7 +40,7 @@ export function AccountMenu({
       <Link
         href={customer ? href('/account') : href('/account/login')}
         aria-label={label}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none md:h-8 md:w-8 dark:text-antique dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none md:h-8 md:w-8 dark:text-smoke dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
       >
         <UserIcon />
       </Link>
@@ -57,7 +57,7 @@ export function AccountMenu({
 
           {customer ? (
             <>
-              <p className="mt-1 truncate text-xs text-stone-500 dark:text-antique">
+              <p className="mt-1 truncate text-xs text-stone-500 dark:text-smoke">
                 {dict.account.signedInAs} <span dir="ltr">{customer.email}</span>
               </p>
               <Link href={href('/account')} className={`mt-4 ${buttonClass}`}>
@@ -72,7 +72,7 @@ export function AccountMenu({
               <Link href={href('/account/login')} className={`mt-4 ${buttonClass}`}>
                 {dict.account.signInTitle}
               </Link>
-              <p className="mt-3 text-center text-xs text-stone-500 dark:text-antique">
+              <p className="mt-3 text-center text-xs text-stone-500 dark:text-smoke">
                 {dict.account.newHere}{' '}
                 <Link
                   href={href('/account/register')}

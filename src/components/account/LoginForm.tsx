@@ -40,7 +40,7 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="email" className="text-sm text-stone-600 dark:text-antique">
+        <label htmlFor="email" className="text-sm text-stone-600 dark:text-smoke">
           {dict.account.email}
         </label>
         <input
@@ -57,12 +57,12 @@ export function LoginForm() {
       </div>
       <div>
         <div className="flex items-baseline justify-between gap-2">
-          <label htmlFor="password" className="text-sm text-stone-600 dark:text-antique">
+          <label htmlFor="password" className="text-sm text-stone-600 dark:text-smoke">
             {dict.account.password}
           </label>
           <Link
             href={href('/account/forgot-password')}
-            className="text-xs text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
+            className="text-xs text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-smoke dark:hover:text-stone-100"
           >
             {dict.account.forgotPassword}
           </Link>
@@ -88,7 +88,7 @@ export function LoginForm() {
         {loading ? dict.account.signingIn : dict.account.signInTitle}
       </button>
 
-      <p className="text-center text-sm text-stone-500 dark:text-antique">
+      <p className="text-center text-sm text-stone-500 dark:text-smoke">
         {dict.account.newHere}{' '}
         <Link
           href={href('/account/register')}

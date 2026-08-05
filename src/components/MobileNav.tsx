@@ -90,7 +90,7 @@ export function MobileNav({
   }, [open])
 
   const rowClass =
-    'flex min-h-11 items-center rounded-sm px-3 text-base text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:text-antique dark:hover:bg-stone-800 dark:hover:text-stone-100'
+    'flex min-h-11 items-center rounded-sm px-3 text-base text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900 dark:text-smoke dark:hover:bg-stone-800 dark:hover:text-stone-100'
 
   return (
     <>
@@ -101,7 +101,7 @@ export function MobileNav({
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? dict.nav.closeMenu : dict.nav.openMenu}
-        className="-me-1 inline-flex h-11 w-11 items-center justify-center rounded-sm text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none md:hidden dark:text-antique dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
+        className="-me-1 inline-flex h-11 w-11 items-center justify-center rounded-sm text-stone-700 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none md:hidden dark:text-smoke dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
       >
         {open ? <CloseIcon /> : <MenuIcon />}
       </button>

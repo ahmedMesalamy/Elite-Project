@@ -58,7 +58,7 @@ export function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="firstName" className="text-sm text-stone-600 dark:text-antique">
+        <label htmlFor="firstName" className="text-sm text-stone-600 dark:text-smoke">
           {dict.account.firstName}
         </label>
         <input
@@ -70,7 +70,7 @@ export function RegisterForm() {
         />
       </div>
       <div>
-        <label htmlFor="email" className="text-sm text-stone-600 dark:text-antique">
+        <label htmlFor="email" className="text-sm text-stone-600 dark:text-smoke">
           {dict.account.email}
         </label>
         <input
@@ -86,7 +86,7 @@ export function RegisterForm() {
         />
       </div>
       <div>
-        <label htmlFor="password" className="text-sm text-stone-600 dark:text-antique">
+        <label htmlFor="password" className="text-sm text-stone-600 dark:text-smoke">
           {dict.account.password}
         </label>
         <input
@@ -99,7 +99,7 @@ export function RegisterForm() {
           dir="ltr"
           className={`mt-1 ${fieldClass}`}
         />
-        <p className="mt-1 text-xs text-stone-400 dark:text-antique">{dict.account.passwordHint}</p>
+        <p className="mt-1 text-xs text-stone-400 dark:text-smoke">{dict.account.passwordHint}</p>
       </div>
 
       {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -112,7 +112,7 @@ export function RegisterForm() {
         {loading ? dict.account.creatingAccount : dict.account.registerTitle}
       </button>
 
-      <p className="text-center text-sm text-stone-500 dark:text-antique">
+      <p className="text-center text-sm text-stone-500 dark:text-smoke">
         {dict.account.haveAccount}{' '}
         <Link
           href={href('/account/login')}

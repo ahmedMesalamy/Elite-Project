@@ -1,6 +1,7 @@
 import Link from 'next/link'
 
 import { SiteLogo } from '@/components/SiteLogo'
+import { SocialLinks } from '@/components/SocialLinks'
 import { type Locale, getDictionary, withLocale } from '@/i18n'
 import { getSiteContent } from '@/lib/site-settings'
 
@@ -9,25 +10,43 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
   const site = await getSiteContent(lang)
 
   return (
-    <footer className="mt-24 border-t border-stone-200 dark:border-stone-800">
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    // Dark in both themes, like the announcement bar at the top of the page.
+    // That is what makes it read as a foot rather than as more page: against a
+    // tinted light background a pale footer just trailed off, and bookending
+    // the site with the same near-black closes it.
+    <footer className="mt-20 bg-stone-950 text-stone-100 sm:mt-24">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col items-start">
-            <SiteLogo logo={site.logo} brand={site.brand} size="footer" />
-            <p className="mt-2 max-w-xs text-sm text-stone-500 dark:text-antique">
-              {site.footerTagline}
-            </p>
+            {/* The wordmark falls back to plain text styled for a light page,
+                so on a dark ground it has to be told where it is. */}
+            <div className="[&_span]:text-stone-50">
+              <SiteLogo logo={site.logo} brand={site.brand} size="footer" />
+            </div>
+            <p className="mt-3 max-w-xs text-sm text-stone-400">{site.footerTagline}</p>
           </div>
-          <nav className="flex flex-wrap gap-x-12 gap-y-2 text-sm text-stone-600 dark:text-antique">
-            <Link
-              href={withLocale(lang)}
-              className="inline-flex min-h-11 items-center transition-colors hover:text-stone-900 sm:min-h-0 dark:hover:text-stone-100"
-            >
-              {dict.footer.shopAll}
-            </Link>
-          </nav>
+
+          <div className="flex flex-col items-start gap-4 sm:items-end">
+            <nav className="flex flex-wrap gap-x-8 gap-y-1 text-sm text-stone-300">
+              <Link
+                href={withLocale(lang)}
+                className="inline-flex min-h-11 items-center transition-colors hover:text-white sm:min-h-0"
+              >
+                {dict.footer.shopAll}
+              </Link>
+            </nav>
+            {/* Negative inline-start margin pulls the 44px icon buttons' own
+                padding back to the column edge, so the row lines up with the
+                text above rather than looking indented by its hit areas. */}
+            <div className="-ms-3 sm:ms-0 sm:-me-3">
+              <SocialLinks links={site.social} label={dict.footer.followUs} />
+            </div>
+          </div>
         </div>
-        <p className="mt-10 text-xs text-stone-400 dark:text-antique">{site.footerCopyright}</p>
+
+        <p className="mt-10 border-t border-white/10 pt-6 text-xs text-stone-500">
+          {site.footerCopyright}
+        </p>
       </div>
     </footer>
   )

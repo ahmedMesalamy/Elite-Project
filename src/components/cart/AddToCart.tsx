@@ -62,9 +62,7 @@ export function AddToCart({
   }
 
   if (variants.length === 0) {
-    return (
-      <p className="mt-8 text-sm text-stone-500 dark:text-antique">{dict.product.noVariants}</p>
-    )
+    return <p className="mt-8 text-sm text-stone-500 dark:text-smoke">{dict.product.noVariants}</p>
   }
 
   function handleAdd() {
@@ -90,7 +88,7 @@ export function AddToCart({
     <div>
       {sizes.length > 0 && (
         <div className="mt-8">
-          <h2 className="text-xs font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
+          <h2 className="text-xs font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
             {dict.product.size}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -120,7 +118,7 @@ export function AddToCart({
 
       {colors.length > 0 && (
         <div className="mt-6">
-          <h2 className="text-xs font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
+          <h2 className="text-xs font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
             {dict.product.color}
           </h2>
           <div className="mt-3 flex flex-wrap gap-2">
@@ -158,7 +156,7 @@ export function AddToCart({
         </p>
       )}
       {canAdd && selected && selected.stock <= 5 && (
-        <p className="mt-6 text-sm text-stone-500 dark:text-antique">
+        <p className="mt-6 text-sm text-stone-500 dark:text-smoke">
           {dict.product.lowStock(selected.stock)}
         </p>
       )}
@@ -177,7 +175,7 @@ export function AddToCart({
       </button>
 
       {added && (
-        <p className="mt-4 text-center text-sm text-stone-600 dark:text-antique">
+        <p className="mt-4 text-center text-sm text-stone-600 dark:text-smoke">
           {dict.product.addedToBag} ·{' '}
           <Link
             href={href('/cart')}

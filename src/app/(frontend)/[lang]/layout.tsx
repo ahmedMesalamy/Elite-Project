@@ -110,14 +110,16 @@ export default async function RootLayout({
           <meta name="theme-color" content={THEME_COLORS[preference]} />
         )}
       </head>
-      <body className="flex min-h-screen flex-col bg-white font-sans text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100">
+      {/* `bg-background` re-themes from the CSS variable rather than needing a
+          `dark:` counterpart — see the surface tokens in styles.css. */}
+      <body className="flex min-h-screen flex-col bg-background font-sans text-stone-900 antialiased dark:text-stone-100">
         <ThemeProvider initialPreference={preference}>
           <I18nProvider locale={lang}>
             <CartProvider>
               <WishlistProvider>
                 <AnnouncementBar lang={lang} />
                 <SiteHeader lang={lang} />
-                <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+                <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
                   {children}
                 </main>
                 <SiteFooter lang={lang} />

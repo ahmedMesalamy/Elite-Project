@@ -56,7 +56,7 @@ export default async function OrderPage({ params }: Params) {
     <div className="mx-auto max-w-3xl">
       <Link
         href={withLocale(lang, '/account')}
-        className="inline-flex min-h-11 items-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 sm:min-h-0 dark:text-antique dark:hover:text-stone-100"
+        className="inline-flex min-h-11 items-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 sm:min-h-0 dark:text-smoke dark:hover:text-stone-100"
       >
         {dict.account.backToAccount}
       </Link>
@@ -64,7 +64,7 @@ export default async function OrderPage({ params }: Params) {
       <h1 className="mt-4 font-serif text-2xl text-stone-900 sm:mt-6 sm:text-3xl dark:text-stone-50">
         {dict.account.orderNumber(order.id)}
       </h1>
-      <p className="mt-2 text-sm text-stone-500 dark:text-antique">
+      <p className="mt-2 text-sm text-stone-500 dark:text-smoke">
         {formatDate(order.createdAt, lang)} · {statusLabel(dict, order.status)}
       </p>
 
@@ -75,7 +75,7 @@ export default async function OrderPage({ params }: Params) {
               <p className="font-medium wrap-break-word text-stone-900 dark:text-stone-100">
                 {item.title}
               </p>
-              <p className="mt-1 text-sm text-stone-500 dark:text-antique">
+              <p className="mt-1 text-sm text-stone-500 dark:text-smoke">
                 {item.size && <span className="uppercase">{item.size}</span>}
                 {item.size && item.color ? ' · ' : ''}
                 {item.color && <span>{colorLabel(item.color, lang)}</span>}
@@ -92,11 +92,11 @@ export default async function OrderPage({ params }: Params) {
 
       <div className="mt-6 ms-auto w-full max-w-xs">
         <div className="flex justify-between text-sm">
-          <span className="text-stone-600 dark:text-antique">{dict.cart.subtotal}</span>
+          <span className="text-stone-600 dark:text-smoke">{dict.cart.subtotal}</span>
           <span className="text-stone-900 dark:text-stone-100">{formatPrice(subtotal, lang)}</span>
         </div>
         <div className="mt-2 flex justify-between text-sm">
-          <span className="text-stone-600 dark:text-antique">{dict.cart.shipping}</span>
+          <span className="text-stone-600 dark:text-smoke">{dict.cart.shipping}</span>
           <span className="text-stone-900 dark:text-stone-100">
             {shipping === 0 ? dict.cart.free : formatPrice(shipping, lang)}
           </span>
@@ -109,7 +109,7 @@ export default async function OrderPage({ params }: Params) {
 
       {(address?.line1 || address?.city) && (
         <div className="mt-10">
-          <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
+          <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
             {dict.account.deliveryAddress}
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">

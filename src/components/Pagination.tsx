@@ -53,7 +53,7 @@ export function Pagination({
 
       {/* Ordered second in the markup so a wrap puts the two buttons together
           on one line, rather than stranding "next" below the position text. */}
-      <p className="order-last w-full text-center text-sm text-stone-500 sm:order-none sm:w-auto dark:text-antique">
+      <p className="order-last w-full text-center text-sm text-stone-500 sm:order-none sm:w-auto dark:text-smoke">
         {dict.pagination.position(page, totalPages)}
       </p>
 

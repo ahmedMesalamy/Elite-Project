@@ -124,6 +124,7 @@ export const ar = {
     color: 'اللون',
     priceWas: 'كان',
     priceNow: 'الآن',
+    savePercent: (percent: number) => `وفّر ${percent}%`,
     colorCount: (count: number) =>
       plural(count, {
         zero: 'لا ألوان',
@@ -262,6 +263,7 @@ export const ar = {
   footer: {
     tagline: 'قطع أساسية عصرية لخزانتك، صُنعت لتدوم.',
     shopAll: 'تسوّق الكل',
+    followUs: 'تابعنا',
     rights: (year: number | string, brand: string) => `© ${year} ${brand}. جميع الحقوق محفوظة.`,
   },
   colors: {

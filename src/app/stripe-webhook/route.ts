@@ -25,7 +25,10 @@ export async function POST(request: Request) {
     event = getStripe().webhooks.constructEvent(rawBody, signature, secret)
   } catch (error) {
     console.error('Webhook signature verification failed:', error)
-    return NextResponse.json({ error: 'Invalid signature or Stripe not configured.' }, { status: 400 })
+    return NextResponse.json(
+      { error: 'Invalid signature or Stripe not configured.' },
+      { status: 400 },
+    )
   }
 
   if (event.type === 'checkout.session.completed') {

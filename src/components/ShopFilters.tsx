@@ -58,7 +58,7 @@ export function ShopFilters({
                     className={`flex min-h-11 items-center text-sm transition-colors lg:min-h-0 lg:py-0.5 ${
                       active
                         ? 'font-medium text-stone-900 underline underline-offset-4 dark:text-stone-100'
-                        : 'text-stone-600 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100'
+                        : 'text-stone-600 hover:text-stone-900 dark:text-smoke dark:hover:text-stone-100'
                     }`}
                   >
                     {category.title}
@@ -111,7 +111,7 @@ export function ShopFilters({
                     className={`flex min-h-11 items-center gap-2 rounded-full border px-3 text-xs transition lg:min-h-0 lg:py-1 ${
                       active
                         ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100'
-                        : 'border-stone-200 text-stone-600 hover:border-stone-400 dark:border-stone-500 dark:text-antique dark:hover:border-stone-300'
+                        : 'border-stone-200 text-stone-600 hover:border-stone-400 dark:border-stone-500 dark:text-smoke dark:hover:border-stone-300'
                     }`}
                   >
                     <span
@@ -133,7 +133,7 @@ export function ShopFilters({
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="mt-6">
-      <h3 className="mb-3 text-xs font-medium tracking-wide text-stone-400 dark:text-antique uppercase">
+      <h3 className="mb-3 text-xs font-medium tracking-wide text-stone-400 dark:text-smoke uppercase">
         {title}
       </h3>
       {children}

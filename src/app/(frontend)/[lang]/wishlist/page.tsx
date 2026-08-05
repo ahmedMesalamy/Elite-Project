@@ -59,7 +59,9 @@ export default function WishlistPage() {
   }, [ids, hydrated, locale, keepOnly])
 
   if (!hydrated || products === null) {
-    return <p className="py-24 text-center text-stone-400 dark:text-antique">{dict.wishlist.loading}</p>
+    return (
+      <p className="py-24 text-center text-stone-400 dark:text-smoke">{dict.wishlist.loading}</p>
+    )
   }
 
   if (products.length === 0) {
@@ -68,7 +70,7 @@ export default function WishlistPage() {
         <h1 className="font-serif text-3xl text-stone-900 dark:text-stone-50">
           {dict.wishlist.emptyHeading}
         </h1>
-        <p className="mt-3 text-stone-500 dark:text-antique">{dict.wishlist.emptyBody}</p>
+        <p className="mt-3 text-stone-500 dark:text-smoke">{dict.wishlist.emptyBody}</p>
         <Link
           href={href()}
           className="mt-8 inline-block rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
@@ -85,7 +87,7 @@ export default function WishlistPage() {
         <h1 className="font-serif text-2xl text-stone-900 sm:text-3xl dark:text-stone-50">
           {dict.wishlist.heading}
         </h1>
-        <p className="text-sm text-stone-500 dark:text-antique">
+        <p className="text-sm text-stone-500 dark:text-smoke">
           {dict.home.itemCount(products.length)}
         </p>
       </div>

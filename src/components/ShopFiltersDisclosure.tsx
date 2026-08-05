@@ -71,7 +71,7 @@ export function ShopFiltersDisclosure({
         {clearHref && (
           <Link
             href={clearHref}
-            className="inline-flex min-h-11 items-center text-xs text-stone-500 underline underline-offset-4 hover:text-stone-900 lg:min-h-0 dark:text-antique dark:hover:text-stone-100"
+            className="inline-flex min-h-11 items-center text-xs text-stone-500 underline underline-offset-4 hover:text-stone-900 lg:min-h-0 dark:text-smoke dark:hover:text-stone-100"
           >
             {clearLabel}
           </Link>

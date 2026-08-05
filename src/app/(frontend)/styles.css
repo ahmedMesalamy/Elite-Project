@@ -8,19 +8,29 @@
 
   /* Secondary copy in the dark theme — prices, category links, captions. The
      greys that carry this weight in the light theme go muddy against a near
-     black page; this warm cream keeps them legible and matches the serif
-     display type better than a neutral grey would. Generates `text-antique`. */
-  --color-antique: antiquewhite;
+     black page; this near-white keeps them legible. Generates `text-smoke`. */
+  --color-smoke: whitesmoke;
 
-  /* The surface a product sits on — the card tile, and the gallery frames on
-     the product page. Product shots are cut-outs on transparent backgrounds,
-     so without a tint they float on the page with nothing holding them.
+  /* ---------------------------------------------------------------------
+     Page and card surfaces
+     ---------------------------------------------------------------------
+     The page is tinted and the cards are white, rather than the other way
+     round. A product shot is a cut-out on a transparent background, so it
+     needs a surface to sit on — and white cards lifted off a grey page read
+     as objects, where a white page left them as pictures floating in space.
 
-     Deliberately a step deeper than `stone-100` (#f5f5f4), which measured only
-     about three points of lightness away from white and read as a rendering
-     artefact rather than a surface. Warm rather than neutral grey, to sit with
-     the stone palette the rest of the site is built from. Generates `bg-tile`. */
-  --color-tile: #f1efed;
+     Both are channel triples (`244 244 245`, not `#f4f4f5`) so a colour can
+     be used at partial opacity — `rgb(var(--surface) / 0.8)` — which the hex
+     form cannot do. They are re-declared per theme below; every utility built
+     from them re-themes with no `dark:` counterpart needed. */
+  --color-background: rgb(var(--background));
+  --color-surface: rgb(var(--surface));
+}
+
+/* Light is the default declaration; the dark rules below override in place. */
+:root {
+  --background: 244 244 245;
+  --surface: 255 255 255;
 }
 
 /* ---------------------------------------------------------------------------
@@ -52,25 +62,54 @@
   }
 }
 
-/* The toggle's own state, which is a different question to the one above: it
-   distinguishes "following the OS" from "explicitly light/dark", so the button
-   can show a monitor icon rather than pretending the shopper chose a side. */
-@custom-variant theme-light (&:where([data-theme='light'] *));
-@custom-variant theme-dark (&:where([data-theme='dark'] *));
+/* Which icon the toggle shows. This asks the same question as `dark` above —
+   what is painted right now — rather than the old one of what the shopper
+   picked. The button is two-state: it shows a sun or a moon and never a
+   monitor, so "following the OS" has to resolve to one side here too, and a
+   first-time visitor on a dark OS sees a moon rather than a third icon
+   explaining a mode they did not choose. */
+@custom-variant theme-light {
+  &:where([data-theme='light'] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: light) {
+    &:where([data-theme='system'] *) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant theme-dark {
+  &:where([data-theme='dark'] *) {
+    @slot;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &:where([data-theme='system'] *) {
+      @slot;
+    }
+  }
+}
 
 /* Tell the browser which way its own widgets should lean — form controls,
-   scrollbars, the caret. Without this a dark page keeps white scrollbars. */
+   scrollbars, the caret. Without this a dark page keeps white scrollbars.
+   The surface variables are re-declared alongside, so page and card follow. */
 :root {
   color-scheme: light;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
+  --background: 12 10 9; /* stone-950 */
+  --surface: 28 25 23; /* stone-900 — a card lifted off the page */
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] {
     color-scheme: dark;
+    --background: 12 10 9;
+    --surface: 28 25 23;
   }
 }
 

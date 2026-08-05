@@ -67,7 +67,7 @@ export function ProfileForm({
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="firstName" className="text-sm text-stone-600 dark:text-antique">
+          <label htmlFor="firstName" className="text-sm text-stone-600 dark:text-smoke">
             {dict.account.firstName}
           </label>
           <input
@@ -79,7 +79,7 @@ export function ProfileForm({
           />
         </div>
         <div>
-          <label htmlFor="lastName" className="text-sm text-stone-600 dark:text-antique">
+          <label htmlFor="lastName" className="text-sm text-stone-600 dark:text-smoke">
             {dict.account.lastName}
           </label>
           <input
@@ -92,7 +92,7 @@ export function ProfileForm({
         </div>
       </div>
       <div>
-        <label htmlFor="profileEmail" className="text-sm text-stone-600 dark:text-antique">
+        <label htmlFor="profileEmail" className="text-sm text-stone-600 dark:text-smoke">
           {dict.account.email}
         </label>
         <input

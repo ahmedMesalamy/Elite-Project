@@ -50,10 +50,7 @@ export async function getProducts(
   if (filters?.search) {
     // `like` maps to a case-insensitive match in Postgres — search title + description.
     and.push({
-      or: [
-        { title: { like: filters.search } },
-        { description: { like: filters.search } },
-      ],
+      or: [{ title: { like: filters.search } }, { description: { like: filters.search } }],
     })
   }
   if (filters?.sizes.length) and.push({ 'variants.size': { in: filters.sizes } })

@@ -46,7 +46,7 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
       </div>
 
       <section className="mt-12">
-        <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
+        <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
           {dict.account.yourDetails}
         </h2>
         <ProfileForm
@@ -58,18 +58,18 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
       </section>
 
       <section className="mt-12">
-        <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
+        <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
           {dict.account.changePassword}
         </h2>
         <ChangePasswordForm />
       </section>
 
-      <h2 className="mt-12 text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
+      <h2 className="mt-12 text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
         {dict.account.orderHistory}
       </h2>
 
       {orders.length === 0 ? (
-        <p className="mt-4 text-stone-500 dark:text-antique">{dict.account.noOrders}</p>
+        <p className="mt-4 text-stone-500 dark:text-smoke">{dict.account.noOrders}</p>
       ) : (
         <ul className="mt-4 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
           {orders.map((order) => {
@@ -86,7 +86,7 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
                   >
                     {dict.account.orderNumber(order.id)}
                   </Link>
-                  <p className="mt-1 text-sm text-stone-500 dark:text-antique">
+                  <p className="mt-1 text-sm text-stone-500 dark:text-smoke">
                     {formatDate(order.createdAt, lang)} · {dict.account.itemCount(itemCount)} ·{' '}
                     {statusLabel(dict, order.status)}
                   </p>

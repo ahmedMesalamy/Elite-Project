@@ -1,8 +1,9 @@
-import * as migration_20260804_161350_i18n_localization from './20260804_161350_i18n_localization';
-import * as migration_20260804_182219_site_settings from './20260804_182219_site_settings';
-import * as migration_20260805_140557_footer_copyright from './20260805_140557_footer_copyright';
-import * as migration_20260805_142838_order_shipping from './20260805_142838_order_shipping';
-import * as migration_20260805_155450_compare_at_price from './20260805_155450_compare_at_price';
+import * as migration_20260804_161350_i18n_localization from './20260804_161350_i18n_localization'
+import * as migration_20260804_182219_site_settings from './20260804_182219_site_settings'
+import * as migration_20260805_140557_footer_copyright from './20260805_140557_footer_copyright'
+import * as migration_20260805_142838_order_shipping from './20260805_142838_order_shipping'
+import * as migration_20260805_155450_compare_at_price from './20260805_155450_compare_at_price'
+import * as migration_20260805_163901_social_links from './20260805_163901_social_links'
 
 export const migrations = [
   {
@@ -28,6 +29,11 @@ export const migrations = [
   {
     up: migration_20260805_155450_compare_at_price.up,
     down: migration_20260805_155450_compare_at_price.down,
-    name: '20260805_155450_compare_at_price'
+    name: '20260805_155450_compare_at_price',
   },
-];
+  {
+    up: migration_20260805_163901_social_links.up,
+    down: migration_20260805_163901_social_links.down,
+    name: '20260805_163901_social_links',
+  },
+]

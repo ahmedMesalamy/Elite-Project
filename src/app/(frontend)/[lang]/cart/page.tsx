@@ -76,7 +76,7 @@ export default function CartPage() {
   // Until localStorage has loaded, we don't know what's in the bag.
   if (!hydrated) {
     return (
-      <p className="py-24 text-center text-stone-400 dark:text-antique">{dict.cart.loadingBag}</p>
+      <p className="py-24 text-center text-stone-400 dark:text-smoke">{dict.cart.loadingBag}</p>
     )
   }
 
@@ -86,7 +86,7 @@ export default function CartPage() {
         <h1 className="font-serif text-3xl text-stone-900 dark:text-stone-50">
           {dict.cart.emptyHeading}
         </h1>
-        <p className="mt-3 text-stone-500 dark:text-antique">{dict.cart.emptyBody}</p>
+        <p className="mt-3 text-stone-500 dark:text-smoke">{dict.cart.emptyBody}</p>
         <Link
           href={href()}
           className="mt-8 inline-block rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
@@ -152,7 +152,7 @@ export default function CartPage() {
                     {formatPrice(item.price * item.quantity, locale)}
                   </p>
                 </div>
-                <p className="mt-1 text-sm text-stone-500 dark:text-antique">
+                <p className="mt-1 text-sm text-stone-500 dark:text-smoke">
                   <span className="uppercase">{item.size}</span> ·{' '}
                   <span className="capitalize">{colorLabel(item.color, locale)}</span>
                 </p>
@@ -168,7 +168,7 @@ export default function CartPage() {
                       type="button"
                       aria-label={dict.cart.decrease}
                       onClick={() => updateQuantity(item.lineId, item.quantity - 1)}
-                      className="flex h-10 w-10 items-center justify-center text-stone-600 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
+                      className="flex h-10 w-10 items-center justify-center text-stone-600 hover:text-stone-900 dark:text-smoke dark:hover:text-stone-100"
                     >
                       −
                     </button>
@@ -178,7 +178,7 @@ export default function CartPage() {
                       aria-label={dict.cart.increase}
                       disabled={item.quantity >= item.maxStock}
                       onClick={() => updateQuantity(item.lineId, item.quantity + 1)}
-                      className="flex h-10 w-10 items-center justify-center text-stone-600 hover:text-stone-900 disabled:cursor-not-allowed disabled:text-stone-300 dark:text-antique dark:hover:text-stone-100 dark:disabled:text-stone-600"
+                      className="flex h-10 w-10 items-center justify-center text-stone-600 hover:text-stone-900 disabled:cursor-not-allowed disabled:text-stone-300 dark:text-smoke dark:hover:text-stone-100 dark:disabled:text-stone-600"
                     >
                       +
                     </button>
@@ -187,7 +187,7 @@ export default function CartPage() {
                   <button
                     type="button"
                     onClick={() => removeItem(item.lineId)}
-                    className="inline-flex min-h-11 items-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 sm:min-h-0 dark:text-antique dark:hover:text-stone-100"
+                    className="inline-flex min-h-11 items-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 sm:min-h-0 dark:text-smoke dark:hover:text-stone-100"
                   >
                     {dict.cart.remove}
                   </button>
@@ -199,22 +199,22 @@ export default function CartPage() {
 
         {/* Summary */}
         <aside className="mt-8 h-fit rounded-sm border border-stone-200 p-4 sm:mt-10 sm:p-6 lg:mt-0 dark:border-stone-800">
-          <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
+          <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
             {dict.cart.summary}
           </h2>
           <div className="mt-4 flex justify-between text-sm">
-            <span className="text-stone-600 dark:text-antique">{dict.cart.subtotal}</span>
+            <span className="text-stone-600 dark:text-smoke">{dict.cart.subtotal}</span>
             <span className="text-stone-900 dark:text-stone-100">
               {formatPrice(subtotal, locale)}
             </span>
           </div>
           <div className="mt-2 flex justify-between text-sm">
-            <span className="text-stone-600 dark:text-antique">{dict.cart.shipping}</span>
+            <span className="text-stone-600 dark:text-smoke">{dict.cart.shipping}</span>
             <span className="text-stone-900 dark:text-stone-100">
               {shipping === 0 ? dict.cart.free : formatPrice(shipping, locale)}
             </span>
           </div>
-          <p className="mt-2 text-xs text-stone-500 dark:text-antique">
+          <p className="mt-2 text-xs text-stone-500 dark:text-smoke">
             {remainingForFree > 0
               ? dict.cart.freeShippingProgress(formatPrice(remainingForFree, locale))
               : dict.cart.freeShippingReached}
@@ -227,7 +227,7 @@ export default function CartPage() {
           <CheckoutButton />
           <Link
             href={href()}
-            className="mt-4 block text-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
+            className="mt-4 block text-center text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-smoke dark:hover:text-stone-100"
           >
             {dict.common.continueShopping}
           </Link>

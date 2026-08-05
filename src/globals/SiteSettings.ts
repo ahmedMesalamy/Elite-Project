@@ -19,6 +19,32 @@ const fromDictionary =
     pick(getDictionary(toLocale(locale)))
 
 /**
+ * One social link.
+ *
+ * Typed `text` rather than Payload's URL field so an editor can paste a bare
+ * `instagram.com/...` without being rejected, but validated to something the
+ * browser will actually follow: a stored `www.facebook.com/x` renders as a
+ * relative link and sends shoppers to `/en/www.facebook.com/x`, a 404 nobody
+ * notices until a customer reports it.
+ */
+const socialField = (name: string, label: { en: string; ar: string }) =>
+  ({
+    name,
+    type: 'text',
+    label,
+    validate: (value: unknown, { req }: { req?: { i18n?: { language?: string } } }) => {
+      if (typeof value !== 'string' || value.trim() === '') return true // optional
+      if (/^https?:\/\/.+/i.test(value.trim())) return true
+      return req?.i18n?.language === 'ar'
+        ? 'يجب أن يبدأ الرابط بـ https:// وإلا فلن يفتح الصفحة الصحيحة.'
+        : 'The link must start with https:// — without it the browser treats it as a page on this site.'
+    },
+    admin: {
+      placeholder: 'https://',
+    },
+  }) as const
+
+/**
  * Every piece of site-wide copy the storefront renders outside of a product:
  * the logo and brand name, the announcement bar, the home page hero, the
  * footer tagline and the SEO metadata.
@@ -172,6 +198,20 @@ export const SiteSettings: GlobalConfig = {
                 },
               },
             },
+          ],
+        },
+        {
+          label: { en: 'Social', ar: 'التواصل الاجتماعي' },
+          description: {
+            en: 'Each link appears as an icon in the footer. Leave one blank and its icon is not shown at all, rather than linking nowhere.',
+            ar: 'يظهر كل رابط كأيقونة في التذييل. اترك أي حقل فارغًا فلن تظهر أيقونته إطلاقًا، بدلًا من رابط لا يؤدي إلى شيء.',
+          },
+          fields: [
+            // Not localized: a page has one address whatever language the
+            // storefront is being read in.
+            socialField('facebookUrl', { en: 'Facebook page', ar: 'صفحة فيسبوك' }),
+            socialField('instagramUrl', { en: 'Instagram profile', ar: 'حساب إنستغرام' }),
+            socialField('tiktokUrl', { en: 'TikTok profile', ar: 'حساب تيك توك' }),
           ],
         },
         {

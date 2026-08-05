@@ -44,7 +44,7 @@ export function ForgotPasswordForm() {
         </p>
         <Link
           href={href('/account/login')}
-          className="inline-block text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100"
+          className="inline-block text-sm text-stone-500 underline underline-offset-4 hover:text-stone-900 dark:text-smoke dark:hover:text-stone-100"
         >
           {dict.account.backToSignIn}
         </Link>
@@ -55,7 +55,7 @@ export function ForgotPasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="email" className="text-sm text-stone-600 dark:text-antique">
+        <label htmlFor="email" className="text-sm text-stone-600 dark:text-smoke">
           {dict.account.email}
         </label>
         <input
@@ -82,7 +82,7 @@ export function ForgotPasswordForm() {
         {loading ? dict.account.sendingResetLink : dict.account.sendResetLink}
       </button>
 
-      <p className="text-center text-sm text-stone-500 dark:text-antique">
+      <p className="text-center text-sm text-stone-500 dark:text-smoke">
         <Link
           href={href('/account/login')}
           className="underline underline-offset-4 hover:text-stone-900 dark:hover:text-stone-100"

@@ -34,16 +34,16 @@ export function ProductJsonLd({
     '@type': 'Product',
     name: product.title,
     description: product.description ?? undefined,
-    image: images.map((image) => (image.url.startsWith('http') ? image.url : `${BASE}${image.url}`)),
+    image: images.map((image) =>
+      image.url.startsWith('http') ? image.url : `${BASE}${image.url}`,
+    ),
     inLanguage: lang,
     offers: {
       '@type': 'Offer',
       url: `${BASE}${url}`,
       price: product.price,
       priceCurrency: 'USD',
-      availability: inStock
-        ? 'https://schema.org/InStock'
-        : 'https://schema.org/OutOfStock',
+      availability: inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
     },
   }
 

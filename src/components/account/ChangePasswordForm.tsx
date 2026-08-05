@@ -59,7 +59,7 @@ export function ChangePasswordForm() {
   return (
     <form onSubmit={handleSubmit} className="mt-4 max-w-sm space-y-4">
       <div>
-        <label htmlFor="currentPassword" className="text-sm text-stone-600 dark:text-antique">
+        <label htmlFor="currentPassword" className="text-sm text-stone-600 dark:text-smoke">
           {dict.account.currentPassword}
         </label>
         <input
@@ -74,7 +74,7 @@ export function ChangePasswordForm() {
         />
       </div>
       <div>
-        <label htmlFor="nextPassword" className="text-sm text-stone-600 dark:text-antique">
+        <label htmlFor="nextPassword" className="text-sm text-stone-600 dark:text-smoke">
           {dict.account.newPassword}
         </label>
         <input
@@ -88,12 +88,10 @@ export function ChangePasswordForm() {
           dir="ltr"
           className={`mt-1 ${fieldClass}`}
         />
-        <p className="mt-1 text-xs text-stone-400 dark:text-antique">
-          {dict.account.passwordHint}
-        </p>
+        <p className="mt-1 text-xs text-stone-400 dark:text-smoke">{dict.account.passwordHint}</p>
       </div>
       <div>
-        <label htmlFor="confirmNewPassword" className="text-sm text-stone-600 dark:text-antique">
+        <label htmlFor="confirmNewPassword" className="text-sm text-stone-600 dark:text-smoke">
           {dict.account.confirmPassword}
         </label>
         <input

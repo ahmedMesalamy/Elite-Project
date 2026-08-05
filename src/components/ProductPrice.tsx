@@ -1,5 +1,6 @@
 import { type Locale, getDictionary } from '@/i18n'
 import { formatPrice } from '@/lib/format'
+import { isDiscounted } from '@/lib/pricing'
 
 /**
  * A product's price, marked as a sale when there is one to mark.
@@ -27,14 +28,15 @@ export function ProductPrice({
   size?: 'sm' | 'lg'
 }) {
   const dict = getDictionary(lang)
-  const onSale = typeof compareAtPrice === 'number' && compareAtPrice > price
+  // Shared with the card's percentage badge, so the two cannot disagree.
+  const onSale = isDiscounted(price, compareAtPrice)
 
   const nowClass = size === 'lg' ? 'text-lg' : 'text-sm'
   const wasClass = size === 'lg' ? 'text-sm' : 'text-xs'
 
   if (!onSale) {
     return (
-      <p className={`${nowClass} text-stone-600 dark:text-antique`}>{formatPrice(price, lang)}</p>
+      <p className={`${nowClass} text-stone-600 dark:text-smoke`}>{formatPrice(price, lang)}</p>
     )
   }
 

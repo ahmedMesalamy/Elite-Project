@@ -73,7 +73,8 @@ const RESET_COPY: Record<Locale, ResetEmailCopy> = {
     body: 'We received a request to set a new password for your account. Click the button below to choose one.',
     cta: 'Set a new password',
     fallback: 'If the button does not work, paste this link into your browser:',
-    ignore: 'Did not request this? You can safely ignore this email — your password will not change.',
+    ignore:
+      'Did not request this? You can safely ignore this email — your password will not change.',
     expiry: 'This link expires in one hour.',
   },
   ar: {

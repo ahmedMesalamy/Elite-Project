@@ -5,6 +5,18 @@ import { type Locale, getDictionary } from '@/i18n'
 import { type ResolvedImage, resolveImage } from './media'
 import { getPayloadClient } from './payload'
 
+/** The networks the footer can link to, in the order it shows them. */
+export const SOCIAL_NETWORKS = ['facebook', 'instagram', 'tiktok'] as const
+
+export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number]
+
+/** Which Site Settings field holds each one. */
+const SOCIAL_FIELDS: Record<SocialNetwork, 'facebookUrl' | 'instagramUrl' | 'tiktokUrl'> = {
+  facebook: 'facebookUrl',
+  instagram: 'instagramUrl',
+  tiktok: 'tiktokUrl',
+}
+
 /**
  * Site-wide copy, resolved for one locale and guaranteed non-empty.
  *
@@ -27,6 +39,12 @@ export type SiteContent = {
   footerTagline: string
   /** Already has `{year}` and `{brand}` substituted — render it as-is. */
   footerCopyright: string
+  /**
+   * Only the networks an editor has actually filled in, in the order the
+   * footer shows them. Empty when none are set, so the footer can drop the
+   * whole row rather than render a lonely heading over nothing.
+   */
+  social: { network: SocialNetwork; url: string }[]
   meta: {
     title: string
     description: string
@@ -96,6 +114,13 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
       orFallback(settings?.footerCopyright, dict.footer.rights('{year}', '{brand}')),
       { year: String(new Date().getFullYear()), brand },
     ),
+    social: SOCIAL_NETWORKS.flatMap((network) => {
+      const url = settings?.[SOCIAL_FIELDS[network]]
+      // A blank field means "we are not on this network", which is different
+      // from "we are, but the link is broken" — so it is dropped rather than
+      // rendered as a dead icon.
+      return typeof url === 'string' && url.trim() !== '' ? [{ network, url: url.trim() }] : []
+    }),
     meta: {
       title: orFallback(settings?.metaTitle, dict.meta.title),
       description: orFallback(settings?.metaDescription, dict.meta.description),

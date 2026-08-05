@@ -29,7 +29,7 @@ export function ShopSort({ filters, lang }: { filters: ProductFilters; lang: Loc
     // narrowest phone, and a wrapped row keeps them all reachable without the
     // shopper having to discover a sideways swipe.
     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-      <span className="text-stone-500 dark:text-antique">{dict.sort.label}</span>
+      <span className="text-stone-500 dark:text-smoke">{dict.sort.label}</span>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
         {(Object.keys(SORT_OPTIONS) as SortKey[]).map((key) => {
           const active = filters.sort === key
@@ -42,7 +42,7 @@ export function ShopSort({ filters, lang }: { filters: ProductFilters; lang: Loc
               className={`inline-flex min-h-11 items-center sm:min-h-0 ${
                 active
                   ? 'font-medium text-stone-900 underline underline-offset-4 dark:text-stone-100'
-                  : 'text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100'
+                  : 'text-stone-600 transition-colors hover:text-stone-900 dark:text-smoke dark:hover:text-stone-100'
               }`}
             >
               {labels[key]}

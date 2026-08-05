@@ -39,7 +39,7 @@ export function WishlistButton({
       className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none sm:h-9 sm:w-9 dark:focus-visible:ring-stone-500 ${
         saved
           ? 'text-red-600 dark:text-red-400'
-          : 'text-stone-500 hover:text-stone-900 dark:text-antique dark:hover:text-stone-100'
+          : 'text-stone-500 hover:text-stone-900 dark:text-smoke dark:hover:text-stone-100'
       } ${className}`}
     >
       <HeartIcon filled={saved} />

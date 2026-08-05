@@ -8,9 +8,18 @@ const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
   images: {
+    // An allow-list, so anything not named here is refused outright rather than
+    // optimized — which is why adding a file to `public/` is not enough on its
+    // own. Leaving this off would let any path on the site be requested through
+    // the optimizer as a resizing proxy.
     localPatterns: [
       {
+        // Uploads, served by Payload.
         pathname: '/api/media/file/**',
+      },
+      {
+        // Static art committed to `public/` — currently the home page hero.
+        pathname: '/*.jpg',
       },
     ],
   },

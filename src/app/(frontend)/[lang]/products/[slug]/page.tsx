@@ -68,7 +68,7 @@ export default async function ProductPage({ params }: Params) {
       {/* Breadcrumb */}
       {/* Wraps because the last crumb is the product title, which is editable
           copy and routinely longer than a phone is wide. */}
-      <nav className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 dark:text-antique">
+      <nav className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500 dark:text-smoke">
         {/* 24px is WCAG 2.5.8's minimum target; a breadcrumb sized for a thumb
             would out-weigh the product title it sits above. */}
         <Link
@@ -103,7 +103,7 @@ export default async function ProductPage({ params }: Params) {
                 // so the product a shopper tapped is the product they land on
                 // — a cut-out cropped here after being whole on the card reads
                 // as a different photo.
-                className={`aspect-4/5 overflow-hidden rounded-sm bg-tile p-6 sm:p-8 dark:bg-stone-900 ${
+                className={`aspect-4/5 overflow-hidden rounded-sm bg-surface p-6 sm:p-8 dark:bg-stone-900 ${
                   i === 0 ? 'sm:col-span-2 lg:col-span-1' : ''
                 }`}
               >
@@ -122,7 +122,7 @@ export default async function ProductPage({ params }: Params) {
               </div>
             ))
           ) : (
-            <div className="flex aspect-4/5 items-center justify-center rounded-sm bg-stone-100 text-stone-400 dark:text-antique dark:bg-stone-900">
+            <div className="flex aspect-4/5 items-center justify-center rounded-sm bg-stone-100 text-stone-400 dark:text-smoke dark:bg-stone-900">
               {dict.common.noImage}
             </div>
           )}
@@ -131,7 +131,7 @@ export default async function ProductPage({ params }: Params) {
         {/* Details */}
         <div className="lg:sticky lg:top-28 lg:self-start">
           {category && (
-            <p className="text-xs tracking-[0.2em] text-stone-500 uppercase dark:text-antique">
+            <p className="text-xs tracking-[0.2em] text-stone-500 uppercase dark:text-smoke">
               {category.title}
             </p>
           )}
@@ -165,7 +165,7 @@ export default async function ProductPage({ params }: Params) {
             colors={colors}
           />
 
-          <p className="mt-4 text-center text-xs text-stone-400 dark:text-antique">
+          <p className="mt-4 text-center text-xs text-stone-400 dark:text-smoke">
             {dict.product.shippingNote}
           </p>
         </div>
@@ -173,7 +173,7 @@ export default async function ProductPage({ params }: Params) {
 
       {related.length > 0 && (
         <section className="mt-24">
-          <h2 className="border-b border-stone-200 pb-3 text-sm font-medium tracking-wide text-stone-500 uppercase dark:border-stone-800 dark:text-antique">
+          <h2 className="border-b border-stone-200 pb-3 text-sm font-medium tracking-wide text-stone-500 uppercase dark:border-stone-800 dark:text-smoke">
             {dict.product.related}
           </h2>
           <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 xl:grid-cols-4">

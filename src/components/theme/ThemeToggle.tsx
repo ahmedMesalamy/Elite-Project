@@ -4,8 +4,8 @@ import { useState } from 'react'
 
 import { useI18n } from '@/components/i18n/I18nProvider'
 
-import { MonitorIcon, MoonIcon, SunIcon } from './icons'
-import { type ThemePreference, nextPreference } from './theme'
+import { MoonIcon, SunIcon } from './icons'
+import { type ThemePreference, nextPreference, systemTheme } from './theme'
 import { useTheme } from './ThemeProvider'
 
 /**
@@ -32,7 +32,11 @@ export function ThemeToggle() {
   }
 
   function handleClick() {
-    const next = nextPreference(preference)
+    // Resolving here rather than at render is what keeps the server and the
+    // first client render identical: only the browser knows what `system`
+    // currently paints, and asking during render would mean a hydration
+    // mismatch or a mode-flipping flash. By click time we are on the client.
+    const next = nextPreference(preference, systemTheme())
     setPreference(next)
     setAnnouncement(dict.theme.announce(modeLabels[next]))
   }
@@ -45,12 +49,13 @@ export function ThemeToggle() {
       title={dict.theme.label}
       // `shrink-0` matters in the header row: without it the flex layout was
       // free to squash this button below its own icon when space ran short.
-      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none md:h-8 md:w-8 dark:text-antique dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-stone-600 transition-colors hover:bg-stone-100 hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none md:h-8 md:w-8 dark:text-smoke dark:hover:bg-stone-800 dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
     >
-      {/* System is the default, so it shows unless a theme was explicitly picked
-          — which also covers the no-JavaScript case, where neither attribute is
-          ever written. */}
-      <MonitorIcon className="theme-light:hidden theme-dark:hidden" />
+      {/* Two icons, never three. The `theme-*` variants now resolve `system`
+          against the OS as well as reading an explicit choice, so exactly one
+          of these shows at any width, in any state, with or without
+          JavaScript — including on a first visit, where the old third icon
+          used to appear and name a mode the shopper had not picked. */}
       <SunIcon className="hidden theme-light:block" />
       <MoonIcon className="hidden theme-dark:block" />
       <span className="sr-only" aria-live="polite">

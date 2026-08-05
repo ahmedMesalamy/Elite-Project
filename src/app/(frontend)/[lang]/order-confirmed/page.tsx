@@ -19,7 +19,7 @@ export default function OrderConfirmedPage() {
 
   return (
     <div className="py-24 text-center">
-      <p className="text-xs tracking-[0.2em] text-stone-500 uppercase dark:text-antique">
+      <p className="text-xs tracking-[0.2em] text-stone-500 uppercase dark:text-smoke">
         {dict.orderConfirmed.eyebrow}
       </p>
       <h1 className="mt-3 font-serif text-4xl text-stone-900 dark:text-stone-50">

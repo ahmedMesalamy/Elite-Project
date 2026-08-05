@@ -32,7 +32,7 @@ export function WishlistLink({
         href={href('/wishlist')}
         className={
           className ??
-          'text-stone-600 transition-colors hover:text-stone-900 dark:text-antique dark:hover:text-stone-100'
+          'text-stone-600 transition-colors hover:text-stone-900 dark:text-smoke dark:hover:text-stone-100'
         }
       >
         {dict.wishlist.nav}

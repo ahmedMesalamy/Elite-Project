@@ -59,636 +59,643 @@ export type SupportedTimezones =
   | 'Pacific/Guam'
   | 'Pacific/Noumea'
   | 'Pacific/Auckland'
-  | 'Pacific/Fiji';
+  | 'Pacific/Fiji'
 
 export interface Config {
   auth: {
-    users: UserAuthOperations;
-    customers: CustomerAuthOperations;
-  };
-  blocks: {};
+    users: UserAuthOperations
+    customers: CustomerAuthOperations
+  }
+  blocks: {}
   collections: {
-    users: User;
-    media: Media;
-    categories: Category;
-    products: Product;
-    orders: Order;
-    customers: Customer;
-    'payload-kv': PayloadKv;
-    'payload-locked-documents': PayloadLockedDocument;
-    'payload-preferences': PayloadPreference;
-    'payload-migrations': PayloadMigration;
-  };
-  collectionsJoins: {};
+    users: User
+    media: Media
+    categories: Category
+    products: Product
+    orders: Order
+    customers: Customer
+    'payload-kv': PayloadKv
+    'payload-locked-documents': PayloadLockedDocument
+    'payload-preferences': PayloadPreference
+    'payload-migrations': PayloadMigration
+  }
+  collectionsJoins: {}
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
-    categories: CategoriesSelect<false> | CategoriesSelect<true>;
-    products: ProductsSelect<false> | ProductsSelect<true>;
-    orders: OrdersSelect<false> | OrdersSelect<true>;
-    customers: CustomersSelect<false> | CustomersSelect<true>;
-    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
-    'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
-    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
-    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
-  };
+    users: UsersSelect<false> | UsersSelect<true>
+    media: MediaSelect<false> | MediaSelect<true>
+    categories: CategoriesSelect<false> | CategoriesSelect<true>
+    products: ProductsSelect<false> | ProductsSelect<true>
+    orders: OrdersSelect<false> | OrdersSelect<true>
+    customers: CustomersSelect<false> | CustomersSelect<true>
+    'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>
+    'payload-locked-documents':
+      PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>
+    'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>
+    'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>
+  }
   db: {
-    defaultIDType: number;
-  };
-  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[];
+    defaultIDType: number
+  }
+  fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'ar') | ('en' | 'ar')[]
   globals: {
-    'site-settings': SiteSetting;
-  };
+    'site-settings': SiteSetting
+  }
   globalsSelect: {
-    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
-  };
-  locale: 'en' | 'ar';
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>
+  }
+  locale: 'en' | 'ar'
   widgets: {
-    collections: CollectionsWidget;
-  };
-  user: User | Customer;
+    collections: CollectionsWidget
+  }
+  user: User | Customer
   jobs: {
-    tasks: unknown;
-    workflows: unknown;
-  };
+    tasks: unknown
+    workflows: unknown
+  }
 }
 export interface UserAuthOperations {
   forgotPassword: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   login: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   registerFirstUser: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   unlock: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
 }
 export interface CustomerAuthOperations {
   forgotPassword: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   login: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   registerFirstUser: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
   unlock: {
-    email: string;
-    password: string;
-  };
+    email: string
+    password: string
+  }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
-  id: number;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
+  id: number
+  updatedAt: string
+  createdAt: string
+  email: string
+  resetPasswordToken?: string | null
+  resetPasswordExpiration?: string | null
+  salt?: string | null
+  hash?: string | null
+  loginAttempts?: number | null
+  lockUntil?: string | null
   sessions?:
     | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
+        id: string
+        createdAt?: string | null
+        expiresAt: string
       }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+    | null
+  password?: string | null
+  collection: 'users'
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
-  id: number;
+  id: number
   /**
    * Describes the image for screen readers and for when it fails to load.
    */
-  alt: string;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
+  alt: string
+  updatedAt: string
+  createdAt: string
+  url?: string | null
+  thumbnailURL?: string | null
+  filename?: string | null
+  mimeType?: string | null
+  filesize?: number | null
+  width?: number | null
+  height?: number | null
+  focalX?: number | null
+  focalY?: number | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
 export interface Category {
-  id: number;
-  title: string;
+  id: number
+  title: string
   /**
    * Used in the page URL. Leave blank to auto-generate from the title.
    */
-  slug: string;
-  updatedAt: string;
-  createdAt: string;
+  slug: string
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
  */
 export interface Product {
-  id: number;
-  title: string;
+  id: number
+  title: string
   /**
    * Used in the page URL. Leave blank to auto-generate from the title.
    */
-  slug: string;
+  slug: string
   /**
    * Shown on the product page. Plain text for now.
    */
-  description?: string | null;
+  description?: string | null
   /**
    * What the customer pays today. This is the only price the checkout ever charges.
    */
-  price: number;
+  price: number
   /**
    * Optional. Shown struck through beside the price, to mark a sale. Leave blank when the product is not discounted.
    */
-  compareAtPrice?: number | null;
+  compareAtPrice?: number | null
   /**
    * Product photos. The first image is used as the main thumbnail.
    */
-  images: (number | Media)[];
-  categories?: (number | Category)[] | null;
+  images: (number | Media)[]
+  categories?: (number | Category)[] | null
   /**
    * Each row is one buyable size/color combination with its own stock count.
    */
   variants: {
-    size: 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl';
+    size: 'xs' | 's' | 'm' | 'l' | 'xl' | 'xxl'
     /**
      * Canonical English name, e.g. Black, White, Navy. Kept unlocalized so filters, cart lines and Stripe all agree on one value — the storefront translates it for display (see src/i18n/dictionaries).
      */
-    color: string;
+    color: string
     /**
      * Units available for this size/color.
      */
-    stock: number;
+    stock: number
     /**
      * Optional stock-keeping unit / product code.
      */
-    sku?: string | null;
-    id?: string | null;
-  }[];
-  updatedAt: string;
-  createdAt: string;
+    sku?: string | null
+    id?: string | null
+  }[]
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
  */
 export interface Order {
-  id: number;
-  status: 'pending' | 'paid' | 'fulfilled' | 'cancelled';
-  email?: string | null;
+  id: number
+  status: 'pending' | 'paid' | 'fulfilled' | 'cancelled'
+  email?: string | null
   /**
    * Set when a signed-in customer checks out.
    */
-  customer?: (number | null) | Customer;
+  customer?: (number | null) | Customer
   /**
    * The items only, before delivery. Blank on orders placed before delivery was charged.
    */
-  subtotal?: number | null;
+  subtotal?: number | null
   /**
    * Zero once the order reaches the free-delivery threshold.
    */
-  shipping?: number | null;
+  shipping?: number | null
   /**
    * Goods plus delivery — what the customer paid.
    */
-  total: number;
-  currency?: string | null;
+  total: number
+  currency?: string | null
   /**
    * The language the customer checked out in. Transactional email about this order is written in it.
    */
-  locale?: ('en' | 'ar') | null;
+  locale?: ('en' | 'ar') | null
   /**
    * Collected and validated by Stripe during checkout, then copied here when payment succeeds. Empty until then.
    */
   shippingAddress?: {
-    name?: string | null;
-    line1?: string | null;
-    line2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
-    country?: string | null;
-    phone?: string | null;
-  };
+    name?: string | null
+    line1?: string | null
+    line2?: string | null
+    city?: string | null
+    state?: string | null
+    postalCode?: string | null
+    country?: string | null
+    phone?: string | null
+  }
   /**
    * A snapshot of what was purchased (kept even if the product changes later).
    */
   items: {
-    product?: (number | null) | Product;
-    title: string;
-    size?: string | null;
-    color?: string | null;
-    quantity: number;
-    unitPrice: number;
-    lineTotal: number;
-    id?: string | null;
-  }[];
-  stripeCheckoutSessionId?: string | null;
-  stripePaymentIntentId?: string | null;
-  updatedAt: string;
-  createdAt: string;
+    product?: (number | null) | Product
+    title: string
+    size?: string | null
+    color?: string | null
+    quantity: number
+    unitPrice: number
+    lineTotal: number
+    id?: string | null
+  }[]
+  stripeCheckoutSessionId?: string | null
+  stripePaymentIntentId?: string | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "customers".
  */
 export interface Customer {
-  id: number;
-  firstName?: string | null;
-  lastName?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
+  id: number
+  firstName?: string | null
+  lastName?: string | null
+  updatedAt: string
+  createdAt: string
+  email: string
+  resetPasswordToken?: string | null
+  resetPasswordExpiration?: string | null
+  salt?: string | null
+  hash?: string | null
+  loginAttempts?: number | null
+  lockUntil?: string | null
   sessions?:
     | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
+        id: string
+        createdAt?: string | null
+        expiresAt: string
       }[]
-    | null;
-  password?: string | null;
-  collection: 'customers';
+    | null
+  password?: string | null
+  collection: 'customers'
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
-  id: number;
-  key: string;
+  id: number
+  key: string
   data:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
+    | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents".
  */
 export interface PayloadLockedDocument {
-  id: number;
+  id: number
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'users'
+        value: number | User
       } | null)
     | ({
-        relationTo: 'media';
-        value: number | Media;
+        relationTo: 'media'
+        value: number | Media
       } | null)
     | ({
-        relationTo: 'categories';
-        value: number | Category;
+        relationTo: 'categories'
+        value: number | Category
       } | null)
     | ({
-        relationTo: 'products';
-        value: number | Product;
+        relationTo: 'products'
+        value: number | Product
       } | null)
     | ({
-        relationTo: 'orders';
-        value: number | Order;
+        relationTo: 'orders'
+        value: number | Order
       } | null)
     | ({
-        relationTo: 'customers';
-        value: number | Customer;
-      } | null);
-  globalSlug?: string | null;
+        relationTo: 'customers'
+        value: number | Customer
+      } | null)
+  globalSlug?: string | null
   user:
     | {
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'users'
+        value: number | User
       }
     | {
-        relationTo: 'customers';
-        value: number | Customer;
-      };
-  updatedAt: string;
-  createdAt: string;
+        relationTo: 'customers'
+        value: number | Customer
+      }
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences".
  */
 export interface PayloadPreference {
-  id: number;
+  id: number
   user:
     | {
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'users'
+        value: number | User
       }
     | {
-        relationTo: 'customers';
-        value: number | Customer;
-      };
-  key?: string | null;
+        relationTo: 'customers'
+        value: number | Customer
+      }
+  key?: string | null
   value?:
     | {
-        [k: string]: unknown;
+        [k: string]: unknown
       }
     | unknown[]
     | string
     | number
     | boolean
-    | null;
-  updatedAt: string;
-  createdAt: string;
+    | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations".
  */
 export interface PayloadMigration {
-  id: number;
-  name?: string | null;
-  batch?: number | null;
-  updatedAt: string;
-  createdAt: string;
+  id: number
+  name?: string | null
+  batch?: number | null
+  updatedAt: string
+  createdAt: string
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
+  updatedAt?: T
+  createdAt?: T
+  email?: T
+  resetPasswordToken?: T
+  resetPasswordExpiration?: T
+  salt?: T
+  hash?: T
+  loginAttempts?: T
+  lockUntil?: T
   sessions?:
     | T
     | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
+        id?: T
+        createdAt?: T
+        expiresAt?: T
+      }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
-  alt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
+  alt?: T
+  updatedAt?: T
+  createdAt?: T
+  url?: T
+  thumbnailURL?: T
+  filename?: T
+  mimeType?: T
+  filesize?: T
+  width?: T
+  height?: T
+  focalX?: T
+  focalY?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories_select".
  */
 export interface CategoriesSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  title?: T
+  slug?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products_select".
  */
 export interface ProductsSelect<T extends boolean = true> {
-  title?: T;
-  slug?: T;
-  description?: T;
-  price?: T;
-  compareAtPrice?: T;
-  images?: T;
-  categories?: T;
+  title?: T
+  slug?: T
+  description?: T
+  price?: T
+  compareAtPrice?: T
+  images?: T
+  categories?: T
   variants?:
     | T
     | {
-        size?: T;
-        color?: T;
-        stock?: T;
-        sku?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
+        size?: T
+        color?: T
+        stock?: T
+        sku?: T
+        id?: T
+      }
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders_select".
  */
 export interface OrdersSelect<T extends boolean = true> {
-  status?: T;
-  email?: T;
-  customer?: T;
-  subtotal?: T;
-  shipping?: T;
-  total?: T;
-  currency?: T;
-  locale?: T;
+  status?: T
+  email?: T
+  customer?: T
+  subtotal?: T
+  shipping?: T
+  total?: T
+  currency?: T
+  locale?: T
   shippingAddress?:
     | T
     | {
-        name?: T;
-        line1?: T;
-        line2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
-        country?: T;
-        phone?: T;
-      };
+        name?: T
+        line1?: T
+        line2?: T
+        city?: T
+        state?: T
+        postalCode?: T
+        country?: T
+        phone?: T
+      }
   items?:
     | T
     | {
-        product?: T;
-        title?: T;
-        size?: T;
-        color?: T;
-        quantity?: T;
-        unitPrice?: T;
-        lineTotal?: T;
-        id?: T;
-      };
-  stripeCheckoutSessionId?: T;
-  stripePaymentIntentId?: T;
-  updatedAt?: T;
-  createdAt?: T;
+        product?: T
+        title?: T
+        size?: T
+        color?: T
+        quantity?: T
+        unitPrice?: T
+        lineTotal?: T
+        id?: T
+      }
+  stripeCheckoutSessionId?: T
+  stripePaymentIntentId?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "customers_select".
  */
 export interface CustomersSelect<T extends boolean = true> {
-  firstName?: T;
-  lastName?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
+  firstName?: T
+  lastName?: T
+  updatedAt?: T
+  createdAt?: T
+  email?: T
+  resetPasswordToken?: T
+  resetPasswordExpiration?: T
+  salt?: T
+  hash?: T
+  loginAttempts?: T
+  lockUntil?: T
   sessions?:
     | T
     | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
+        id?: T
+        createdAt?: T
+        expiresAt?: T
+      }
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
-  key?: T;
-  data?: T;
+  key?: T
+  data?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-locked-documents_select".
  */
 export interface PayloadLockedDocumentsSelect<T extends boolean = true> {
-  document?: T;
-  globalSlug?: T;
-  user?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  document?: T
+  globalSlug?: T
+  user?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-preferences_select".
  */
 export interface PayloadPreferencesSelect<T extends boolean = true> {
-  user?: T;
-  key?: T;
-  value?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  user?: T
+  key?: T
+  value?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-migrations_select".
  */
 export interface PayloadMigrationsSelect<T extends boolean = true> {
-  name?: T;
-  batch?: T;
-  updatedAt?: T;
-  createdAt?: T;
+  name?: T
+  batch?: T
+  updatedAt?: T
+  createdAt?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
 export interface SiteSetting {
-  id: number;
+  id: number
   /**
    * Shown in the header and footer whenever no logo is uploaded.
    */
-  brandName?: string | null;
+  brandName?: string | null
   /**
    * Replaces the brand name in the header and the footer. Transparent PNG or SVG works best. Upload a separate file per language, or leave Arabic empty to reuse the English one.
    */
-  logo?: (number | null) | Media;
-  announcementEnabled?: boolean | null;
+  logo?: (number | null) | Media
+  announcementEnabled?: boolean | null
   /**
    * The thin dark strip above the header.
    */
-  announcementText?: string | null;
+  announcementText?: string | null
   /**
    * The small uppercase line above the headline, e.g. “New Season”.
    */
-  heroEyebrow?: string | null;
-  heroHeading?: string | null;
-  heroSubheading?: string | null;
+  heroEyebrow?: string | null
+  heroHeading?: string | null
+  heroSubheading?: string | null
   /**
    * The short line under the brand name in the footer.
    */
-  footerTagline?: string | null;
+  footerTagline?: string | null
   /**
    * The bottom line of the footer. {year} becomes the current year and {brand} becomes the brand name above, so the line stays correct without editing it again.
    */
-  footerCopyright?: string | null;
+  footerCopyright?: string | null
+  facebookUrl?: string | null
+  instagramUrl?: string | null
+  tiktokUrl?: string | null
   /**
    * Shown in the browser tab and as the headline in search results.
    */
-  metaTitle?: string | null;
+  metaTitle?: string | null
   /**
    * The summary under the title in search results. Around 150 characters.
    */
-  metaDescription?: string | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
+  metaDescription?: string | null
+  updatedAt?: string | null
+  createdAt?: string | null
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
-  brandName?: T;
-  logo?: T;
-  announcementEnabled?: T;
-  announcementText?: T;
-  heroEyebrow?: T;
-  heroHeading?: T;
-  heroSubheading?: T;
-  footerTagline?: T;
-  footerCopyright?: T;
-  metaTitle?: T;
-  metaDescription?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+  brandName?: T
+  logo?: T
+  announcementEnabled?: T
+  announcementText?: T
+  heroEyebrow?: T
+  heroHeading?: T
+  heroSubheading?: T
+  footerTagline?: T
+  footerCopyright?: T
+  facebookUrl?: T
+  instagramUrl?: T
+  tiktokUrl?: T
+  metaTitle?: T
+  metaDescription?: T
+  updatedAt?: T
+  createdAt?: T
+  globalType?: T
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -696,18 +703,17 @@ export interface SiteSettingsSelect<T extends boolean = true> {
  */
 export interface CollectionsWidget {
   data?: {
-    [k: string]: unknown;
-  };
-  width: 'full';
+    [k: string]: unknown
+  }
+  width: 'full'
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "auth".
  */
 export interface Auth {
-  [k: string]: unknown;
+  [k: string]: unknown
 }
-
 
 declare module 'payload' {
   export interface GeneratedTypes extends Config {}

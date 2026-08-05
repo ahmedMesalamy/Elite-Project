@@ -33,15 +33,22 @@ export const THEME_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 /** Colour of the browser chrome on mobile — matches each theme's page background. */
 export const THEME_COLORS: Record<Theme, string> = {
-  light: '#ffffff',
+  light: '#f4f4f5', // --background, the tinted page the cards sit on
   dark: '#0c0a09', // stone-950
 }
 
-/** Cycle order of the header toggle. */
-const PREFERENCE_ORDER: ThemePreference[] = ['system', 'light', 'dark']
-
-export function nextPreference(current: ThemePreference): ThemePreference {
-  return PREFERENCE_ORDER[(PREFERENCE_ORDER.indexOf(current) + 1) % PREFERENCE_ORDER.length]
+/**
+ * What the toggle switches to.
+ *
+ * The button is two-state — sun or moon, never a monitor. "System" survives as
+ * the state of a shopper who has not pressed it yet, so a first visit still
+ * follows the OS, but it is not a stop on the cycle: offering it as a third
+ * icon explained a mode nobody had chosen. Pressing while on `system` therefore
+ * has to resolve what is currently painted and pick the opposite, which only
+ * the browser can answer — hence the argument rather than a lookup table.
+ */
+export function nextPreference(current: ThemePreference, resolved: Theme): Theme {
+  return (current === 'system' ? resolved : current) === 'dark' ? 'light' : 'dark'
 }
 
 export function isThemePreference(value: unknown): value is ThemePreference {

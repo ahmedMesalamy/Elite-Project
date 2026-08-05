@@ -43,7 +43,7 @@ export function LanguageSwitcher({
       lang={variant === 'name' ? target : undefined}
       // "AR" on its own says nothing about what pressing it does.
       aria-label={dict.nav.switchTo(dict.nav.languages[target])}
-      className="inline-flex min-h-11 items-center rounded-sm px-2 text-sm font-medium text-stone-600 transition-colors hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none md:min-h-0 md:py-1 dark:text-antique dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
+      className="inline-flex min-h-11 items-center rounded-sm px-2 text-sm font-medium text-stone-600 transition-colors hover:text-stone-900 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none md:min-h-0 md:py-1 dark:text-smoke dark:hover:text-stone-100 dark:focus-visible:ring-stone-500"
     >
       {variant === 'name' ? LOCALE_LABELS[target] : LOCALE_SHORT[target]}
     </Link>

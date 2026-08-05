@@ -105,6 +105,8 @@ export const en = {
     // screen reader, which would otherwise announce two bare amounts.
     priceWas: 'Was',
     priceNow: 'Now',
+    /** The saving, rounded to whole percent, as shown on the card badge. */
+    savePercent: (percent: number) => `Save ${percent}%`,
     colorCount: (count: number) => `${count} ${count === 1 ? 'color' : 'colors'}`,
     noVariants: 'This product has no options available yet.',
     soldOutCombo: 'That size and color combination is sold out.',
@@ -246,6 +248,9 @@ export const en = {
   footer: {
     tagline: 'Modern wardrobe staples, thoughtfully made to last.',
     shopAll: 'Shop all',
+    // Names the row of social icons. Each icon carries its own network name;
+    // this is what tells a screen reader what the group of them is for.
+    followUs: 'Follow us',
     // `brand` comes from Site Settings in the admin panel, so renaming the shop
     // there updates the copyright line too.
     // Also used to seed the editable copyright field in Site Settings, where

@@ -189,9 +189,7 @@ export async function POST(request: Request) {
 
     // 2) Create the hosted Checkout Session, linked back to the order.
     const origin =
-      request.headers.get('origin') ??
-      process.env.NEXT_PUBLIC_SERVER_URL ??
-      'http://localhost:3000'
+      request.headers.get('origin') ?? process.env.NEXT_PUBLIC_SERVER_URL ?? 'http://localhost:3000'
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
       line_items: lineItems,
