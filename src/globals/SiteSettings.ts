@@ -76,8 +76,8 @@ export const SiteSettings: GlobalConfig = {
               label: { en: 'Logo', ar: 'الشعار' },
               admin: {
                 description: {
-                  en: 'Replaces the brand name in the header. Transparent PNG or SVG works best. Upload a separate file per language, or leave Arabic empty to reuse the English one.',
-                  ar: 'يحل محل اسم العلامة التجارية في الترويسة. يُفضّل استخدام PNG شفاف أو SVG. ارفع ملفًا لكل لغة، أو اترك العربية فارغة لاستخدام الشعار الإنجليزي.',
+                  en: 'Replaces the brand name in the header and the footer. Transparent PNG or SVG works best. Upload a separate file per language, or leave Arabic empty to reuse the English one.',
+                  ar: 'يحل محل اسم العلامة التجارية في الترويسة والتذييل. يُفضّل استخدام PNG شفاف أو SVG. ارفع ملفًا لكل لغة، أو اترك العربية فارغة لاستخدام الشعار الإنجليزي.',
                 },
               },
             },
@@ -153,6 +153,22 @@ export const SiteSettings: GlobalConfig = {
                 description: {
                   en: 'The short line under the brand name in the footer.',
                   ar: 'السطر القصير أسفل اسم العلامة التجارية في التذييل.',
+                },
+              },
+            },
+            {
+              name: 'footerCopyright',
+              type: 'text',
+              localized: true,
+              label: { en: 'Copyright line', ar: 'سطر حقوق النشر' },
+              // The year has to stay automatic — a hard-coded one silently goes
+              // stale every January — and the brand name already lives one tab
+              // over, so the field takes placeholders instead of literal text.
+              defaultValue: fromDictionary((dict) => dict.footer.rights('{year}', '{brand}')),
+              admin: {
+                description: {
+                  en: 'The bottom line of the footer. {year} becomes the current year and {brand} becomes the brand name above, so the line stays correct without editing it again.',
+                  ar: 'السطر الأخير في التذييل. تتحول {year} إلى السنة الحالية و{brand} إلى اسم العلامة التجارية أعلاه، فيبقى السطر صحيحًا دون تعديله من جديد.',
                 },
               },
             },

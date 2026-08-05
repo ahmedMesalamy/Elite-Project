@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
 
 import { useI18n } from '@/components/i18n/I18nProvider'
+import { fieldErrors, isDuplicateEmail } from '@/lib/api-errors'
 
 const fieldClass =
   'w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none dark:border-stone-500 dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-200'
@@ -31,7 +32,13 @@ export function RegisterForm() {
       })
       if (!createResponse.ok) {
         const data = await createResponse.json().catch(() => ({}))
-        throw new Error(data?.errors?.[0]?.message ?? dict.account.createFailed)
+        // Payload's top-level message is only ever "The following field is
+        // invalid: email", so read the per-field errors underneath it. The
+        // duplicate case gets our own translated wording; anything else falls
+        // back to Payload's own text, which is at least specific.
+        if (isDuplicateEmail(data)) throw new Error(dict.account.emailTaken)
+        const [firstFieldError] = fieldErrors(data)
+        throw new Error(firstFieldError?.message ?? dict.account.createFailed)
       }
       // 2) Log them straight in.
       const loginResponse = await fetch('/api/customers/login', {

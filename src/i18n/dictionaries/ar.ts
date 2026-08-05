@@ -58,6 +58,16 @@ export const ar = {
     dark: 'داكن',
     announce: (mode: string) => `المظهر: ${mode}`,
   },
+  wishlist: {
+    nav: 'المحفوظات',
+    heading: 'العناصر المحفوظة',
+    meta: 'العناصر المحفوظة — متجر إيليت',
+    emptyHeading: 'لم تحفظ أي شيء بعد',
+    emptyBody: 'اضغط على القلب في أي منتج ليبقى هنا لوقت لاحق.',
+    add: 'احفظ لوقت لاحق',
+    remove: 'إزالة من المحفوظات',
+    loading: 'جارٍ تحميل العناصر المحفوظة…',
+  },
   home: {
     eyebrow: 'موسم جديد',
     heading: 'أساسيات خزانتك، صُنعت لتدوم.',
@@ -159,6 +169,7 @@ export const ar = {
     invalidCredentials: 'البريد الإلكتروني أو كلمة المرور غير صحيحة.',
     loginFailed: 'فشل تسجيل الدخول.',
     createFailed: 'تعذّر إنشاء الحساب.',
+    emailTaken: 'هذا البريد الإلكتروني له حساب بالفعل. سجّل الدخول، أو أعد تعيين كلمة المرور.',
     createdPleaseSignIn: 'تم إنشاء الحساب — يُرجى تسجيل الدخول.',
     registrationFailed: 'فشل التسجيل.',
     forgotPassword: 'نسيت كلمة المرور؟',
@@ -192,7 +203,7 @@ export const ar = {
   footer: {
     tagline: 'قطع أساسية عصرية لخزانتك، صُنعت لتدوم.',
     shopAll: 'تسوّق الكل',
-    rights: (year: number, brand: string) => `© ${year} ${brand}. جميع الحقوق محفوظة.`,
+    rights: (year: number | string, brand: string) => `© ${year} ${brand}. جميع الحقوق محفوظة.`,
   },
   colors: {
     white: 'أبيض',

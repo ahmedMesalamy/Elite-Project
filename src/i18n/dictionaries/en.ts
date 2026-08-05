@@ -31,6 +31,16 @@ export const en = {
     // Read out by screen readers after each press — the icon alone says nothing.
     announce: (mode: string) => `Theme: ${mode}`,
   },
+  wishlist: {
+    nav: 'Saved',
+    heading: 'Saved items',
+    meta: 'Saved items — Elite Store',
+    emptyHeading: 'Nothing saved yet',
+    emptyBody: 'Tap the heart on any product to keep it here for later.',
+    add: 'Save for later',
+    remove: 'Remove from saved',
+    loading: 'Loading your saved items…',
+  },
   home: {
     eyebrow: 'New Season',
     heading: 'Wardrobe essentials, made to last.',
@@ -126,6 +136,9 @@ export const en = {
     invalidCredentials: 'Invalid email or password.',
     loginFailed: 'Login failed.',
     createFailed: 'Could not create account.',
+    // Shown instead of Payload's "The following field is invalid: email", which
+    // reads like the address is malformed rather than already taken.
+    emailTaken: 'That email already has an account. Sign in instead, or reset your password.',
     createdPleaseSignIn: 'Account created — please sign in.',
     registrationFailed: 'Registration failed.',
     forgotPassword: 'Forgot your password?',
@@ -162,7 +175,9 @@ export const en = {
     shopAll: 'Shop all',
     // `brand` comes from Site Settings in the admin panel, so renaming the shop
     // there updates the copyright line too.
-    rights: (year: number, brand: string) => `© ${year} ${brand}. All rights reserved.`,
+    // Also used to seed the editable copyright field in Site Settings, where
+    // the arguments arrive as the literal tokens `{year}` and `{brand}`.
+    rights: (year: number | string, brand: string) => `© ${year} ${brand}. All rights reserved.`,
   },
   // Variant colors are stored once (in English) so filtering, the cart, and
   // Stripe all agree on one canonical value — only the display name is translated.

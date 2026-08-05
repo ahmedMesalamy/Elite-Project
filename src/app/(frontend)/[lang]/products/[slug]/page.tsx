@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { AddToCart } from '@/components/cart/AddToCart'
+import { WishlistButton } from '@/components/wishlist/WishlistButton'
 import { LOCALES, getDictionary, toLocale, withLocale } from '@/i18n'
 import type { Category } from '@/payload-types'
 import { formatPrice } from '@/lib/format'
@@ -113,9 +114,12 @@ export default async function ProductPage({ params }: Params) {
           <h1 className="mt-2 font-serif text-3xl leading-tight text-stone-900 sm:text-4xl dark:text-stone-50">
             {product.title}
           </h1>
-          <p className="mt-4 text-lg text-stone-900 dark:text-stone-100">
-            {formatPrice(product.price, lang)}
-          </p>
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <p className="text-lg text-stone-900 dark:text-stone-100">
+              {formatPrice(product.price, lang)}
+            </p>
+            <WishlistButton productId={product.id} />
+          </div>
 
           {product.description && (
             <p className="mt-6 max-w-prose leading-relaxed text-stone-600 dark:text-stone-300">

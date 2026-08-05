@@ -10,6 +10,7 @@ import { I18nProvider } from '@/components/i18n/I18nProvider'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { ThemeProvider } from '@/components/theme/ThemeProvider'
+import { WishlistProvider } from '@/components/wishlist/WishlistProvider'
 import { THEME_COLORS, THEME_COOKIE, toThemePreference } from '@/components/theme/theme'
 import { LOCALES, LOCALE_DIR, isLocale } from '@/i18n'
 import { getSiteContent } from '@/lib/site-settings'
@@ -113,12 +114,14 @@ export default async function RootLayout({
         <ThemeProvider initialPreference={preference}>
           <I18nProvider locale={lang}>
             <CartProvider>
-              <AnnouncementBar lang={lang} />
-              <SiteHeader lang={lang} />
-              <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
-                {children}
-              </main>
-              <SiteFooter lang={lang} />
+              <WishlistProvider>
+                <AnnouncementBar lang={lang} />
+                <SiteHeader lang={lang} />
+                <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6 lg:px-8">
+                  {children}
+                </main>
+                <SiteFooter lang={lang} />
+              </WishlistProvider>
             </CartProvider>
           </I18nProvider>
         </ThemeProvider>

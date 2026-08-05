@@ -25,6 +25,8 @@ export type SiteContent = {
     subheading: string
   }
   footerTagline: string
+  /** Already has `{year}` and `{brand}` substituted — render it as-is. */
+  footerCopyright: string
   meta: {
     title: string
     description: string
@@ -54,6 +56,16 @@ const findSiteSettings = cache(async (locale: Locale) => {
 const orFallback = (value: unknown, fallback: string): string =>
   typeof value === 'string' && value.trim() !== '' ? value : fallback
 
+/**
+ * Replaces `{year}` / `{brand}` placeholders in editor-written copy.
+ *
+ * An unknown token is left exactly as typed rather than blanked, so a typo
+ * shows up as `{yaer}` in the footer — visible and obviously wrong — instead of
+ * silently deleting part of the sentence.
+ */
+const fillTokens = (template: string, values: Record<string, string>): string =>
+  template.replace(/\{(\w+)\}/g, (whole, token: string) => values[token] ?? whole)
+
 export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent> => {
   const dict = getDictionary(locale)
   const settings = await findSiteSettings(locale)
@@ -78,6 +90,12 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
       subheading: orFallback(settings?.heroSubheading, dict.home.subheading),
     },
     footerTagline: orFallback(settings?.footerTagline, dict.footer.tagline),
+    // The editor writes the wording; the year and brand are filled in here so
+    // the line can't go stale in January or contradict a renamed shop.
+    footerCopyright: fillTokens(
+      orFallback(settings?.footerCopyright, dict.footer.rights('{year}', '{brand}')),
+      { year: String(new Date().getFullYear()), brand },
+    ),
     meta: {
       title: orFallback(settings?.metaTitle, dict.meta.title),
       description: orFallback(settings?.metaDescription, dict.meta.description),

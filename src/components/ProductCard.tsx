@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { type Locale, getDictionary, withLocale } from '@/i18n'
 import type { Product } from '@/payload-types'
+import { WishlistButton } from '@/components/wishlist/WishlistButton'
 import { formatPrice } from '@/lib/format'
 import { getFirstImage } from '@/lib/media'
 
@@ -26,34 +27,46 @@ export function ProductCard({
   const dict = getDictionary(lang)
 
   return (
-    <Link href={withLocale(lang, `/products/${product.slug}`)} className="group block">
-      <div className="relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100 dark:bg-stone-900">
-        {image ? (
-          <Image
-            src={image.url}
-            alt={image.alt}
-            fill
-            sizes="(min-width: 1280px) 22vw, (min-width: 640px) 30vw, 50vw"
-            priority={priority}
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center text-sm text-stone-400 dark:text-antique">
-            {dict.common.noImage}
-          </div>
+    // The save button sits alongside the link rather than inside it: a <button>
+    // nested in an <a> is invalid, and either the card navigates when you meant
+    // to save or the heart swallows clicks meant for the card.
+    <div className="group relative">
+      <WishlistButton
+        productId={product.id}
+        // Logical inset so it lands top-right in English and top-left in Arabic.
+        className="absolute end-2 top-2 z-10 bg-white/80 backdrop-blur dark:bg-stone-950/70"
+      />
+      <Link href={withLocale(lang, `/products/${product.slug}`)} className="block">
+        <div className="relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100 dark:bg-stone-900">
+          {image ? (
+            <Image
+              src={image.url}
+              alt={image.alt}
+              fill
+              sizes="(min-width: 1280px) 22vw, (min-width: 640px) 30vw, 50vw"
+              priority={priority}
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-stone-400 dark:text-antique">
+              {dict.common.noImage}
+            </div>
+          )}
+        </div>
+        <div className="mt-3 flex items-baseline justify-between gap-3">
+          <h3 className="text-sm font-medium text-stone-900 dark:text-stone-100">
+            {product.title}
+          </h3>
+          <p className="shrink-0 text-sm text-stone-600 dark:text-antique">
+            {formatPrice(product.price, lang)}
+          </p>
+        </div>
+        {colorCount > 0 && (
+          <p className="mt-0.5 text-xs text-stone-400 dark:text-antique">
+            {dict.product.colorCount(colorCount)}
+          </p>
         )}
-      </div>
-      <div className="mt-3 flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-medium text-stone-900 dark:text-stone-100">{product.title}</h3>
-        <p className="shrink-0 text-sm text-stone-600 dark:text-antique">
-          {formatPrice(product.price, lang)}
-        </p>
-      </div>
-      {colorCount > 0 && (
-        <p className="mt-0.5 text-xs text-stone-400 dark:text-antique">
-          {dict.product.colorCount(colorCount)}
-        </p>
-      )}
-    </Link>
+      </Link>
+    </div>
   )
 }

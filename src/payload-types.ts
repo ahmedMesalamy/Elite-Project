@@ -611,6 +611,10 @@ export interface SiteSetting {
    */
   footerTagline?: string | null;
   /**
+   * The bottom line of the footer. {year} becomes the current year and {brand} becomes the brand name above, so the line stays correct without editing it again.
+   */
+  footerCopyright?: string | null;
+  /**
    * Shown in the browser tab and as the headline in search results.
    */
   metaTitle?: string | null;
@@ -634,6 +638,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   heroHeading?: T;
   heroSubheading?: T;
   footerTagline?: T;
+  footerCopyright?: T;
   metaTitle?: T;
   metaDescription?: T;
   updatedAt?: T;
