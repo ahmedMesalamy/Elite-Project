@@ -1,6 +1,8 @@
+import { Pagination } from '@/components/Pagination'
 import { ProductCard } from '@/components/ProductCard'
 import { SearchBar } from '@/components/SearchBar'
 import { ShopFilters } from '@/components/ShopFilters'
+import { ShopSort } from '@/components/ShopSort'
 import { getDictionary, toLocale } from '@/i18n'
 import { parseFilters } from '@/lib/filters'
 import { getFilterOptions, getProducts } from '@/lib/queries'
@@ -19,7 +21,7 @@ export default async function ShopPage({
   const filters = parseFilters(await searchParams)
   // All three run in the active locale, so titles, descriptions, the category
   // list and the hero copy come back already translated from Payload.
-  const [products, options, site] = await Promise.all([
+  const [{ products, totalProducts, totalPages, page }, options, site] = await Promise.all([
     getProducts(filters, lang),
     getFilterOptions(lang),
     getSiteContent(lang),
@@ -50,14 +52,21 @@ export default async function ShopPage({
         <ShopFilters filters={filters} options={options} lang={lang} />
 
         <div>
-          <div className="flex items-baseline justify-between border-b border-stone-200 pb-3 dark:border-stone-800">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-stone-200 pb-3 dark:border-stone-800">
             <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
               {filters.search ? dict.home.resultsFor(filters.search) : dict.home.allProducts}
             </h2>
+            {/* The count is of everything matching, not of this page. */}
             <p className="text-sm text-stone-500 dark:text-antique">
-              {dict.home.itemCount(products.length)}
+              {dict.home.itemCount(totalProducts)}
             </p>
           </div>
+
+          {totalProducts > 0 && (
+            <div className="mt-4">
+              <ShopSort filters={filters} lang={lang} />
+            </div>
+          )}
 
           {products.length === 0 ? (
             <p className="py-24 text-center text-stone-500 dark:text-antique">
@@ -77,6 +86,8 @@ export default async function ShopPage({
               ))}
             </div>
           )}
+
+          <Pagination filters={filters} page={page} totalPages={totalPages} lang={lang} />
         </div>
       </section>
     </div>

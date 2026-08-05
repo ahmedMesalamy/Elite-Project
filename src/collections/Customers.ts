@@ -53,6 +53,36 @@ export const Customers: CollectionConfig = {
     },
     delete: ({ req: { user } }) => Boolean(user && user.collection === 'users'),
   },
+  hooks: {
+    beforeChange: [
+      ({ data, operation, req, context }) => {
+        // Payload accepts `password` on an ordinary update and ignores any
+        // `currentPassword` sent alongside it, so a signed-in session could
+        // change the account password without knowing the existing one — enough
+        // for an unattended browser to become a permanent account takeover, and
+        // to lock the real owner out.
+        //
+        // Only the change-password route may do it, and only after checking the
+        // current password; it says so by setting this context flag. Deliberately
+        // narrow: staff updating a customer from the admin panel come through as
+        // the `users` collection, sign-up is a create, and the emailed reset flow
+        // runs with no logged-in customer on the request — none of which are the
+        // case guarded against here.
+        if (
+          operation === 'update' &&
+          typeof data?.password === 'string' &&
+          data.password.length > 0 &&
+          req?.user?.collection === 'customers' &&
+          context?.currentPasswordVerified !== true
+        ) {
+          throw new Error(
+            'Changing a password requires the current password. Use the account page.',
+          )
+        }
+        return data
+      },
+    ],
+  },
   fields: [
     // email + password are added automatically by `auth: true`.
     {

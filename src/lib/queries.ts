@@ -3,7 +3,7 @@ import type { Where } from 'payload'
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
 import type { Category, Product } from '@/payload-types'
 
-import type { ProductFilters } from './filters'
+import { PAGE_SIZE, SORT_OPTIONS, type ProductFilters } from './filters'
 import { getPayloadClient } from './payload'
 
 // Canonical size ordering so filter chips read XS -> XXL, not alphabetical.
@@ -19,10 +19,17 @@ const SIZE_ORDER = ['xs', 's', 'm', 'l', 'xl', 'xxl']
  * in that language and scope `like` searches to that language's column, so an
  * Arabic shopper searching Arabic words matches the Arabic copy.
  */
+export type ProductPage = {
+  products: Product[]
+  totalProducts: number
+  totalPages: number
+  page: number
+}
+
 export async function getProducts(
   filters?: ProductFilters,
   locale: Locale = DEFAULT_LOCALE,
-): Promise<Product[]> {
+): Promise<ProductPage> {
   const payload = await getPayloadClient()
   const and: Where[] = []
 
@@ -52,15 +59,70 @@ export async function getProducts(
   if (filters?.sizes.length) and.push({ 'variants.size': { in: filters.sizes } })
   if (filters?.colors.length) and.push({ 'variants.color': { in: filters.colors } })
 
-  const { docs } = await payload.find({
+  // Paginated in the database rather than fetched wholesale and sliced: the old
+  // `limit: 100` silently hid the 101st product, and raising the number only
+  // moves where the cliff is.
+  const page = Math.max(1, filters?.page ?? 1)
+  const result = await payload.find({
     collection: 'products',
     depth: 1,
-    limit: 100,
-    sort: '-createdAt',
+    limit: PAGE_SIZE,
+    page,
+    sort: SORT_OPTIONS[filters?.sort ?? 'newest'],
     where: and.length ? { and } : {},
     locale,
   })
-  return docs
+
+  return {
+    products: result.docs,
+    totalProducts: result.totalDocs,
+    totalPages: result.totalPages,
+    page: result.page ?? page,
+  }
+}
+
+/**
+ * A few other products to show under a product page.
+ *
+ * Prefers products sharing a category, since "more like this" is the only
+ * recommendation worth making without behavioural data — and falls back to the
+ * newest arrivals so a product filed under nothing still gets a row rather than
+ * a blank space. The product itself is always excluded.
+ */
+export async function getRelatedProducts(
+  product: Product,
+  locale: Locale = DEFAULT_LOCALE,
+  limit = 4,
+): Promise<Product[]> {
+  const payload = await getPayloadClient()
+  const categoryIds = (product.categories ?? []).map((category) =>
+    typeof category === 'object' ? category.id : category,
+  )
+
+  const query = async (where: Where) => {
+    const { docs } = await payload.find({
+      collection: 'products',
+      depth: 1,
+      limit,
+      sort: '-createdAt',
+      where,
+      locale,
+    })
+    return docs
+  }
+
+  const sameCategory = categoryIds.length
+    ? await query({
+        and: [{ categories: { in: categoryIds } }, { id: { not_equals: product.id } }],
+      })
+    : []
+  if (sameCategory.length >= limit) return sameCategory
+
+  // Top up from the newest products, skipping anything already chosen.
+  const chosen = new Set([product.id, ...sameCategory.map((doc) => doc.id)])
+  const filler = await query({ id: { not_in: [...chosen] } })
+
+  return [...sameCategory, ...filler].slice(0, limit)
 }
 
 /** A single product by its URL slug, or null if none matches. */

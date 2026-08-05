@@ -8,7 +8,9 @@ import { LOCALES, getDictionary, toLocale, withLocale } from '@/i18n'
 import type { Category } from '@/payload-types'
 import { formatPrice } from '@/lib/format'
 import { getProductImages } from '@/lib/media'
-import { getProductBySlug } from '@/lib/queries'
+import { ProductCard } from '@/components/ProductCard'
+import { ProductJsonLd } from '@/components/ProductJsonLd'
+import { getProductBySlug, getRelatedProducts } from '@/lib/queries'
 import { decodeSlugParam } from '@/lib/route-params'
 
 type Params = { params: Promise<{ slug: string; lang: string }> }
@@ -43,6 +45,7 @@ export default async function ProductPage({ params }: Params) {
   const product = await getProductBySlug(slug, lang)
   if (!product) notFound()
 
+  const related = await getRelatedProducts(product, lang)
   const images = getProductImages(product)
   const variants = (product.variants ?? []).map((v) => ({
     size: v.size,
@@ -56,6 +59,12 @@ export default async function ProductPage({ params }: Params) {
 
   return (
     <div>
+      <ProductJsonLd
+        product={product}
+        lang={lang}
+        url={withLocale(lang, `/products/${product.slug}`)}
+      />
+
       {/* Breadcrumb */}
       <nav className="mb-6 flex items-center gap-2 text-xs text-stone-500 dark:text-antique">
         <Link href={withLocale(lang)} className="hover:text-stone-900 dark:hover:text-stone-100">
@@ -143,6 +152,19 @@ export default async function ProductPage({ params }: Params) {
           </p>
         </div>
       </div>
+
+      {related.length > 0 && (
+        <section className="mt-24">
+          <h2 className="border-b border-stone-200 pb-3 text-sm font-medium tracking-wide text-stone-500 uppercase dark:border-stone-800 dark:text-antique">
+            {dict.product.related}
+          </h2>
+          <div className="mt-8 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 xl:grid-cols-4">
+            {related.map((item) => (
+              <ProductCard key={item.id} product={item} lang={lang} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   )
 }

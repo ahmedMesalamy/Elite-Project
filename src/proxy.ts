@@ -72,6 +72,6 @@ export const config = {
    * extension (favicons, images).
    */
   matcher: [
-    '/((?!api|admin|checkout-session|cart-revalidate|stripe-webhook|_next/static|_next/image|favicon.ico|.*\\..*).*)',
+    '/((?!api|admin|checkout-session|cart-revalidate|account-password|stripe-webhook|_next/static|_next/image|favicon.ico|.*\\..*).*)',
   ],
 }

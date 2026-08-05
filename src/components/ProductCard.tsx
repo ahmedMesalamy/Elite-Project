@@ -23,8 +23,12 @@ export function ProductCard({
   priority?: boolean
 }) {
   const image = getFirstImage(product)
-  const colorCount = new Set((product.variants ?? []).map((variant) => variant.color)).size
+  const variants = product.variants ?? []
+  const colorCount = new Set(variants.map((variant) => variant.color)).size
   const dict = getDictionary(lang)
+  // Nothing in any size or colour is left. Worth saying on the card: the grid
+  // otherwise looks identical to an in-stock product until you open it.
+  const soldOut = variants.length > 0 && variants.every((variant) => variant.stock < 1)
 
   return (
     // The save button sits alongside the link rather than inside it: a <button>
@@ -38,6 +42,11 @@ export function ProductCard({
       />
       <Link href={withLocale(lang, `/products/${product.slug}`)} className="block">
         <div className="relative aspect-4/5 overflow-hidden rounded-sm bg-stone-100 dark:bg-stone-900">
+          {soldOut && (
+            <span className="absolute start-2 top-2 z-10 rounded-sm bg-stone-900/85 px-2 py-1 text-xs tracking-wide text-white uppercase backdrop-blur dark:bg-stone-100/90 dark:text-stone-900">
+              {dict.product.soldOut}
+            </span>
+          )}
           {image ? (
             <Image
               src={image.url}
@@ -45,7 +54,9 @@ export function ProductCard({
               fill
               sizes="(min-width: 1280px) 22vw, (min-width: 640px) 30vw, 50vw"
               priority={priority}
-              className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+              className={`object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
+                soldOut ? 'opacity-60' : ''
+              }`}
             />
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-stone-400 dark:text-antique">

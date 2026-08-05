@@ -1,7 +1,9 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
+import { ChangePasswordForm } from '@/components/account/ChangePasswordForm'
 import { LogoutButton } from '@/components/account/LogoutButton'
+import { ProfileForm } from '@/components/account/ProfileForm'
 import { type Dictionary, getDictionary, toLocale, withLocale } from '@/i18n'
 import { getCurrentCustomer } from '@/lib/auth'
 import { formatDate, formatPrice } from '@/lib/format'
@@ -40,6 +42,25 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
         </div>
         <LogoutButton />
       </div>
+
+      <section className="mt-12">
+        <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
+          {dict.account.yourDetails}
+        </h2>
+        <ProfileForm
+          customerId={customer.id}
+          initialFirstName={customer.firstName ?? ''}
+          initialLastName={customer.lastName ?? ''}
+          initialEmail={customer.email}
+        />
+      </section>
+
+      <section className="mt-12">
+        <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
+          {dict.account.changePassword}
+        </h2>
+        <ChangePasswordForm />
+      </section>
 
       <h2 className="mt-12 text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-antique">
         {dict.account.orderHistory}
