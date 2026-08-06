@@ -57,6 +57,33 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
         </div>
 
         <p className="mt-10 border-t border-line pt-6 text-xs text-smoke">{site.footerCopyright}</p>
+
+        {/* Who built it, kept distinct from who owns it — the line above is the
+            shop's, editable in Site Settings; this one is the developer's and
+            is not. Centred and dimmed so it reads as a signature rather than as
+            a second claim on the same footer.
+
+            `text-smoke/60` is the muting: the same colour the footer already
+            uses for secondary copy, at 60%, so hovering restores it to full
+            strength rather than changing it to something else. */}
+        <div className="mt-6 text-center text-xs tracking-wide text-smoke/60">
+          {/* The year is read at render, not written in. A hard-coded one is
+              correct until January and quietly wrong afterwards — the same
+              reasoning as the shop's own copyright line, which takes a {year}
+              token for exactly this. */}
+          <p>© {new Date().getFullYear()} Ahmed Mesalamy</p>
+          <a
+            href="https://www.linkedin.com/in/ahmed-mesalamy/"
+            target="_blank"
+            // `noopener` so the opened tab cannot reach back through
+            // `window.opener`; `noreferrer` so it is not told where it came
+            // from. Both are wanted here, and neither implies the other.
+            rel="noopener noreferrer"
+            className="mt-1 inline-block rounded-sm no-underline transition-colors hover:text-smoke hover:underline hover:underline-offset-4 focus-visible:text-smoke focus-visible:underline focus-visible:underline-offset-4 focus-visible:ring-2 focus-visible:ring-smoke/70 focus-visible:outline-none"
+          >
+            LinkedIn
+          </a>
+        </div>
       </div>
     </footer>
   )

@@ -8,24 +8,22 @@ export type Locale = (typeof LOCALES)[number]
 
 export const DEFAULT_LOCALE: Locale = 'en'
 
-/** Human-readable names, each written in its own language (for the switcher). */
-export const LOCALE_LABELS: Record<Locale, string> = {
-  en: 'English',
-  ar: 'العربية',
-}
-
 /**
- * Short labels for the header switcher, which has room for a chip and not a
- * word.
+ * What the language switcher prints, in the header and in the phone menu alike.
  *
- * Each one is written in the language it leads to, rather than both in Latin:
- * "عربي" is legible to the reader it is aimed at in a way "AR" is not, and a
- * shopper looking for Arabic scans for Arabic script rather than for a code
- * they would have to know to decode.
+ * Each label is written in the language it leads to, rather than both in Latin:
+ * a shopper looking for Arabic scans for Arabic script, not for a code they
+ * would have to know to decode. Short enough to sit in a chip beside the icon
+ * controls, which is the only room the bar has.
+ *
+ * The full names this used to carry alongside — "English" / "العربية", for a
+ * spelled-out variant in the phone menu — are gone with it: one control should
+ * not read two different ways depending on where it is rendered. The localized
+ * names the aria-label needs live in the dictionaries under `nav.languages`.
  */
 export const LOCALE_SHORT: Record<Locale, string> = {
   en: 'EN',
-  ar: 'عربي',
+  ar: 'ع',
 }
 
 /**

@@ -141,9 +141,7 @@ export function MobileNav({
         </nav>
 
         <div className="mt-3 flex items-center justify-between gap-4 border-t border-stone-200 px-1 pt-4 dark:border-line">
-          {/* Spelled out here rather than as the header's two-letter chip —
-              this panel has the width, and a menu row reads better as a word. */}
-          <LanguageSwitcher variant="name" />
+          <LanguageSwitcher />
           <ThemeToggle />
         </div>
       </div>
