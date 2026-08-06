@@ -15,14 +15,17 @@ export const LOCALE_LABELS: Record<Locale, string> = {
 }
 
 /**
- * Two-letter codes for the header switcher, which has room for a chip and not
- * a word. Latin in both directions on purpose: these are language *codes*, read
- * the same way on either side of the switch, and "AR" next to "EN" reads as a
- * pair in a way that "ع" beside "EN" does not.
+ * Short labels for the header switcher, which has room for a chip and not a
+ * word.
+ *
+ * Each one is written in the language it leads to, rather than both in Latin:
+ * "عربي" is legible to the reader it is aimed at in a way "AR" is not, and a
+ * shopper looking for Arabic scans for Arabic script rather than for a code
+ * they would have to know to decode.
  */
 export const LOCALE_SHORT: Record<Locale, string> = {
   en: 'EN',
-  ar: 'AR',
+  ar: 'عربي',
 }
 
 /**
