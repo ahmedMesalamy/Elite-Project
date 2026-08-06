@@ -1,7 +1,9 @@
+import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 
 import { type Locale, getDictionary } from '@/i18n'
 
+import { CACHE_TAGS, CACHE_TTL } from './cache'
 import { type ResolvedImage, resolveImage } from './media'
 import { getPayloadClient } from './payload'
 
@@ -71,18 +73,29 @@ export type SiteContent = {
  * `depth: 1` populates the logo upload into a full Media object so we get its
  * URL and dimensions in the same round trip.
  */
-const findSiteSettings = cache(async (locale: Locale) => {
-  const payload = await getPayloadClient()
-  try {
-    return await payload.findGlobal({ slug: 'site-settings', locale, depth: 1 })
-  } catch (error) {
-    // The global's table is created by a migration. If the storefront is
-    // running against a database where that hasn't been applied yet, degrade to
-    // the built-in copy rather than taking down every page on the site.
-    payload.logger.error({ err: error }, 'Could not read site settings')
-    return null
-  }
-})
+const findSiteSettings = cache(
+  // Two layers, doing different jobs. `unstable_cache` keeps this out of
+  // Postgres across requests until an editor saves; React's `cache` de-dupes
+  // the call within a single render, where the header, the footer and the page
+  // all ask for site content and would otherwise each hit the data cache.
+  unstable_cache(
+    async (locale: Locale) => {
+      const payload = await getPayloadClient()
+      try {
+        return await payload.findGlobal({ slug: 'site-settings', locale, depth: 1 })
+      } catch (error) {
+        // The global's table is created by a migration. If the storefront is
+        // running against a database where that hasn't been applied yet, degrade
+        // to the built-in copy rather than taking down every page on the site.
+        payload.logger.error({ err: error }, 'Could not read site settings')
+        return null
+      }
+    },
+    ['site-settings'],
+    // Media too: the logo and hero image are populated into this read.
+    { tags: [CACHE_TAGS.siteSettings, CACHE_TAGS.media], revalidate: CACHE_TTL },
+  ),
+)
 
 /** Falls back to the dictionary when an editor has left the field empty. */
 const orFallback = (value: unknown, fallback: string): string =>

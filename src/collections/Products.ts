@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { CANONICAL_COLORS, canonicalColor } from '../lib/colors'
 import { slugField } from '../fields/slugField'
+import { CACHE_TAGS, revalidateTags } from '../lib/cache'
 
 /** Admin-panel language, for validation messages staff actually read. */
 const isArabic = (req: { i18n?: { language?: string } } | undefined) => req?.i18n?.language === 'ar'
@@ -21,6 +22,14 @@ export const Products: CollectionConfig = {
     // Anyone can read products (this is a public storefront). Only logged-in
     // admins can create/update/delete — that's Payload's default for those.
     read: () => true,
+  },
+  // Storefront reads of this collection are cached by tag (see
+  // src/lib/cache.ts). Dropping the tag on write is what makes an edit in
+  // the admin panel show on the next page view, rather than whenever the
+  // backstop lifetime happens to expire.
+  hooks: {
+    afterChange: [() => revalidateTags(CACHE_TAGS.products)],
+    afterDelete: [() => revalidateTags(CACHE_TAGS.products)],
   },
   fields: [
     {

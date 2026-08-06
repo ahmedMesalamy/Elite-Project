@@ -24,19 +24,39 @@ const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', dis
 // these the browser would fall back to a default system Arabic font and the
 // Arabic site would lose the typographic character of the English one.
 // Noto Sans Arabic answers Inter; Amiri is a Naskh serif that answers Fraunces.
+//
+// `preload: false` is the important part. `next/font/google` preloads by
+// default, which emits a <link rel="preload"> for every family imported by this
+// module — and this module is shared by both locales, so the English page was
+// downloading both Arabic faces to render not one glyph with them. Measured at
+// 449KB of fonts on /en, more than every image on the page combined.
+//
+// Without the preload link the browser fetches a font only when it finds text
+// that needs it, which on the Arabic side is immediately and on the English
+// side is never. `display: swap` already governs what shows in the meantime.
 const notoArabic = Noto_Sans_Arabic({
   subsets: ['arabic'],
   variable: '--font-noto-arabic',
   display: 'swap',
+  preload: false,
 })
 const amiri = Amiri({
   subsets: ['arabic'],
   weight: ['400', '700'],
   variable: '--font-amiri',
   display: 'swap',
+  preload: false,
 })
 
-const FONT_VARIABLES = [inter, fraunces, notoArabic, amiri].map((font) => font.variable).join(' ')
+// The Latin faces carry both languages: Arabic pages still set prices, sizes
+// and any Latin brand name in them (see the RTL font stacks in styles.css), so
+// they belong on every page. The Arabic variables are only defined on Arabic
+// pages, so on an English page nothing can even reference those families.
+const LATIN_VARIABLES = [inter.variable, fraunces.variable].join(' ')
+const ARABIC_VARIABLES = [notoArabic.variable, amiri.variable].join(' ')
+
+const fontVariables = (lang: string) =>
+  lang === 'ar' ? `${LATIN_VARIABLES} ${ARABIC_VARIABLES}` : LATIN_VARIABLES
 
 // Pre-render both languages at build time instead of on first request.
 export function generateStaticParams() {
@@ -89,7 +109,12 @@ export default async function RootLayout({
   const preference = toThemePreference((await cookies()).get(THEME_COOKIE)?.value)
 
   return (
-    <html lang={lang} dir={LOCALE_DIR[lang]} className={FONT_VARIABLES} data-theme={preference}>
+    <html
+      lang={lang}
+      dir={LOCALE_DIR[lang]}
+      className={fontVariables(lang)}
+      data-theme={preference}
+    >
       <head>
         {/* Mobile browser chrome. While following the OS we hand the browser
             both options and let it pick; an explicit choice needs only one. */}

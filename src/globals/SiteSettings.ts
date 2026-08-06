@@ -1,6 +1,7 @@
 import type { DefaultValue, GlobalConfig } from 'payload'
 
 import { type Dictionary, getDictionary, toLocale } from '@/i18n'
+import { CACHE_TAGS, revalidateTags } from '@/lib/cache'
 
 /**
  * Seeds a localized field with the copy that used to be hard-coded in the
@@ -68,6 +69,11 @@ export const SiteSettings: GlobalConfig = {
   access: {
     // The storefront reads this on every page render, signed in or not.
     read: () => true,
+  },
+  // Every page renders the header and footer from this global, so a stale copy
+  // is visible site-wide rather than on one screen — drop the tag on save.
+  hooks: {
+    afterChange: [() => revalidateTags(CACHE_TAGS.siteSettings)],
   },
   fields: [
     {

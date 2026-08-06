@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { CACHE_TAGS, revalidateTags } from '../lib/cache'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -8,6 +9,14 @@ export const Media: CollectionConfig = {
   },
   access: {
     read: () => true,
+  },
+  // Storefront reads of this collection are cached by tag (see
+  // src/lib/cache.ts). Dropping the tag on write is what makes an edit in
+  // the admin panel show on the next page view, rather than whenever the
+  // backstop lifetime happens to expire.
+  hooks: {
+    afterChange: [() => revalidateTags(CACHE_TAGS.media)],
+    afterDelete: [() => revalidateTags(CACHE_TAGS.media)],
   },
   fields: [
     {

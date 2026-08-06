@@ -1,10 +1,36 @@
+import { unstable_cache } from 'next/cache'
 import type { Where } from 'payload'
 
 import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
 import type { Category, Product } from '@/payload-types'
 
+import { CACHE_TAGS, CACHE_TTL } from './cache'
 import { PAGE_SIZE, SORT_OPTIONS, type ProductFilters } from './filters'
 import { getPayloadClient } from './payload'
+
+/**
+ * Everything a product read touches, so any of them being edited drops it.
+ *
+ * `depth: 1` populates images and categories into the product, which means a
+ * cached product page is stale if the media row or the category name changes,
+ * not only if the product does.
+ */
+const PRODUCT_TAGS = [CACHE_TAGS.products, CACHE_TAGS.categories, CACHE_TAGS.media]
+
+/**
+ * `unstable_cache` rather than the `use cache` directive: that directive is
+ * part of Cache Components, which is a whole-app rendering mode this project
+ * has not opted into (every route would need its cookie access restructured
+ * behind Suspense first). Next's own "caching without Cache Components" guide
+ * points here for exactly this case, and states that these entries keep working
+ * as a separate layer if Cache Components is adopted later — so this is a step
+ * toward that migration rather than something to be undone by it.
+ */
+const cached = <A extends unknown[], R>(
+  keyParts: string[],
+  fn: (...args: A) => Promise<R>,
+  tags: string[],
+) => unstable_cache(fn, keyParts, { tags, revalidate: CACHE_TTL })
 
 // Canonical size ordering so filter chips read XS -> XXL, not alphabetical.
 const SIZE_ORDER = ['xs', 's', 'm', 'l', 'xl', 'xxl']
@@ -26,7 +52,13 @@ export type ProductPage = {
   page: number
 }
 
-export async function getProducts(
+export const getProducts = cached(
+  ['products-page'],
+  uncachedGetProducts,
+  PRODUCT_TAGS,
+) as typeof uncachedGetProducts
+
+async function uncachedGetProducts(
   filters?: ProductFilters,
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<ProductPage> {
@@ -123,7 +155,13 @@ export async function getRelatedProducts(
 }
 
 /** A single product by its URL slug, or null if none matches. */
-export async function getProductBySlug(
+export const getProductBySlug = cached(
+  ['product-by-slug'],
+  uncachedGetProductBySlug,
+  PRODUCT_TAGS,
+) as typeof uncachedGetProductBySlug
+
+async function uncachedGetProductBySlug(
   slug: string,
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Product | null> {
@@ -145,22 +183,63 @@ export type FilterOptions = {
 }
 
 /** The set of categories / sizes / colors available to filter by. */
-export async function getFilterOptions(locale: Locale = DEFAULT_LOCALE): Promise<FilterOptions> {
+export const getFilterOptions = cached(['filter-options'], uncachedGetFilterOptions, [
+  CACHE_TAGS.products,
+  CACHE_TAGS.categories,
+]) as typeof uncachedGetFilterOptions
+
+/**
+ * Which sizes and colours actually exist has no shortcut in Payload's query
+ * API — there is no DISTINCT — so the variants really do have to be walked.
+ *
+ * Two things make that acceptable. `select` narrows the read to the variants
+ * alone, so Postgres is not also joining the title, description and image rows
+ * for every product to answer a question about sizes. And the whole result is
+ * cached against the products and categories tags, so this runs when the
+ * catalogue is edited rather than on every shop page view.
+ *
+ * It also now pages to the end instead of stopping at the first 200 products.
+ * The old limit silently truncated the filter list: the 201st product's colour
+ * simply never appeared as an option, and nothing anywhere said so.
+ */
+async function uncachedGetFilterOptions(locale: Locale = DEFAULT_LOCALE): Promise<FilterOptions> {
   const payload = await getPayloadClient()
-  const [categoriesResult, productsResult] = await Promise.all([
+
+  const categoriesResult = await payload.find({
+    collection: 'categories',
+    limit: 100,
     // Sorting by a localized title sorts within the requested locale, so the
     // Arabic list is alphabetical in Arabic rather than following English order.
-    payload.find({ collection: 'categories', limit: 100, sort: 'title', locale }),
-    payload.find({ collection: 'products', depth: 0, limit: 200, locale }),
-  ])
+    sort: 'title',
+    locale,
+  })
 
   const sizeSet = new Set<string>()
   const colorSet = new Set<string>()
-  for (const product of productsResult.docs) {
-    for (const variant of product.variants ?? []) {
-      sizeSet.add(variant.size)
-      colorSet.add(variant.color)
+
+  let page = 1
+  let hasNextPage = true
+  while (hasNextPage) {
+    const result = await payload.find({
+      collection: 'products',
+      depth: 0,
+      limit: 500,
+      page,
+      // Variants only. Everything else on a product is irrelevant here and
+      // costs a join per localized field.
+      select: { variants: true },
+      pagination: true,
+    })
+
+    for (const product of result.docs) {
+      for (const variant of product.variants ?? []) {
+        sizeSet.add(variant.size)
+        colorSet.add(variant.color)
+      }
     }
+
+    hasNextPage = Boolean(result.hasNextPage)
+    page += 1
   }
 
   return {

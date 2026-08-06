@@ -7,7 +7,36 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // Uploads are served by Payload from `/api/media/file/...`, which means they
+  // come out of the Node process on every request — and Payload sends them with
+  // no `Cache-Control` at all, so browsers fall back to heuristic caching and
+  // re-fetch them far more often than a product photo warrants.
+  //
+  // A day of freshness with a week of stale-while-revalidate: a replaced upload
+  // is picked up within a day, and in the meantime nobody waits on the network
+  // for an image the browser already has. Not `immutable`, because Payload will
+  // reuse a filename if the old file is deleted first, and an immutable response
+  // would pin the wrong bytes in every cache that saw it.
+  async headers() {
+    return [
+      {
+        source: '/api/media/file/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
+    ]
+  },
   images: {
+    // How long an *optimized* variant stays cached. The default is four hours,
+    // after which the server re-encodes an image that has not changed. The
+    // optimizer keys on the source URL, and Payload gives each upload its own
+    // filename, so a longer life does not risk serving one image's bytes for
+    // another.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     // An allow-list, so anything not named here is refused outright rather than
     // optimized — which is why adding a file to `public/` is not enough on its
     // own. Leaving this off would let any path on the site be requested through
