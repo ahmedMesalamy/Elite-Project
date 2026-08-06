@@ -5,6 +5,14 @@ import { type Locale, getDictionary } from '@/i18n'
 import { type ResolvedImage, resolveImage } from './media'
 import { getPayloadClient } from './payload'
 
+/** Where the home page puts the hero image, when there is one. */
+export const HERO_IMAGE_POSITIONS = ['beside', 'above', 'below', 'background'] as const
+
+export type HeroImagePosition = (typeof HERO_IMAGE_POSITIONS)[number]
+
+const isHeroImagePosition = (value: unknown): value is HeroImagePosition =>
+  typeof value === 'string' && (HERO_IMAGE_POSITIONS as readonly string[]).includes(value)
+
 /** The networks the footer can link to, in the order it shows them. */
 export const SOCIAL_NETWORKS = ['facebook', 'instagram', 'tiktok'] as const
 
@@ -31,10 +39,16 @@ export type SiteContent = {
   logo: ResolvedImage | null
   /** Null when the announcement bar is switched off or has no text. */
   announcement: string | null
+  /** Whether to print the brand name beside the logo. False when no logo. */
+  showBrandNameWithLogo: boolean
   hero: {
     eyebrow: string
     heading: string
     subheading: string
+    /** Null when no hero image is uploaded — the hero is then text alone. */
+    image: ResolvedImage | null
+    /** Meaningless without `image`; the home page only reads it when set. */
+    imagePosition: HeroImagePosition
   }
   footerTagline: string
   /** Already has `{year}` and `{brand}` substituted — render it as-is. */
@@ -102,10 +116,21 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
     brand,
     logo,
     announcement: announcementOn ? announcement : null,
+    // Only meaningful alongside a logo; without one the brand name is already
+    // what the header prints, and this would be asking to print it twice.
+    showBrandNameWithLogo: Boolean(logo && settings?.showBrandNameWithLogo),
     hero: {
       eyebrow: orFallback(settings?.heroEyebrow, dict.home.eyebrow),
       heading: orFallback(settings?.heroHeading, dict.home.heading),
       subheading: orFallback(settings?.heroSubheading, dict.home.subheading),
+      // No dictionary fallback and no bundled default: an empty upload means
+      // the shop has no hero image, and the page renders the copy alone.
+      image: resolveImage(settings?.heroImage, ''),
+      // Rows saved before this field existed have no position at all, and an
+      // unrecognised one could arrive from a hand-edited database.
+      imagePosition: isHeroImagePosition(settings?.heroImagePosition)
+        ? settings.heroImagePosition
+        : 'beside',
     },
     footerTagline: orFallback(settings?.footerTagline, dict.footer.tagline),
     // The editor writes the wording; the year and brand are filled in here so

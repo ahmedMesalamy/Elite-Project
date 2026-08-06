@@ -41,7 +41,7 @@ export function ProductCard({
     // The save button sits alongside the link rather than inside it: a <button>
     // nested in an <a> is invalid, and either the card navigates when you meant
     // to save or the heart swallows clicks meant for the card.
-    <div className="group flex flex-col rounded-lg border border-stone-200/80 bg-surface p-2 transition-shadow hover:shadow-md sm:p-3 dark:border-stone-800">
+    <div className="group flex flex-col rounded-lg border border-stone-200/80 bg-surface p-2 transition-shadow hover:shadow-md sm:p-3 dark:border-line">
       {/* A row of its own for the badges and the heart, so neither can ever
           land on the product. Floating the heart over the image was fine on a
           cut-out with white corners and wrong on everything else — a photo, or

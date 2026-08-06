@@ -71,7 +71,7 @@ export default async function AccountPage({ params }: { params: Promise<{ lang: 
       {orders.length === 0 ? (
         <p className="mt-4 text-stone-500 dark:text-smoke">{dict.account.noOrders}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+        <ul className="mt-4 divide-y divide-stone-200 border-y border-stone-200 dark:divide-line dark:border-line">
           {orders.map((order) => {
             const itemCount = (order.items ?? []).reduce(
               (sum, item) => sum + (item.quantity ?? 0),

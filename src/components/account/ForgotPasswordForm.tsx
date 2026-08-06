@@ -6,7 +6,7 @@ import { useState, type FormEvent } from 'react'
 import { useI18n } from '@/components/i18n/I18nProvider'
 
 const fieldClass =
-  'w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none dark:border-stone-500 dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-200'
+  'w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none dark:border-line dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-200'
 
 export function ForgotPasswordForm() {
   const { dict, href } = useI18n()
@@ -39,7 +39,7 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="space-y-6 text-center">
-        <p className="rounded-sm border border-stone-200 bg-stone-50 px-4 py-6 text-sm leading-relaxed text-stone-700 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-300">
+        <p className="rounded-sm border border-stone-200 bg-stone-50 px-4 py-6 text-sm leading-relaxed text-stone-700 dark:border-line dark:bg-stone-900 dark:text-stone-300">
           {dict.account.resetLinkSent}
         </p>
         <Link

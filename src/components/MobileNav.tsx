@@ -127,7 +127,7 @@ export function MobileNav({
         ref={panelRef}
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-0 top-full z-20 max-h-[calc(100dvh-100%)] overflow-y-auto border-b border-stone-200 bg-white px-4 pt-2 pb-4 shadow-lg sm:px-6 md:hidden dark:border-stone-800 dark:bg-stone-950"
+        className="absolute inset-x-0 top-full z-20 max-h-[calc(100dvh-100%)] overflow-y-auto border-b border-stone-200 bg-white px-4 pt-2 pb-4 shadow-lg sm:px-6 md:hidden dark:border-line dark:bg-stone-950"
       >
         <nav className="flex flex-col gap-0.5" aria-label={dict.nav.menu}>
           <Link href={href()} className={rowClass}>
@@ -140,7 +140,7 @@ export function MobileNav({
           <BagLink variant="text" className={rowClass} />
         </nav>
 
-        <div className="mt-3 flex items-center justify-between gap-4 border-t border-stone-200 px-1 pt-4 dark:border-stone-800">
+        <div className="mt-3 flex items-center justify-between gap-4 border-t border-stone-200 px-1 pt-4 dark:border-line">
           {/* Spelled out here rather than as the header's two-letter chip —
               this panel has the width, and a menu row reads better as a word. */}
           <LanguageSwitcher variant="name" />

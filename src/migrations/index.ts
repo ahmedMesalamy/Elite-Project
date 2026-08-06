@@ -4,6 +4,7 @@ import * as migration_20260805_140557_footer_copyright from './20260805_140557_f
 import * as migration_20260805_142838_order_shipping from './20260805_142838_order_shipping'
 import * as migration_20260805_155450_compare_at_price from './20260805_155450_compare_at_price'
 import * as migration_20260805_163901_social_links from './20260805_163901_social_links'
+import * as migration_20260806_011652_hero_image_and_brand_name from './20260806_011652_hero_image_and_brand_name'
 
 export const migrations = [
   {
@@ -35,5 +36,10 @@ export const migrations = [
     up: migration_20260805_163901_social_links.up,
     down: migration_20260805_163901_social_links.down,
     name: '20260805_163901_social_links',
+  },
+  {
+    up: migration_20260806_011652_hero_image_and_brand_name.up,
+    down: migration_20260806_011652_hero_image_and_brand_name.down,
+    name: '20260806_011652_hero_image_and_brand_name',
   },
 ]

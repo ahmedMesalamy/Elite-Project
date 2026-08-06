@@ -25,12 +25,24 @@
      from them re-themes with no `dark:` counterpart needed. */
   --color-background: rgb(var(--background));
   --color-surface: rgb(var(--surface));
+  --color-footer: rgb(var(--footer));
+
+  /* Every rule and hairline on the site: card edges, section dividers, table
+     rows. Carried as a full colour rather than a channel triple because the
+     dark value needs an alpha — a white line at full strength cuts the page
+     into pieces, while the same white at a fifth reads as a lit edge. Stone
+     800 was the dark value before and was very nearly invisible against the
+     page, which is what made the footer look like it had no top at all.
+     Generates `border-line`, `divide-line`. */
+  --color-line: var(--line);
 }
 
 /* Light is the default declaration; the dark rules below override in place. */
 :root {
   --background: 244 244 245;
   --surface: 255 255 255;
+  --footer: 12 10 9;
+  --line: oklch(0.923 0.003 48.717); /* stone-200 */
 }
 
 /* ---------------------------------------------------------------------------
@@ -99,17 +111,32 @@
   color-scheme: light;
 }
 
+/* The dark palette is three steps, not two. The page used to be stone-950 and
+   so did the footer, which meant the footer had no visible edge and the page
+   simply ran out. Lifting the page one step off true black gives the footer
+   somewhere darker to sit and the cards somewhere lighter, so all three read
+   as separate surfaces:
+
+     footer   14 12 11  — darkest, closing the page
+     page     23 21 19  — the ground everything sits on
+     card     35 32 29  — lifted, holding the products
+
+   White at 22% draws the lines between them. */
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --background: 12 10 9; /* stone-950 */
-  --surface: 28 25 23; /* stone-900 — a card lifted off the page */
+  --background: 23 21 19;
+  --surface: 35 32 29;
+  --footer: 14 12 11;
+  --line: rgb(255 255 255 / 0.22);
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-theme='system'] {
     color-scheme: dark;
-    --background: 12 10 9;
-    --surface: 28 25 23;
+    --background: 23 21 19;
+    --surface: 35 32 29;
+    --footer: 14 12 11;
+    --line: rgb(255 255 255 / 0.22);
   }
 }
 

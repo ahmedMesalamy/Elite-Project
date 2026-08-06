@@ -105,7 +105,7 @@ export function AddToCart({
                   className={`flex h-11 min-w-11 items-center justify-center rounded-sm border px-3 text-sm uppercase transition sm:h-10 sm:min-w-10 ${
                     active
                       ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
-                      : 'border-stone-300 text-stone-800 hover:border-stone-900 dark:border-stone-500 dark:text-stone-200 dark:hover:border-stone-200'
+                      : 'border-stone-300 text-stone-800 hover:border-stone-900 dark:border-line dark:text-stone-200 dark:hover:border-stone-200'
                   } ${disabled ? 'cursor-not-allowed text-stone-300 line-through hover:border-stone-300 dark:text-stone-600 dark:hover:border-stone-500' : ''}`}
                 >
                   {s}
@@ -134,7 +134,7 @@ export function AddToCart({
                   className={`flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm transition sm:min-h-10 ${
                     active
                       ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100'
-                      : 'border-stone-200 text-stone-700 hover:border-stone-400 dark:border-stone-500 dark:text-stone-300 dark:hover:border-stone-300'
+                      : 'border-stone-200 text-stone-700 hover:border-stone-400 dark:border-line dark:text-stone-300 dark:hover:border-stone-300'
                   } ${disabled ? 'cursor-not-allowed opacity-40' : ''}`}
                 >
                   <span

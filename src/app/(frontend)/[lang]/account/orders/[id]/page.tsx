@@ -68,7 +68,7 @@ export default async function OrderPage({ params }: Params) {
         {formatDate(order.createdAt, lang)} · {statusLabel(dict, order.status)}
       </p>
 
-      <ul className="mt-8 divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+      <ul className="mt-8 divide-y divide-stone-200 border-y border-stone-200 dark:divide-line dark:border-line">
         {(order.items ?? []).map((item, index) => (
           <li key={item.id ?? index} className="flex items-baseline justify-between gap-4 py-4">
             <div className="min-w-0">
@@ -101,7 +101,7 @@ export default async function OrderPage({ params }: Params) {
             {shipping === 0 ? dict.cart.free : formatPrice(shipping, lang)}
           </span>
         </div>
-        <div className="mt-3 flex justify-between border-t border-stone-200 pt-3 font-medium dark:border-stone-800">
+        <div className="mt-3 flex justify-between border-t border-stone-200 pt-3 font-medium dark:border-line">
           <span>{dict.cart.total}</span>
           <span>{formatPrice(order.total, lang)}</span>
         </div>

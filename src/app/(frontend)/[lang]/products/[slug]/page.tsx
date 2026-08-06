@@ -173,7 +173,7 @@ export default async function ProductPage({ params }: Params) {
 
       {related.length > 0 && (
         <section className="mt-24">
-          <h2 className="border-b border-stone-200 pb-3 text-sm font-medium tracking-wide text-stone-500 uppercase dark:border-stone-800 dark:text-smoke">
+          <h2 className="border-b border-stone-200 pb-3 text-sm font-medium tracking-wide text-stone-500 uppercase dark:border-line dark:text-smoke">
             {dict.product.related}
           </h2>
           <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 xl:grid-cols-4">

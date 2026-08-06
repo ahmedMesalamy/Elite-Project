@@ -37,14 +37,17 @@ export function SearchBar({ className = '' }: { className?: string } = {}) {
           and `pointer-events-none` keeps it from swallowing a click meant for
           the field it sits inside. Logical inset so it leads the text in both
           directions rather than sticking to the left in Arabic. */}
-      <SearchIcon className="pointer-events-none absolute inset-s-3 top-1/2 -translate-y-1/2 text-stone-400 dark:text-stone-500" />
+      <SearchIcon className="pointer-events-none absolute inset-s-3 top-1/2 -translate-y-1/2 text-stone-400 dark:text-smoke" />
       <input
         type="search"
         value={value}
         onChange={(event) => setValue(event.target.value)}
         placeholder={dict.search.placeholder}
         aria-label={dict.search.label}
-        className="h-11 w-full rounded-full border border-stone-200 bg-stone-100 ps-10 pe-4 text-sm text-stone-900 transition-colors placeholder:text-stone-400 focus:border-stone-400 focus:bg-surface focus:outline-none md:h-10 dark:border-stone-800 dark:bg-stone-900 dark:text-stone-100 dark:placeholder:text-stone-500 dark:focus:border-stone-600"
+        // Whitesmoke for the typed text, the placeholder and the magnifier in
+        // the dark theme: against the near-black pill a stone grey was reading
+        // as disabled rather than as an empty field waiting for input.
+        className="h-11 w-full rounded-full border border-stone-200 bg-stone-100 ps-10 pe-4 text-sm text-stone-900 transition-colors placeholder:text-stone-400 focus:border-stone-400 focus:bg-surface focus:outline-none md:h-10 dark:border-line dark:bg-stone-900 dark:text-smoke dark:placeholder:text-smoke dark:focus:border-stone-500"
       />
       {/* Submitting is Enter, or this button for anyone who would rather press
           something. Hidden from the layout until the field has content, so an

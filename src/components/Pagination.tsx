@@ -33,8 +33,8 @@ export function Pagination({
 
   const buttonClass =
     'inline-flex min-h-11 items-center rounded-sm border px-3 text-sm transition-colors sm:px-4'
-  const linkClass = `${buttonClass} border-stone-300 hover:border-stone-900 dark:border-stone-500 dark:hover:border-stone-200`
-  const disabledClass = `${buttonClass} cursor-not-allowed border-stone-200 text-stone-400 dark:border-stone-800 dark:text-stone-600`
+  const linkClass = `${buttonClass} border-stone-300 hover:border-stone-900 dark:border-line dark:hover:border-stone-200`
+  const disabledClass = `${buttonClass} cursor-not-allowed border-stone-200 text-stone-400 dark:border-line dark:text-stone-600`
 
   return (
     <nav

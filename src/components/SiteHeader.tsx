@@ -26,7 +26,7 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
     // edge of this bar. The stacking context has to sit above the panel's own
     // backdrop, hence z-30 rather than the z-20 it needed when it was only
     // competing with the page.
-    <header className="sticky top-0 z-30 border-b border-stone-200 bg-background/85 backdrop-blur dark:border-stone-800">
+    <header className="sticky top-0 z-30 border-b border-stone-200 bg-background/85 backdrop-blur dark:border-line">
       <div className="relative mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
         <div className="flex items-center justify-between gap-3 lg:gap-6">
           {/* `min-h-11` costs no header height — the menu button already sets
@@ -37,7 +37,13 @@ export async function SiteHeader({ lang }: { lang: Locale }) {
             className="flex min-h-11 shrink-0 items-center md:min-h-0"
             aria-label={site.brand}
           >
-            <SiteLogo logo={site.logo} brand={site.brand} size="header" priority />
+            <SiteLogo
+              logo={site.logo}
+              brand={site.brand}
+              size="header"
+              withBrandName={site.showBrandNameWithLogo}
+              priority
+            />
           </Link>
 
           {/* Search takes the slack between the wordmark and the controls, the

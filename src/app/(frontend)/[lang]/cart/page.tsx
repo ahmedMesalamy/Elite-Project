@@ -118,7 +118,7 @@ export default function CartPage() {
 
       <div className="mt-8 gap-12 sm:mt-10 lg:grid lg:grid-cols-[1fr_20rem]">
         {/* Line items */}
-        <ul className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-stone-800 dark:border-stone-800">
+        <ul className="divide-y divide-stone-200 border-y border-stone-200 dark:divide-line dark:border-line">
           {items.map((item) => (
             <li key={item.lineId} className="flex gap-3 py-6 sm:gap-4">
               <Link
@@ -162,7 +162,7 @@ export default function CartPage() {
                       isolating it keeps "−" on the decrement side under RTL. */}
                   <div
                     data-bidi="isolate"
-                    className="flex items-center rounded-sm border border-stone-300 dark:border-stone-500"
+                    className="flex items-center rounded-sm border border-line"
                   >
                     <button
                       type="button"
@@ -198,7 +198,7 @@ export default function CartPage() {
         </ul>
 
         {/* Summary */}
-        <aside className="mt-8 h-fit rounded-sm border border-stone-200 p-4 sm:mt-10 sm:p-6 lg:mt-0 dark:border-stone-800">
+        <aside className="mt-8 h-fit rounded-sm border border-stone-200 p-4 sm:mt-10 sm:p-6 lg:mt-0 dark:border-line">
           <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
             {dict.cart.summary}
           </h2>
@@ -219,7 +219,7 @@ export default function CartPage() {
               ? dict.cart.freeShippingProgress(formatPrice(remainingForFree, locale))
               : dict.cart.freeShippingReached}
           </p>
-          <div className="mt-4 flex justify-between border-t border-stone-200 pt-4 font-medium dark:border-stone-800">
+          <div className="mt-4 flex justify-between border-t border-stone-200 pt-4 font-medium dark:border-line">
             <span>{dict.cart.total}</span>
             <span>{formatPrice(subtotal + shipping, locale)}</span>
           </div>

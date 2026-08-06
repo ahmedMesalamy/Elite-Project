@@ -107,6 +107,24 @@ export const SiteSettings: GlobalConfig = {
                 },
               },
             },
+            {
+              name: 'showBrandNameWithLogo',
+              type: 'checkbox',
+              defaultValue: false,
+              label: {
+                en: 'Show the brand name next to the logo',
+                ar: 'إظهار اسم العلامة التجارية بجانب الشعار',
+              },
+              admin: {
+                // Only a question once a logo exists: with no logo the brand
+                // name *is* the logo, and is always shown.
+                condition: (data) => Boolean(data?.logo),
+                description: {
+                  en: 'Turn on when the logo is a symbol with no wording in it. Leave off when the logo already spells the name out, or the header will say it twice.',
+                  ar: 'فعّله إذا كان الشعار رمزًا بلا كلمات. اتركه مغلقًا إذا كان الشعار يتضمن الاسم أصلًا، وإلا ظهر الاسم مرتين في الترويسة.',
+                },
+              },
+            },
           ],
         },
         {
@@ -163,6 +181,52 @@ export const SiteSettings: GlobalConfig = {
               localized: true,
               label: { en: 'Sub-headline', ar: 'العنوان الفرعي' },
               defaultValue: fromDictionary((dict) => dict.home.subheading),
+            },
+            {
+              name: 'heroImage',
+              type: 'upload',
+              relationTo: 'media',
+              // Not localized, unlike the logo: a photograph carries no words,
+              // so one upload serves both languages and asking for two would
+              // only invite the Arabic slot to sit empty or drift out of date.
+              label: { en: 'Hero image', ar: 'صورة الواجهة' },
+              admin: {
+                description: {
+                  en: 'Optional. Leave empty and the hero is just the headline and sub-headline. A transparent PNG works well for the "behind the text" layout; a photograph suits the others.',
+                  ar: 'اختياري. اتركه فارغًا فتظهر الواجهة بالعنوان والعنوان الفرعي فقط. صورة PNG شفافة تناسب خيار «خلف النص»، والصور الفوتوغرافية تناسب بقية الخيارات.',
+                },
+              },
+            },
+            {
+              name: 'heroImagePosition',
+              type: 'select',
+              defaultValue: 'beside',
+              label: { en: 'Where to put it', ar: 'موضع الصورة' },
+              options: [
+                { label: { en: 'Beside the text', ar: 'بجانب النص' }, value: 'beside' },
+                {
+                  label: { en: 'Full width, above the text', ar: 'بعرض كامل فوق النص' },
+                  value: 'above',
+                },
+                {
+                  label: { en: 'Full width, below the text', ar: 'بعرض كامل أسفل النص' },
+                  value: 'below',
+                },
+                {
+                  label: { en: 'Behind the text (banner)', ar: 'خلف النص (لافتة)' },
+                  value: 'background',
+                },
+              ],
+              admin: {
+                // Nothing to place when there is no image, so the question is
+                // not asked — a position saved against an empty upload is a
+                // setting that silently does nothing.
+                condition: (data) => Boolean(data?.heroImage),
+                description: {
+                  en: 'Beside the text stacks to image-then-text on a phone. Behind the text darkens the image so the headline stays readable over it.',
+                  ar: 'خيار «بجانب النص» يتحول على الهاتف إلى صورة ثم نص. وخيار «خلف النص» يُعتِم الصورة قليلًا كي يبقى العنوان مقروءًا فوقها.',
+                },
+              },
             },
           ],
         },

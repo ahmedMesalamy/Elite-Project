@@ -14,16 +14,28 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
     // That is what makes it read as a foot rather than as more page: against a
     // tinted light background a pale footer just trailed off, and bookending
     // the site with the same near-black closes it.
-    <footer className="mt-20 bg-stone-950 text-stone-100 sm:mt-24">
+    // A step darker than the page in the dark theme, plus a lit top edge —
+    // when both were stone-950 the footer had no visible boundary and the page
+    // simply ran out of colour. In the light theme the near-black is contrast
+    // enough on its own and the border is invisible against it.
+    <footer className="mt-20 border-t border-line bg-footer text-stone-100 sm:mt-24">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex flex-col items-start">
             {/* The wordmark falls back to plain text styled for a light page,
                 so on a dark ground it has to be told where it is. */}
             <div className="[&_span]:text-stone-50">
-              <SiteLogo logo={site.logo} brand={site.brand} size="footer" />
+              <SiteLogo
+                logo={site.logo}
+                brand={site.brand}
+                size="footer"
+                withBrandName={site.showBrandNameWithLogo}
+              />
             </div>
-            <p className="mt-3 max-w-xs text-sm text-stone-400">{site.footerTagline}</p>
+            {/* Whitesmoke rather than a grey: the footer is dark in both
+                themes, so these two lines are always reading against black and
+                a mid-grey left them murkier than they needed to be. */}
+            <p className="mt-3 max-w-xs text-sm text-smoke">{site.footerTagline}</p>
           </div>
 
           <div className="flex flex-col items-start gap-4 sm:items-end">
@@ -44,9 +56,7 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
           </div>
         </div>
 
-        <p className="mt-10 border-t border-white/10 pt-6 text-xs text-stone-500">
-          {site.footerCopyright}
-        </p>
+        <p className="mt-10 border-t border-line pt-6 text-xs text-smoke">{site.footerCopyright}</p>
       </div>
     </footer>
   )

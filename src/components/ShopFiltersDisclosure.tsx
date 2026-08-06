@@ -40,7 +40,7 @@ export function ShopFiltersDisclosure({
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3 border-b border-stone-200 pb-3 dark:border-stone-800">
+      <div className="flex items-center justify-between gap-3 border-b border-stone-200 pb-3 dark:border-line">
         {/* Phones get a button; from `lg` the same text is a plain heading,
             because the panel below it can no longer be collapsed. */}
         <button

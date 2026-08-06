@@ -641,6 +641,10 @@ export interface SiteSetting {
    * Replaces the brand name in the header and the footer. Transparent PNG or SVG works best. Upload a separate file per language, or leave Arabic empty to reuse the English one.
    */
   logo?: (number | null) | Media
+  /**
+   * Turn on when the logo is a symbol with no wording in it. Leave off when the logo already spells the name out, or the header will say it twice.
+   */
+  showBrandNameWithLogo?: boolean | null
   announcementEnabled?: boolean | null
   /**
    * The thin dark strip above the header.
@@ -652,6 +656,14 @@ export interface SiteSetting {
   heroEyebrow?: string | null
   heroHeading?: string | null
   heroSubheading?: string | null
+  /**
+   * Optional. Leave empty and the hero is just the headline and sub-headline. A transparent PNG works well for the "behind the text" layout; a photograph suits the others.
+   */
+  heroImage?: (number | null) | Media
+  /**
+   * Beside the text stacks to image-then-text on a phone. Behind the text darkens the image so the headline stays readable over it.
+   */
+  heroImagePosition?: ('beside' | 'above' | 'below' | 'background') | null
   /**
    * The short line under the brand name in the footer.
    */
@@ -681,11 +693,14 @@ export interface SiteSetting {
 export interface SiteSettingsSelect<T extends boolean = true> {
   brandName?: T
   logo?: T
+  showBrandNameWithLogo?: T
   announcementEnabled?: T
   announcementText?: T
   heroEyebrow?: T
   heroHeading?: T
   heroSubheading?: T
+  heroImage?: T
+  heroImagePosition?: T
   footerTagline?: T
   footerCopyright?: T
   facebookUrl?: T
