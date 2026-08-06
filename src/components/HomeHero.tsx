@@ -27,13 +27,18 @@ export function HomeHero({ hero }: { hero: SiteContent['hero'] }) {
           className="-z-10 object-cover"
         />
         {/* A scrim, not a flat wash: the copy sits at the bottom, so the
-            darkening is heaviest there and clears away toward the top where
-            the photograph should still be visible. Without it the headline is
-            legible over a dark image and invisible over a bright one, and the
-            editor cannot be asked to only ever upload dark photographs. */}
+            darkening is heaviest there and reaches nothing at all by the top.
+            Without it the headline is legible over a dark image and invisible
+            over a bright one, and the editor cannot be asked to only ever
+            upload dark photographs.
+
+            It now clears to fully transparent rather than to a faint tint,
+            which is what a cut-out needs: an image with no background of its
+            own was picking that tint up across its whole height and arriving
+            as a grey panel. Only the strip under the text darkens at all. */}
         <div
           aria-hidden
-          className="absolute inset-0 -z-10 bg-gradient-to-t from-stone-950/85 via-stone-950/55 to-stone-950/20"
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-stone-950/85 via-stone-950/40 via-45% to-transparent"
         />
         <div className="flex min-h-[22rem] flex-col justify-end p-6 sm:min-h-[26rem] sm:p-10 lg:min-h-[30rem]">
           {/* Fixed light colours rather than theme-aware ones: this text is on
@@ -103,13 +108,19 @@ export function HomeHero({ hero }: { hero: SiteContent['hero'] }) {
 }
 
 /**
- * The image itself, on the card surface.
+ * The image itself, with nothing behind it.
  *
- * `object-cover` fills the frame: these are scene photographs rather than the
- * cut-outs the product grid shows, and letterboxing a landscape shot inside a
- * banner would leave two bars of dead colour across the top of the page. The
- * tinted surface behind it only shows while the image loads, or if a
- * transparent PNG is uploaded here.
+ * No surface colour and `object-contain`, both for the same reason: a hero
+ * image here is usually a cut-out on a transparent background, and either of
+ * the alternatives ruins one. A tinted surface fills the transparent areas in,
+ * so the cut-out arrives sitting on a visible card; `object-cover` crops it to
+ * the frame's shape, so a garment loses its edges. Together they made every
+ * PNG look like a photograph of itself on a grey rectangle.
+ *
+ * Letterboxing is what `contain` costs, and it costs nothing here precisely
+ * because there is no background: unused space in the frame is just the page,
+ * so a photograph simply appears at its own proportions rather than inside a
+ * box that does not fit it.
  */
 function Frame({
   image,
@@ -119,14 +130,14 @@ function Frame({
   className: string
 }) {
   return (
-    <div className={`relative overflow-hidden rounded-lg bg-surface ${className}`}>
+    <div className={`relative ${className}`}>
       <Image
         src={image.url}
         alt={image.alt}
         fill
         sizes="(min-width: 1024px) 50vw, 100vw"
         priority
-        className="object-cover"
+        className="object-contain"
       />
     </div>
   )
