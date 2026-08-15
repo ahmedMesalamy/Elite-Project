@@ -91,9 +91,9 @@ const CREDIT_NAME = 'Ahmed Mesalamy'
  * The name in the footer credit, linked when Site Settings has somewhere to
  * point it and plain text when it does not.
  *
- * Set against the small uppercase preamble it follows: the display serif at a
- * larger size, in normal case, so the name reads as a hand rather than as more
- * of the label in front of it. That contrast is the whole effect — no colour
+ * Set against the small uppercase preamble it follows: the display serif in
+ * italic at a larger size, in normal case, so the name reads as a hand rather
+ * than as more of the label in front of it. That contrast is the effect — no colour
  * beyond the whitesmoke the footer already uses.
  *
  * The lit state is a sheen that travels across the letters rather than a rule
@@ -111,7 +111,7 @@ function CreditName({ href }: { href: string | null }) {
   const sheen =
     'bg-[linear-gradient(105deg,rgba(245,245,245,0.45)_0%,rgba(245,245,245,1)_45%,rgba(245,245,245,0.45)_75%)]'
 
-  const shared = `font-serif text-sm normal-case tracking-normal ${sheen} bg-clip-text text-transparent bg-size-[260%_100%] forced-colors:bg-none forced-colors:text-smoke`
+  const shared = `font-serif text-sm normal-case italic tracking-normal ${sheen} bg-clip-text text-transparent bg-size-[260%_100%] forced-colors:bg-none forced-colors:text-smoke`
 
   if (!href) {
     // No destination: the same treatment, held at its resting position. It is
