@@ -120,9 +120,15 @@ export const config = {
    * as a 307 the caller never asked for. Any new top-level route handler needs
    * adding here too. The trailing `.*\..*` clause skips anything with a file
    * extension (favicons, images).
+   *
+   * `icon` is listed by name because it has no extension to be skipped by that
+   * clause: the generated tab icon is served from `/icon`, and a browser
+   * fetching it has no locale in scope, so prefixing it sends the request to
+   * `/en/icon` — a route that does not exist. The static `icon.svg` this
+   * replaced never hit the problem, having an extension to hide behind.
    */
   matcher: [
-    '/((?!api|admin|checkout-session|cart-revalidate|account-password|stripe-webhook|_next/static|_next/image|favicon.ico|.*\\..*).*)',
+    '/((?!api|admin|icon|checkout-session|cart-revalidate|account-password|stripe-webhook|_next/static|_next/image|favicon.ico|.*\\..*).*)',
     // The one admin path this proxy handles — see the logout note above.
     '/admin/logout',
   ],

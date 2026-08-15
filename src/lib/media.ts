@@ -31,6 +31,16 @@ export type ResolvedImage = {
    * anyway, so nothing is lost.
    */
   isVector?: boolean
+  /**
+   * The file's own name, as stored on disk under `media/`.
+   *
+   * Only the tab-icon route uses this, and only because it has to read the
+   * bytes rather than link to them: that route is prerendered at build time,
+   * when nothing is listening on the server's own URL to answer a request for
+   * `/api/media/file/...`. Everything rendering into a browser wants `url`.
+   */
+  filename?: string
+  mimeType?: string
 }
 
 /**
@@ -49,6 +59,8 @@ export function resolveImage(
       width: image.width ?? undefined,
       height: image.height ?? undefined,
       isVector: image.mimeType === 'image/svg+xml',
+      filename: image.filename ?? undefined,
+      mimeType: image.mimeType ?? undefined,
     }
   }
   return null

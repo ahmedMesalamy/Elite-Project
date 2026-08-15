@@ -56,22 +56,23 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
           </div>
         </div>
 
-        <p className="mt-10 border-t border-line pt-6 text-xs text-smoke">{site.footerCopyright}</p>
+        {/* The bottom line holds two different claims, so they sit at opposite
+            ends rather than stacked: the shop's copyright — editable in Site
+            Settings — and the developer's signature, which is not. Logical
+            `justify-between` puts the signature on the right in English and on
+            the left in Arabic, opposite the copyright either way.
 
-        {/* Who built it, kept distinct from who owns it — the line above is the
-            shop's, editable in Site Settings; this one is the developer's and
-            is not. Centred and dimmed so it reads as a signature rather than as
-            a second claim on the same footer.
+            Stacked below `sm`, where a phone has no room to put anything at
+            opposite ends of anything. */}
+        <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-smoke">{site.footerCopyright}</p>
 
-            `text-smoke/60` is the muting: the same colour the footer already
-            uses for secondary copy, at 60%, so hovering restores it to full
-            strength rather than changing it to something else. */}
-        <div className="mt-6 text-center text-xs tracking-wide text-smoke/60">
-          {/* The year is read at render, not written in. A hard-coded one is
-              correct until January and quietly wrong afterwards — the same
-              reasoning as the shop's own copyright line, which takes a {year}
-              token for exactly this. */}
-          <p>© {new Date().getFullYear()} Ahmed Mesalamy</p>
+          {/* Set in the display serif rather than the body sans — it is a
+              signature, and the same face the wordmark and the headlines use
+              says so without needing to be any louder. Dimmed to 60% of the
+              colour the footer already uses for secondary copy, so hovering
+              restores it to full strength rather than changing it to
+              something else. */}
           <a
             href="https://www.linkedin.com/in/ahmed-mesalamy/"
             target="_blank"
@@ -79,9 +80,9 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
             // `window.opener`; `noreferrer` so it is not told where it came
             // from. Both are wanted here, and neither implies the other.
             rel="noopener noreferrer"
-            className="mt-1 inline-block rounded-sm no-underline transition-colors hover:text-smoke hover:underline hover:underline-offset-4 focus-visible:text-smoke focus-visible:underline focus-visible:underline-offset-4 focus-visible:ring-2 focus-visible:ring-smoke/70 focus-visible:outline-none"
+            className="inline-block rounded-sm font-serif text-sm tracking-wide text-smoke/60 italic no-underline transition-colors hover:text-smoke hover:underline hover:underline-offset-4 focus-visible:text-smoke focus-visible:underline focus-visible:underline-offset-4 focus-visible:ring-2 focus-visible:ring-smoke/70 focus-visible:outline-none"
           >
-            LinkedIn
+            Built By Ahmed Mesalamy
           </a>
         </div>
       </div>
