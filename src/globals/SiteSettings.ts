@@ -20,26 +20,33 @@ const fromDictionary =
     pick(getDictionary(toLocale(locale)))
 
 /**
+ * Rejects a link the browser would not follow off-site.
+ *
+ * Blank passes — every link in this global is optional. What fails is a bare
+ * `www.facebook.com/x`, which renders as a *relative* href and sends visitors
+ * to `/en/www.facebook.com/x`: a 404 on our own domain that nobody notices
+ * until a customer reports it.
+ */
+const externalUrl = (value: unknown, { req }: { req?: { i18n?: { language?: string } } }) => {
+  if (typeof value !== 'string' || value.trim() === '') return true
+  if (/^https?:\/\/.+/i.test(value.trim())) return true
+  return req?.i18n?.language === 'ar'
+    ? 'يجب أن يبدأ الرابط بـ https:// وإلا فلن يفتح الصفحة الصحيحة.'
+    : 'The link must start with https:// — without it the browser treats it as a page on this site.'
+}
+
+/**
  * One social link.
  *
  * Typed `text` rather than Payload's URL field so an editor can paste a bare
- * `instagram.com/...` without being rejected, but validated to something the
- * browser will actually follow: a stored `www.facebook.com/x` renders as a
- * relative link and sends shoppers to `/en/www.facebook.com/x`, a 404 nobody
- * notices until a customer reports it.
+ * `instagram.com/...` without being rejected outright, then validated above.
  */
 const socialField = (name: string, label: { en: string; ar: string }) =>
   ({
     name,
     type: 'text',
     label,
-    validate: (value: unknown, { req }: { req?: { i18n?: { language?: string } } }) => {
-      if (typeof value !== 'string' || value.trim() === '') return true // optional
-      if (/^https?:\/\/.+/i.test(value.trim())) return true
-      return req?.i18n?.language === 'ar'
-        ? 'يجب أن يبدأ الرابط بـ https:// وإلا فلن يفتح الصفحة الصحيحة.'
-        : 'The link must start with https:// — without it the browser treats it as a page on this site.'
-    },
+    validate: externalUrl,
     admin: {
       placeholder: 'https://',
     },
@@ -265,6 +272,20 @@ export const SiteSettings: GlobalConfig = {
                 description: {
                   en: 'The bottom line of the footer. {year} becomes the current year and {brand} becomes the brand name above, so the line stays correct without editing it again.',
                   ar: 'السطر الأخير في التذييل. تتحول {year} إلى السنة الحالية و{brand} إلى اسم العلامة التجارية أعلاه، فيبقى السطر صحيحًا دون تعديله من جديد.',
+                },
+              },
+            },
+            {
+              name: 'creditUrl',
+              type: 'text',
+              label: { en: 'Credit link', ar: 'رابط المطوّر' },
+              defaultValue: 'https://www.linkedin.com/in/ahmed-mesalamy/',
+              validate: externalUrl,
+              admin: {
+                placeholder: 'https://',
+                description: {
+                  en: 'Where "Built By Ahmed Mesalamy" points, opposite the copyright. The wording itself is fixed; only the destination is editable. Clear the field and the line still shows, as plain text with no link.',
+                  ar: 'وجهة السطر «Built By Ahmed Mesalamy» المقابل لحقوق النشر. النص نفسه ثابت، وما يمكن تعديله هو الوجهة فقط. امسح الحقل فيبقى السطر ظاهرًا كنص عادي بلا رابط.',
                 },
               },
             },

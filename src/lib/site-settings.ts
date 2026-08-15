@@ -56,6 +56,12 @@ export type SiteContent = {
   /** Already has `{year}` and `{brand}` substituted — render it as-is. */
   footerCopyright: string
   /**
+   * Where the developer credit points. Null when the field is empty, and the
+   * footer then prints the same line as plain text — the credit is the wording,
+   * not the link, so losing the destination should not lose the sentence.
+   */
+  creditUrl: string | null
+  /**
    * Only the networks an editor has actually filled in, in the order the
    * footer shows them. Empty when none are set, so the footer can drop the
    * whole row rather than render a lonely heading over nothing.
@@ -152,6 +158,10 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
       orFallback(settings?.footerCopyright, dict.footer.rights('{year}', '{brand}')),
       { year: String(new Date().getFullYear()), brand },
     ),
+    creditUrl:
+      typeof settings?.creditUrl === 'string' && settings.creditUrl.trim() !== ''
+        ? settings.creditUrl.trim()
+        : null,
     social: SOCIAL_NETWORKS.flatMap((network) => {
       const url = settings?.[SOCIAL_FIELDS[network]]
       // A blank field means "we are not on this network", which is different

@@ -203,8 +203,15 @@ h3 {
 /* `uppercase` and wide `tracking` are Latin typographic devices. Arabic script
    is unicase — it has no capital forms — and it is cursive, so letter-spacing
    pulls apart joined letterforms and makes words hard to read. Neutralise both
-   for Arabic text while leaving the English side untouched. */
-[dir='rtl'] .uppercase {
+   for Arabic text while leaving the English side untouched.
+
+   `:not(:lang(en))` is what makes that last clause true. An Arabic page can
+   still contain English — the footer's "BUILT BY" credit is the same fixed
+   wording in both languages — and this rule was flattening it there while
+   leaving it capitalised on the English page, so one string rendered two ways.
+   Anything explicitly marked `lang="en"` is Latin by declaration and keeps the
+   Latin treatment. */
+[dir='rtl'] .uppercase:not(:lang(en)) {
   text-transform: none;
 }
 

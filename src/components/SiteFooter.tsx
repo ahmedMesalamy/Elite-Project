@@ -67,46 +67,73 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
         <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p className="text-smoke">{site.footerCopyright}</p>
 
-          {/* Set in the display serif rather than the body sans — it is a
-              signature, and the same face the wordmark and the headlines use
-              says so without needing to be any louder. Dimmed to 60% of the
-              colour the footer already uses for secondary copy, so the name
-              lighting up on hover restores it to full strength rather than
-              changing it to something else.
-
-              "Built By" is plain text and only the name is the link: the
-              credit is to a person, so the person's name is the thing worth
-              pointing at, and a hover state spread across the preamble made
-              the whole phrase feel like a button. */}
-          <p className="font-serif text-sm tracking-wide text-smoke/60 italic">
-            Built By{' '}
-            <a
-              href="https://www.linkedin.com/in/ahmed-mesalamy/"
-              target="_blank"
-              // `noopener` so the opened tab cannot reach back through
-              // `window.opener`; `noreferrer` so it is not told where it came
-              // from. Both are wanted here, and neither implies the other.
-              rel="noopener noreferrer"
-              // The visible text is just a name, which says nothing about where
-              // the link goes. This keeps the name inside the announced label,
-              // so what a screen reader hears still matches what is on screen.
-              aria-label="Ahmed Mesalamy on LinkedIn"
-              // The rule is a background image rather than `text-decoration`,
-              // because a decoration cannot be animated — it is either there or
-              // it is not. Drawn in `currentColor`, it brightens with the text
-              // it belongs to instead of needing a colour of its own.
-              //
-              // It grows from the centre outward, which also sidesteps the
-              // question of which side is the start: a rule wiping in from the
-              // left would run backwards in Arabic, and this one reads the same
-              // in both directions.
-              className="rounded-sm bg-[linear-gradient(currentColor,currentColor)] bg-size-[0%_1px] bg-position-[50%_100%] bg-no-repeat pb-0.5 transition-[background-size,color] duration-300 ease-out hover:bg-size-[100%_1px] hover:text-smoke focus-visible:bg-size-[100%_1px] focus-visible:text-smoke focus-visible:ring-2 focus-visible:ring-smoke/70 focus-visible:outline-none"
-            >
-              Ahmed Mesalamy
-            </a>
+          {/* The wording is fixed — it is a credit, not copy — while where it
+              points comes from Site Settings. Clearing that field leaves the
+              same sentence as plain text: losing the destination should not
+              lose the signature. */}
+          {/* `lang="en"` because the wording is fixed English in both locales.
+              It earns its keep twice: a screen reader on the Arabic page reads
+              it with an English voice, and the RTL rule that flattens
+              `uppercase` for Arabic script leaves it alone (see styles.css). */}
+          <p lang="en" className="text-xs tracking-[0.18em] text-smoke/50 uppercase">
+            Built By <CreditName href={site.creditUrl} />
           </p>
         </div>
       </div>
     </footer>
+  )
+}
+
+/** Fixed. The name is a credit, not editable copy. */
+const CREDIT_NAME = 'Ahmed Mesalamy'
+
+/**
+ * The name in the footer credit, linked when Site Settings has somewhere to
+ * point it and plain text when it does not.
+ *
+ * Set against the small uppercase preamble it follows: the display serif at a
+ * larger size, in normal case, so the name reads as a hand rather than as more
+ * of the label in front of it. That contrast is the whole effect — no colour
+ * beyond the whitesmoke the footer already uses.
+ *
+ * The lit state is a sheen that travels across the letters rather than a rule
+ * drawn under them. The text is painted by a gradient through `bg-clip-text`,
+ * and hovering slides that gradient, so the highlight passes along the name and
+ * settles bright. `forced-colors` puts the colour back for High Contrast mode,
+ * where a clipped background paints nothing and the name would otherwise be
+ * invisible.
+ */
+function CreditName({ href }: { href: string | null }) {
+  // Whitesmoke spelled out rather than referenced through the theme: a colour
+  // function that fails to resolve inside an arbitrary value yields no gradient
+  // at all, and with the fill already transparent for `bg-clip-text` the name
+  // then paints nothing and vanishes. Literal channels cannot fail that way.
+  const sheen =
+    'bg-[linear-gradient(105deg,rgba(245,245,245,0.45)_0%,rgba(245,245,245,1)_45%,rgba(245,245,245,0.45)_75%)]'
+
+  const shared = `font-serif text-sm normal-case tracking-normal ${sheen} bg-clip-text text-transparent bg-size-[260%_100%] forced-colors:bg-none forced-colors:text-smoke`
+
+  if (!href) {
+    // No destination: the same treatment, held at its resting position. It is
+    // still the name, so it should still look like one.
+    return <span className={`${shared} bg-position-[100%_0]`}>{CREDIT_NAME}</span>
+  }
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      // `noopener` so the opened tab cannot reach back through `window.opener`;
+      // `noreferrer` so it is not told where it came from. Both are wanted
+      // here, and neither implies the other.
+      rel="noopener noreferrer"
+      // The visible text is a name, which says nothing about where the link
+      // goes. The name stays inside the announced label, so what a screen
+      // reader hears still matches what is on screen.
+      aria-label={`${CREDIT_NAME} — opens in a new tab`}
+      className={`${shared} rounded-sm bg-position-[100%_0] transition-[background-position] duration-700 ease-out hover:bg-position-[0_0] focus-visible:bg-position-[0_0] focus-visible:ring-2 focus-visible:ring-smoke/70 focus-visible:outline-none`}
+    >
+      {CREDIT_NAME}
+    </a>
   )
 }

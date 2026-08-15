@@ -671,6 +671,10 @@ export interface SiteSetting {
    * The bottom line of the footer. {year} becomes the current year and {brand} becomes the brand name above, so the line stays correct without editing it again.
    */
   footerCopyright?: string | null;
+  /**
+   * Where "Built By Ahmed Mesalamy" points, opposite the copyright. The wording itself is fixed; only the destination is editable. Clear the field and the line still shows, as plain text with no link.
+   */
+  creditUrl?: string | null;
   facebookUrl?: string | null;
   instagramUrl?: string | null;
   tiktokUrl?: string | null;
@@ -702,6 +706,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   heroImagePosition?: T;
   footerTagline?: T;
   footerCopyright?: T;
+  creditUrl?: T;
   facebookUrl?: T;
   instagramUrl?: T;
   tiktokUrl?: T;
