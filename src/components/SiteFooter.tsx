@@ -70,20 +70,41 @@ export async function SiteFooter({ lang }: { lang: Locale }) {
           {/* Set in the display serif rather than the body sans — it is a
               signature, and the same face the wordmark and the headlines use
               says so without needing to be any louder. Dimmed to 60% of the
-              colour the footer already uses for secondary copy, so hovering
-              restores it to full strength rather than changing it to
-              something else. */}
-          <a
-            href="https://www.linkedin.com/in/ahmed-mesalamy/"
-            target="_blank"
-            // `noopener` so the opened tab cannot reach back through
-            // `window.opener`; `noreferrer` so it is not told where it came
-            // from. Both are wanted here, and neither implies the other.
-            rel="noopener noreferrer"
-            className="inline-block rounded-sm font-serif text-sm tracking-wide text-smoke/60 italic no-underline transition-colors hover:text-smoke hover:underline hover:underline-offset-4 focus-visible:text-smoke focus-visible:underline focus-visible:underline-offset-4 focus-visible:ring-2 focus-visible:ring-smoke/70 focus-visible:outline-none"
-          >
-            Built By Ahmed Mesalamy
-          </a>
+              colour the footer already uses for secondary copy, so the name
+              lighting up on hover restores it to full strength rather than
+              changing it to something else.
+
+              "Built By" is plain text and only the name is the link: the
+              credit is to a person, so the person's name is the thing worth
+              pointing at, and a hover state spread across the preamble made
+              the whole phrase feel like a button. */}
+          <p className="font-serif text-sm tracking-wide text-smoke/60 italic">
+            Built By{' '}
+            <a
+              href="https://www.linkedin.com/in/ahmed-mesalamy/"
+              target="_blank"
+              // `noopener` so the opened tab cannot reach back through
+              // `window.opener`; `noreferrer` so it is not told where it came
+              // from. Both are wanted here, and neither implies the other.
+              rel="noopener noreferrer"
+              // The visible text is just a name, which says nothing about where
+              // the link goes. This keeps the name inside the announced label,
+              // so what a screen reader hears still matches what is on screen.
+              aria-label="Ahmed Mesalamy on LinkedIn"
+              // The rule is a background image rather than `text-decoration`,
+              // because a decoration cannot be animated — it is either there or
+              // it is not. Drawn in `currentColor`, it brightens with the text
+              // it belongs to instead of needing a colour of its own.
+              //
+              // It grows from the centre outward, which also sidesteps the
+              // question of which side is the start: a rule wiping in from the
+              // left would run backwards in Arabic, and this one reads the same
+              // in both directions.
+              className="rounded-sm bg-[linear-gradient(currentColor,currentColor)] bg-size-[0%_1px] bg-position-[50%_100%] bg-no-repeat pb-0.5 transition-[background-size,color] duration-300 ease-out hover:bg-size-[100%_1px] hover:text-smoke focus-visible:bg-size-[100%_1px] focus-visible:text-smoke focus-visible:ring-2 focus-visible:ring-smoke/70 focus-visible:outline-none"
+            >
+              Ahmed Mesalamy
+            </a>
+          </p>
         </div>
       </div>
     </footer>
