@@ -7,6 +7,14 @@ const __filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
+  // The Dockerfile builds a runner image out of `.next/standalone` — a
+  // self-contained server bundled with only the `node_modules` the traced
+  // entrypoints actually reach. Without this, `next build` never emits that
+  // directory and the image build fails on the `COPY` that expects it.
+  //
+  // Additive for everyone else: a local `next build` gains the folder and is
+  // otherwise unchanged, since `next start` keeps reading the normal output.
+  output: 'standalone',
   // Uploads are served by Payload from `/api/media/file/...`, which means they
   // come out of the Node process on every request — and Payload sends them with
   // no `Cache-Control` at all, so browsers fall back to heuristic caching and

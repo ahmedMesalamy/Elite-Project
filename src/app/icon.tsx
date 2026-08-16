@@ -24,6 +24,18 @@ import { getSiteContent } from '@/lib/site-settings'
 export const size = { width: 32, height: 32 }
 export const contentType = 'image/png'
 
+/**
+ * Rendered per request, for the same reason as `sitemap.ts`: the logo lives in
+ * Site Settings, so prerendering this drags Payload — and a live database — into
+ * `next build`, which fails on any host that builds somewhere other than where
+ * it runs.
+ *
+ * Not the per-request cost it looks like. `getSiteContent` is memoised for five
+ * minutes underneath, so the database is read once per window however many tabs
+ * ask, and browsers cache a favicon aggressively on top of that.
+ */
+export const dynamic = 'force-dynamic'
+
 // Colours from the site's own palette — stone-950 ground, whitesmoke mark —
 // matching the wordmark's treatment in the dark footer.
 const GROUND = '#0c0a09'
@@ -32,10 +44,11 @@ const MARK = '#f5f5f5'
 /**
  * The logo as a data URI, read straight off disk and cropped to its own ink.
  *
- * Read rather than linked because this route is prerendered, and at build time
- * nothing is listening on the server's own address to answer
- * `/api/media/file/...` — the fetch fails, the renderer draws nothing, and what
- * ships is a blank tile with no error anywhere to say why.
+ * Read off disk rather than linked. Fetching `/api/media/file/...` would mean
+ * the server calling its own address mid-render — which needs that address to
+ * be correct in every environment, and costs a network round trip to reach
+ * bytes already sitting in the filesystem. When it fails the renderer draws
+ * nothing and what ships is a blank tile, with no error anywhere to say why.
  *
  * Trimmed because a logo is usually delivered with a wide transparent margin
  * around it. Scaling that whole canvas into 32 pixels shrinks the mark twice —
