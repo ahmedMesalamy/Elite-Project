@@ -1,9 +1,8 @@
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
 import { ImageResponse } from 'next/og'
 import sharp from 'sharp'
 
 import { DEFAULT_LOCALE } from '@/i18n/config'
+import { SERVER_URL } from '@/lib/server-url'
 import { getSiteContent } from '@/lib/site-settings'
 
 /**
@@ -41,14 +40,22 @@ export const dynamic = 'force-dynamic'
 const GROUND = '#0c0a09'
 const MARK = '#f5f5f5'
 
+const SERVER_ORIGIN = SERVER_URL.replace(/\/+$/, '')
+
 /**
- * The logo as a data URI, read straight off disk and cropped to its own ink.
+ * The logo as a data URI, fetched from wherever storage put it and cropped to
+ * its own ink.
  *
- * Read off disk rather than linked. Fetching `/api/media/file/...` would mean
- * the server calling its own address mid-render — which needs that address to
- * be correct in every environment, and costs a network round trip to reach
- * bytes already sitting in the filesystem. When it fails the renderer draws
- * nothing and what ships is a blank tile, with no error anywhere to say why.
+ * Fetched rather than read off disk, because there is no longer one place the
+ * bytes live. With a blob store attached, uploads are on Vercel's CDN and
+ * `media/` on this machine is empty; without one they are still on disk. The
+ * URL is the only handle that is correct in both, and `toMediaSrc` has already
+ * left it either a same-origin path or an absolute CDN address — so a relative
+ * one gets our own origin put back for `fetch`, which needs it absolute.
+ *
+ * Reading a file no longer works here anyway: this route renders per request,
+ * so the fetch that used to be impossible at build time is now just a request
+ * to a running server.
  *
  * Trimmed because a logo is usually delivered with a wide transparent margin
  * around it. Scaling that whole canvas into 32 pixels shrinks the mark twice —
@@ -57,19 +64,21 @@ const MARK = '#f5f5f5'
  * full square. On a file with no such border it finds nothing to remove and
  * changes nothing.
  *
- * Returns null when the file cannot be read at all — the upload row exists but
- * its file is missing, or storage has moved off the local disk — and the caller
- * falls back to the wordmark.
+ * Returns null when the bytes cannot be had at all — the upload row exists but
+ * its file is missing, or the store is unreachable — and the caller falls back
+ * to the wordmark rather than drawing a blank tile.
  */
 async function logoDataUri(
-  filename: string | undefined,
+  url: string | undefined,
   mimeType: string | undefined,
 ): Promise<string | null> {
-  if (!filename) return null
+  if (!url) return null
 
   let file: Buffer
   try {
-    file = await readFile(path.join(process.cwd(), 'media', filename))
+    const response = await fetch(url.startsWith('/') ? `${SERVER_ORIGIN}${url}` : url)
+    if (!response.ok) return null
+    file = Buffer.from(await response.arrayBuffer())
   } catch {
     return null
   }
@@ -88,7 +97,7 @@ async function logoDataUri(
 
 export default async function Icon() {
   const { logo } = await getSiteContent(DEFAULT_LOCALE)
-  const src = logo ? await logoDataUri(logo.filename, logo.mimeType) : null
+  const src = logo ? await logoDataUri(logo.url, logo.mimeType) : null
 
   return new ImageResponse(
     <div

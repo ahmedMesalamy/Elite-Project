@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { ar as arAdmin } from '@payloadcms/translations/languages/ar'
 import { en as enAdmin } from '@payloadcms/translations/languages/en'
 import path from 'path'
@@ -83,5 +84,35 @@ export default buildConfig({
     },
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    /**
+     * Where uploaded files actually live.
+     *
+     * `upload: true` on the Media collection writes to `media/` on disk, which
+     * works on a machine with a disk and nowhere else. On Vercel the filesystem
+     * is ephemeral and per-invocation: an upload appears to succeed, is written
+     * into a container that is discarded, and the row survives pointing at a
+     * file that no longer exists. Nothing errors — the images simply go missing.
+     *
+     * The token is what decides. Vercel injects `BLOB_READ_WRITE_TOKEN` into
+     * every environment a Blob store is linked to; the plugin treats an absent
+     * token as "disabled" and hands uploads back to local disk. So this stays
+     * off in development — no token in `.env`, no behaviour change, `media/`
+     * keeps working — and switches on wherever the store is attached, without a
+     * second config or an environment check written here.
+     */
+    vercelBlobStorage({
+      token: process.env.BLOB_READ_WRITE_TOKEN,
+      collections: { media: true },
+      /**
+       * Add the plugin's `prefix` column whether or not the plugin is live.
+       *
+       * Otherwise the schema forks: the column exists in production, where the
+       * token is set, and not in development, where it isn't — so migrations
+       * generated against the local database would be missing a column
+       * production's tables have. Payload v4 makes this the default.
+       */
+      alwaysInsertFields: true,
+    }),
+  ],
 })

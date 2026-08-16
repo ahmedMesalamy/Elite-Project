@@ -1,11 +1,12 @@
-import * as migration_20260804_161350_i18n_localization from './20260804_161350_i18n_localization'
-import * as migration_20260804_182219_site_settings from './20260804_182219_site_settings'
-import * as migration_20260805_140557_footer_copyright from './20260805_140557_footer_copyright'
-import * as migration_20260805_142838_order_shipping from './20260805_142838_order_shipping'
-import * as migration_20260805_155450_compare_at_price from './20260805_155450_compare_at_price'
-import * as migration_20260805_163901_social_links from './20260805_163901_social_links'
-import * as migration_20260806_011652_hero_image_and_brand_name from './20260806_011652_hero_image_and_brand_name'
-import * as migration_20260815_165530_credit_url from './20260815_165530_credit_url'
+import * as migration_20260804_161350_i18n_localization from './20260804_161350_i18n_localization';
+import * as migration_20260804_182219_site_settings from './20260804_182219_site_settings';
+import * as migration_20260805_140557_footer_copyright from './20260805_140557_footer_copyright';
+import * as migration_20260805_142838_order_shipping from './20260805_142838_order_shipping';
+import * as migration_20260805_155450_compare_at_price from './20260805_155450_compare_at_price';
+import * as migration_20260805_163901_social_links from './20260805_163901_social_links';
+import * as migration_20260806_011652_hero_image_and_brand_name from './20260806_011652_hero_image_and_brand_name';
+import * as migration_20260815_165530_credit_url from './20260815_165530_credit_url';
+import * as migration_20260816_190148_vercel_blob_storage from './20260816_190148_vercel_blob_storage';
 
 export const migrations = [
   {
@@ -48,4 +49,9 @@ export const migrations = [
     down: migration_20260815_165530_credit_url.down,
     name: '20260815_165530_credit_url',
   },
-]
+  {
+    up: migration_20260816_190148_vercel_blob_storage.up,
+    down: migration_20260816_190148_vercel_blob_storage.down,
+    name: '20260816_190148_vercel_blob_storage'
+  },
+];

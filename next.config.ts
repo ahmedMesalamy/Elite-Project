@@ -45,10 +45,28 @@ const nextConfig: NextConfig = {
     // filename, so a longer life does not risk serving one image's bytes for
     // another.
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Uploads once Vercel Blob is holding them. `toMediaSrc` only strips our
+    // own origin, so a blob URL arrives at next/image absolute and on another
+    // host — which the optimizer refuses unless the host is listed here.
+    //
+    // `*` is one subdomain, not any number: this matches the store id Vercel
+    // puts in front of `.public.blob.vercel-storage.com` and nothing deeper.
+    // Naming `protocol` and `pathname` keeps the implied `**` off both — an
+    // omitted field is a wildcard, which would widen this past the bucket.
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: '*.public.blob.vercel-storage.com',
+        pathname: '/**',
+      },
+    ],
     // An allow-list, so anything not named here is refused outright rather than
     // optimized — which is why adding a file to `public/` is not enough on its
     // own. Leaving this off would let any path on the site be requested through
     // the optimizer as a resizing proxy.
+    //
+    // Still needed alongside the remote pattern above: with no blob token —
+    // local development — Payload keeps serving uploads from disk at this path.
     localPatterns: [
       {
         // Uploads, served by Payload.

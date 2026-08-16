@@ -11,8 +11,12 @@ const SERVER_ORIGIN = SERVER_URL.replace(/\/+$/, '')
  * absolute URL as remote and rejects it unless the host is listed in
  * `images.remotePatterns` — which would mean re-listing every environment's
  * domain. Stripping our own origin keeps the src a same-origin path, covered
- * by the `localPatterns` entry in next.config.ts. URLs on any other host (a
- * CDN or S3 bucket, later) are left untouched and would need remotePatterns.
+ * by the `localPatterns` entry in next.config.ts.
+ *
+ * URLs on any other host are left untouched, which is what happens once a
+ * Vercel Blob store is attached and uploads move to its CDN — those arrive
+ * absolute on a domain that is not ours, and next.config.ts lists it under
+ * `remotePatterns` for exactly that reason.
  */
 export function toMediaSrc(url: string): string {
   return url.startsWith(`${SERVER_ORIGIN}/`) ? url.slice(SERVER_ORIGIN.length) : url
@@ -31,15 +35,6 @@ export type ResolvedImage = {
    * anyway, so nothing is lost.
    */
   isVector?: boolean
-  /**
-   * The file's own name, as stored on disk under `media/`.
-   *
-   * Only the tab-icon route uses this, and only because it has to read the
-   * bytes rather than link to them: that route is prerendered at build time,
-   * when nothing is listening on the server's own URL to answer a request for
-   * `/api/media/file/...`. Everything rendering into a browser wants `url`.
-   */
-  filename?: string
   mimeType?: string
 }
 
@@ -59,7 +54,6 @@ export function resolveImage(
       width: image.width ?? undefined,
       height: image.height ?? undefined,
       isVector: image.mimeType === 'image/svg+xml',
-      filename: image.filename ?? undefined,
       mimeType: image.mimeType ?? undefined,
     }
   }
