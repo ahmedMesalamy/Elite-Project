@@ -13,7 +13,11 @@ export const en = {
     noImage: 'No image',
     loading: 'Loading…',
   },
-  announcement: 'Free shipping on orders over $75 · Easy 30-day returns',
+  // Deliberately says nothing about delivery or discounts. Both of those are
+  // now real, configurable offers with banners of their own (see `offers`
+  // below), and a hard-coded "over $75" here would go on contradicting them the
+  // moment somebody moved the threshold.
+  announcement: 'New season essentials · Easy 30-day returns',
   nav: {
     shop: 'Shop',
     account: 'Account',
@@ -116,8 +120,27 @@ export const en = {
     soldOut: 'Sold out',
     addedToBag: 'Added to bag',
     viewBag: 'View bag',
-    shippingNote: 'Free shipping over $75 · 30-day returns',
+    // Joined onto the live free-delivery wording under the add-to-bag button,
+    // rather than repeating a delivery promise this file cannot keep current.
+    returnsNote: '30-day returns',
     related: 'You may also like',
+  },
+  // The two configurable offers. Every string here is a *fallback*: an editor
+  // can overwrite the banner wording in Site Settings → Offers, and these are
+  // what the storefront writes for them until they do — from the live numbers,
+  // so the sentence cannot outlive the figure it quotes.
+  offers: {
+    freeItemBanner: (buy: number, free: number, total: number) =>
+      free === 1
+        ? `Buy ${buy}, get one free — the cheapest of every ${total} is on us.`
+        : `Buy ${buy}, get ${free} free — the ${free} cheapest of every ${total} are on us.`,
+    freeDeliveryBanner: (amount: string) => `Free delivery on every order over ${amount}.`,
+    /** Names the discount in the bag summary, opposite the amount it took off. */
+    freeItemLabel: (buy: number, free: number) => `Buy ${buy}, get ${free} free`,
+    freeItemEarned: (count: number) =>
+      `${count} ${count === 1 ? 'item is' : 'items are'} free in this bag.`,
+    freeItemProgress: (count: number) =>
+      `Add ${count} more ${count === 1 ? 'item' : 'items'} and the cheapest one is free.`,
   },
   cart: {
     loadingBag: 'Loading your bag…',

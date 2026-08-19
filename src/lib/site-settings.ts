@@ -4,8 +4,17 @@ import { cache } from 'react'
 import { type Locale, getDictionary } from '@/i18n'
 
 import { CACHE_TAGS, CACHE_TTL } from './cache'
+import { formatPrice } from './format'
 import { type ResolvedImage, resolveImage } from './media'
 import { getPayloadClient } from './payload'
+import {
+  BANNER_DEFAULTS,
+  OFFER_DEFAULTS,
+  type Promotions,
+  toBannerAccent,
+  toBannerPlacement,
+  toBannerStyle,
+} from './promotions'
 
 /** Where the home page puts the hero image, when there is one. */
 export const HERO_IMAGE_POSITIONS = ['beside', 'above', 'below', 'background'] as const
@@ -71,6 +80,13 @@ export type SiteContent = {
     title: string
     description: string
   }
+  /**
+   * The offers currently running, with their banner wording already resolved
+   * for this locale. Handed to the storefront as one object because the same
+   * three numbers have to reach the banner, the bag summary and the checkout —
+   * see `src/lib/promotions.ts` for what is done with them.
+   */
+  promotions: Promotions
 }
 
 /**
@@ -108,6 +124,21 @@ const orFallback = (value: unknown, fallback: string): string =>
   typeof value === 'string' && value.trim() !== '' ? value : fallback
 
 /**
+ * A whole count from the database, or the shipped default.
+ *
+ * The admin field already enforces a minimum, but this global is also written
+ * by migrations and can be edited straight in Postgres — and a `buyQuantity` of
+ * zero would make every group in the bag free, which is a bug that costs real
+ * money rather than one that renders oddly.
+ */
+const wholeCount = (value: unknown, fallback: number): number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback
+
+/** A money figure from the database, or the shipped default. Zero is allowed. */
+const moneyValue = (value: unknown, fallback: number): number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : fallback
+
+/**
  * Replaces `{year}` / `{brand}` placeholders in editor-written copy.
  *
  * An unknown token is left exactly as typed rather than blanked, so a typo
@@ -130,6 +161,32 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
   // matching how the site behaved before this was configurable.
   const announcementOn = settings?.announcementEnabled !== false
   const announcement = orFallback(settings?.announcementText, dict.announcement)
+
+  // --- The offers -----------------------------------------------------------
+  // Read here rather than at each call site so the banner, the bag summary and
+  // the checkout are all quoting one resolved answer. Everything is validated
+  // on the way out: these numbers are arithmetic on money, not display copy.
+  const deliveryRate = moneyValue(settings?.deliveryRate, OFFER_DEFAULTS.deliveryRate)
+
+  // Opt-in, unlike the delivery offer below. Nothing should start giving stock
+  // away because a column defaulted that way.
+  const freeItemOn = settings?.freeItemEnabled === true
+  const buyQuantity = wholeCount(settings?.freeItemBuyQuantity, OFFER_DEFAULTS.freeItemBuyQuantity)
+  const freeQuantity = wholeCount(
+    settings?.freeItemFreeQuantity,
+    OFFER_DEFAULTS.freeItemFreeQuantity,
+  )
+  const groupSize = buyQuantity + freeQuantity
+
+  // `!== false` rather than `=== true`: the storefront advertised free delivery
+  // over a threshold long before it was a field, so a row saved before this
+  // existed keeps doing what the shop already promised.
+  const freeDeliveryOn = settings?.freeDeliveryEnabled !== false
+  const threshold = moneyValue(
+    settings?.freeDeliveryThreshold,
+    OFFER_DEFAULTS.freeDeliveryThreshold,
+  )
+  const thresholdText = formatPrice(threshold, locale)
 
   return {
     brand,
@@ -172,6 +229,57 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
     meta: {
       title: orFallback(settings?.metaTitle, dict.meta.title),
       description: orFallback(settings?.metaDescription, dict.meta.description),
+    },
+    promotions: {
+      deliveryRate,
+      freeItem: freeItemOn
+        ? {
+            buyQuantity,
+            freeQuantity,
+            groupSize,
+            // Same two-step as the footer's copyright line: the editor owns the
+            // sentence, the numbers are filled in here. Leaving the field empty
+            // hands the whole sentence to the dictionary, which writes it from
+            // those same numbers — so a shop that switches from "buy 4" to
+            // "buy 3" never has to remember to go and edit the wording too.
+            message: fillTokens(
+              orFallback(
+                settings?.freeItemText,
+                dict.offers.freeItemBanner(buyQuantity, freeQuantity, groupSize),
+              ),
+              {
+                buy: String(buyQuantity),
+                free: String(freeQuantity),
+                total: String(groupSize),
+              },
+            ),
+            look: {
+              style: toBannerStyle(settings?.freeItemStyle, BANNER_DEFAULTS.freeItem.style),
+              accent: toBannerAccent(settings?.freeItemAccent, BANNER_DEFAULTS.freeItem.accent),
+              placement: toBannerPlacement(settings?.freeItemPlacement, 'everywhere'),
+            },
+          }
+        : null,
+      freeDelivery: freeDeliveryOn
+        ? {
+            threshold,
+            // The tokens arrive already formatted as prices, so an editor writes
+            // "Spend {amount} and we deliver free" and gets "$75.00" in the
+            // shopper's own number formatting rather than a bare 75.
+            message: fillTokens(
+              orFallback(settings?.freeDeliveryText, dict.offers.freeDeliveryBanner(thresholdText)),
+              { amount: thresholdText, rate: formatPrice(deliveryRate, locale) },
+            ),
+            look: {
+              style: toBannerStyle(settings?.freeDeliveryStyle, BANNER_DEFAULTS.freeDelivery.style),
+              accent: toBannerAccent(
+                settings?.freeDeliveryAccent,
+                BANNER_DEFAULTS.freeDelivery.accent,
+              ),
+              placement: toBannerPlacement(settings?.freeDeliveryPlacement, 'everywhere'),
+            },
+          }
+        : null,
     },
   }
 })

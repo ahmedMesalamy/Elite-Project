@@ -72,6 +72,18 @@ export const Orders: CollectionConfig = {
           },
         },
         {
+          name: 'discount',
+          type: 'number',
+          min: 0,
+          label: { en: 'Offer discount', ar: 'خصم العرض' },
+          admin: {
+            description: {
+              en: 'What the buy-several-get-one-free offer took off, if it was running when this order was placed. Blank or zero means it was not.',
+              ar: 'ما خصمه عرض «اشترِ عدة قطع واحصل على واحدة مجانًا» إن كان مفعَّلًا وقت الطلب. الفراغ أو الصفر يعني أنه لم يكن كذلك.',
+            },
+          },
+        },
+        {
           name: 'shipping',
           type: 'number',
           min: 0,
@@ -91,8 +103,8 @@ export const Orders: CollectionConfig = {
           label: { en: 'Total', ar: 'الإجمالي' },
           admin: {
             description: {
-              en: 'Goods plus delivery — what the customer paid.',
-              ar: 'البضاعة زائد الشحن — ما دفعه العميل.',
+              en: 'Goods, less any offer discount, plus delivery — what the customer paid.',
+              ar: 'البضاعة ناقص خصم العرض زائد الشحن — ما دفعه العميل.',
             },
           },
         },

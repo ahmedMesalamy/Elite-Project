@@ -7,6 +7,7 @@ import * as migration_20260805_163901_social_links from './20260805_163901_socia
 import * as migration_20260806_011652_hero_image_and_brand_name from './20260806_011652_hero_image_and_brand_name';
 import * as migration_20260815_165530_credit_url from './20260815_165530_credit_url';
 import * as migration_20260816_190148_vercel_blob_storage from './20260816_190148_vercel_blob_storage';
+import * as migration_20260819_221315_offers from './20260819_221315_offers';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20260816_190148_vercel_blob_storage.up,
     down: migration_20260816_190148_vercel_blob_storage.down,
-    name: '20260816_190148_vercel_blob_storage'
+    name: '20260816_190148_vercel_blob_storage',
+  },
+  {
+    up: migration_20260819_221315_offers.up,
+    down: migration_20260819_221315_offers.down,
+    name: '20260819_221315_offers'
   },
 ];

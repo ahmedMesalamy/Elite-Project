@@ -29,6 +29,17 @@ const items = (count: number) =>
     other: 'عنصر',
   })
 
+/** Clothing counted as pieces — what the offers talk about, item by item. */
+const pieces = (count: number) =>
+  plural(count, {
+    zero: 'لا قطع',
+    one: 'قطعة واحدة',
+    two: 'قطعتان',
+    few: 'قطع',
+    many: 'قطعة',
+    other: 'قطعة',
+  })
+
 // `satisfies Dictionary` keeps this file honest: if a key is added to en.ts and
 // not here, TypeScript fails the build rather than silently falling back.
 export const ar = {
@@ -43,7 +54,7 @@ export const ar = {
     noImage: 'لا توجد صورة',
     loading: 'جارٍ التحميل…',
   },
-  announcement: 'شحن مجاني للطلبات فوق 75 دولارًا · إرجاع سهل خلال 30 يومًا',
+  announcement: 'أساسيات الموسم الجديد · إرجاع سهل خلال 30 يومًا',
   nav: {
     shop: 'المتجر',
     account: 'حسابي',
@@ -142,8 +153,18 @@ export const ar = {
     soldOut: 'نفدت الكمية',
     addedToBag: 'أُضيف إلى الحقيبة',
     viewBag: 'عرض الحقيبة',
-    shippingNote: 'شحن مجاني فوق 75 دولارًا · إرجاع خلال 30 يومًا',
+    returnsNote: 'إرجاع خلال 30 يومًا',
     related: 'قد يعجبك أيضًا',
+  },
+  offers: {
+    freeItemBanner: (buy: number, free: number, total: number) =>
+      free === 1
+        ? `اشترِ ${buy} واحصل على واحدة مجانًا — أرخص قطعة في كل ${total} علينا.`
+        : `اشترِ ${buy} واحصل على ${free} مجانًا — أرخص ${free} قطع في كل ${total} علينا.`,
+    freeDeliveryBanner: (amount: string) => `شحن مجاني لكل طلب تتجاوز قيمته ${amount}.`,
+    freeItemLabel: (buy: number, free: number) => `اشترِ ${buy} واحصل على ${free} مجانًا`,
+    freeItemEarned: (count: number) => `${pieces(count)} مجانًا في هذه الحقيبة.`,
+    freeItemProgress: (count: number) => `أضف ${pieces(count)} أخرى فتصبح أرخص قطعة مجانية.`,
   },
   cart: {
     loadingBag: 'جارٍ تحميل حقيبتك…',

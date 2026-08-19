@@ -232,3 +232,85 @@ h3 {
   direction: ltr;
   unicode-bidi: isolate;
 }
+
+/* ---------------------------------------------------------------------------
+   Offer banners
+   ---------------------------------------------------------------------------
+   Two of the five banner styles in `src/components/promo/PromoBanner.tsx` move,
+   and both keep their motion here rather than inline: a shopper who has asked
+   their OS for less animation should not have to be handled by every component
+   that happens to animate, and the query at the bottom of this block switches
+   the pair off in one place. */
+
+/* The gradient band. The wash is stretched to twice the width of the banner so
+   there is somewhere for it to travel — at 100% the background-position
+   animation would have nothing to move through and the band would sit still. */
+.promo-drift {
+  background-size: 200% 100%;
+  animation: promo-drift 14s ease-in-out infinite alternate;
+}
+
+@keyframes promo-drift {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+/* The ticker. The track holds two identical halves, so sliding it by exactly
+   half its own width leaves the second half sitting where the first started —
+   the loop restarts on a frame identical to the one it ended on, and the seam
+   is invisible. `max-content` is what makes "half its own width" true: without
+   it the flex track measures the container instead, and 50% would be half a
+   screen rather than half the copy. */
+.promo-ticker {
+  width: max-content;
+  animation: promo-ticker 30s linear infinite;
+}
+
+@keyframes promo-ticker {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Arabic reads right to left, and so should the ticker: new words arriving from
+   the leading edge rather than sliding in backwards. The halves are already
+   laid out right-to-left by `dir`, so only the direction of travel flips. */
+[dir='rtl'] .promo-ticker {
+  animation-name: promo-ticker-rtl;
+}
+
+@keyframes promo-ticker-rtl {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-drift,
+  .promo-ticker {
+    animation: none;
+  }
+
+  /* A stopped ticker is four copies of one sentence running off both edges.
+     Collapse it to the single centred line the other styles would have shown —
+     the offer still reads, it just no longer travels. */
+  .promo-ticker {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .promo-ticker__half:last-child,
+  .promo-ticker__half > span:not(:first-child) {
+    display: none;
+  }
+}

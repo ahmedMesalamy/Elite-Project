@@ -7,6 +7,8 @@ import type { ReactNode } from 'react'
 import { AnnouncementBar } from '@/components/AnnouncementBar'
 import { CartProvider } from '@/components/cart/CartProvider'
 import { I18nProvider } from '@/components/i18n/I18nProvider'
+import { PromoBanners } from '@/components/promo/PromoBanners'
+import { PromotionsProvider } from '@/components/promo/PromotionsProvider'
 import { SiteFooter } from '@/components/SiteFooter'
 import { SiteHeader } from '@/components/SiteHeader'
 import { ThemeProvider } from '@/components/theme/ThemeProvider'
@@ -108,6 +110,12 @@ export default async function RootLayout({
   // resolves it against prefers-color-scheme, which the server cannot know.
   const preference = toThemePreference((await cookies()).get(THEME_COOKIE)?.value)
 
+  // The offers, read here so they reach the bag page — a Client Component that
+  // has to price a bag — without it fetching them itself. Free either way: the
+  // header and footer already read this global on every render, and the read is
+  // de-duped per request (see `getSiteContent`).
+  const { promotions } = await getSiteContent(lang)
+
   return (
     <html
       lang={lang}
@@ -140,16 +148,22 @@ export default async function RootLayout({
       <body className="flex min-h-screen flex-col bg-background font-sans text-stone-900 antialiased dark:text-stone-100">
         <ThemeProvider initialPreference={preference}>
           <I18nProvider locale={lang}>
-            <CartProvider>
-              <WishlistProvider>
-                <AnnouncementBar lang={lang} />
-                <SiteHeader lang={lang} />
-                <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-                  {children}
-                </main>
-                <SiteFooter lang={lang} />
-              </WishlistProvider>
-            </CartProvider>
+            <PromotionsProvider promotions={promotions}>
+              <CartProvider>
+                <WishlistProvider>
+                  <AnnouncementBar lang={lang} />
+                  {/* Under the announcement bar rather than over it: that strip
+                      is the shop's standing message, and an offer that comes
+                      and goes should not push it around. */}
+                  <PromoBanners promotions={promotions} placement="everywhere" />
+                  <SiteHeader lang={lang} />
+                  <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+                    {children}
+                  </main>
+                  <SiteFooter lang={lang} />
+                </WishlistProvider>
+              </CartProvider>
+            </PromotionsProvider>
           </I18nProvider>
         </ThemeProvider>
       </body>

@@ -1,7 +1,16 @@
-import type { DefaultValue, GlobalConfig } from 'payload'
+import type { DefaultValue, Field, GlobalConfig } from 'payload'
 
 import { type Dictionary, getDictionary, toLocale } from '@/i18n'
 import { CACHE_TAGS, revalidateTags } from '@/lib/cache'
+import {
+  BANNER_ACCENTS,
+  BANNER_PLACEMENTS,
+  BANNER_STYLES,
+  type BannerAccent,
+  type BannerPlacement,
+  type BannerStyle,
+  OFFER_DEFAULTS,
+} from '@/lib/promotions'
 
 /**
  * Seeds a localized field with the copy that used to be hard-coded in the
@@ -51,6 +60,97 @@ const socialField = (name: string, label: { en: string; ar: string }) =>
       placeholder: 'https://',
     },
   }) as const
+
+/** A bilingual label, as every option and field in this file carries. */
+type Label = { en: string; ar: string }
+
+/**
+ * Turns one of the promotion unions into Payload select options.
+ *
+ * The labels come from a `Record` keyed by the union, so adding a style to
+ * `BANNER_STYLES` and forgetting to name it here fails the build rather than
+ * shipping a dropdown with a blank row in it.
+ */
+const optionsFrom = <T extends string>(values: readonly T[], labels: Record<T, Label>) =>
+  values.map((value) => ({ value, label: labels[value] }))
+
+const BANNER_STYLE_LABELS: Record<BannerStyle, Label> = {
+  strip: { en: 'Slim bar', ar: 'شريط رفيع' },
+  gradient: { en: 'Gradient band', ar: 'شريط متدرّج' },
+  card: { en: 'Highlight card', ar: 'بطاقة بارزة' },
+  ribbon: { en: 'Centred ribbon', ar: 'شارة في المنتصف' },
+  ticker: { en: 'Scrolling ticker', ar: 'شريط متحرّك' },
+}
+
+const BANNER_ACCENT_LABELS: Record<BannerAccent, Label> = {
+  amber: { en: 'Amber', ar: 'كهرماني' },
+  emerald: { en: 'Emerald', ar: 'زمرّدي' },
+  rose: { en: 'Rose', ar: 'وردي' },
+  violet: { en: 'Violet', ar: 'بنفسجي' },
+  ink: { en: 'Ink', ar: 'حبري' },
+}
+
+const BANNER_PLACEMENT_LABELS: Record<BannerPlacement, Label> = {
+  everywhere: { en: 'Every page', ar: 'كل الصفحات' },
+  bag: { en: 'The bag page only', ar: 'صفحة الحقيبة فقط' },
+}
+
+/**
+ * The three appearance controls every offer banner gets.
+ *
+ * Kept as a factory rather than written twice because the two offers run at the
+ * same time and are read at a glance: if one shop's banners are configured from
+ * a different set of choices than the other's, the pair stops looking designed.
+ *
+ * Named per offer (`freeItemStyle`, `freeDeliveryStyle`) rather than nested in a
+ * group, matching how the rest of this global stays flat in the API and the
+ * database.
+ */
+const bannerLookFields = (prefix: 'freeItem' | 'freeDelivery', enabledBy: string): Field => ({
+  type: 'row',
+  admin: { condition: (data) => Boolean(data?.[enabledBy]) },
+  fields: [
+    {
+      name: `${prefix}Style`,
+      type: 'select',
+      defaultValue: prefix === 'freeItem' ? 'gradient' : 'strip',
+      label: { en: 'Banner style', ar: 'شكل اللافتة' },
+      options: optionsFrom(BANNER_STYLES, BANNER_STYLE_LABELS),
+      admin: {
+        description: {
+          en: 'Give the two offers different shapes — two identical strips stacked above the header read as one long sentence.',
+          ar: 'امنح العرضين شكلين مختلفين — شريطان متطابقان فوق الترويسة يبدوان وكأنهما جملة واحدة طويلة.',
+        },
+      },
+    },
+    {
+      name: `${prefix}Accent`,
+      type: 'select',
+      defaultValue: prefix === 'freeItem' ? 'violet' : 'emerald',
+      label: { en: 'Colour', ar: 'اللون' },
+      options: optionsFrom(BANNER_ACCENTS, BANNER_ACCENT_LABELS),
+      admin: {
+        description: {
+          en: 'One choice drives the whole banner — background, edge and text — in both light and dark mode.',
+          ar: 'اختيار واحد يحكم اللافتة كلها — الخلفية والحافة والنص — في الوضعين الفاتح والداكن.',
+        },
+      },
+    },
+    {
+      name: `${prefix}Placement`,
+      type: 'select',
+      defaultValue: 'everywhere',
+      label: { en: 'Where to show it', ar: 'أين تظهر' },
+      options: optionsFrom(BANNER_PLACEMENTS, BANNER_PLACEMENT_LABELS),
+      admin: {
+        description: {
+          en: 'Either way the offer still applies to every order — this only decides where it is advertised.',
+          ar: 'في الحالتين يظل العرض ساريًا على كل الطلبات — هذا الخيار يحدد مكان الإعلان عنه فقط.',
+        },
+      },
+    },
+  ],
+})
 
 /**
  * Every piece of site-wide copy the storefront renders outside of a product:
@@ -162,6 +262,158 @@ export const SiteSettings: GlobalConfig = {
                   ar: 'الشريط الداكن الرفيع أعلى الترويسة.',
                 },
               },
+            },
+          ],
+        },
+        {
+          label: { en: 'Offers', ar: 'العروض' },
+          description: {
+            en: 'These two are not just copy. Whatever is switched on here is applied to every bag and charged through Stripe, so the banner and the total a shopper pays are always the same promise.',
+            ar: 'هذان العرضان ليسا مجرد نص. ما يُفعَّل هنا يُطبَّق على كل حقيبة ويُحتسب عبر Stripe، فتبقى اللافتة والمبلغ الذي يدفعه العميل وعدًا واحدًا.',
+          },
+          fields: [
+            {
+              type: 'collapsible',
+              label: {
+                en: 'Buy several, get one free',
+                ar: 'اشترِ عدة قطع واحصل على واحدة مجانًا',
+              },
+              fields: [
+                {
+                  name: 'freeItemEnabled',
+                  type: 'checkbox',
+                  // Off by default: this one gives stock away, so it should be a
+                  // decision somebody made rather than something a fresh install
+                  // starts doing on its own.
+                  defaultValue: false,
+                  label: { en: 'Run this offer', ar: 'تشغيل هذا العرض' },
+                  admin: {
+                    description: {
+                      en: 'The cheapest items in every qualifying group come off the total automatically — in the bag, at checkout, and on the receipt.',
+                      ar: 'تُخصم أرخص القطع في كل مجموعة مؤهَّلة من الإجمالي تلقائيًا — في الحقيبة وعند الدفع وفي الفاتورة.',
+                    },
+                  },
+                },
+                {
+                  type: 'row',
+                  admin: { condition: (data) => Boolean(data?.freeItemEnabled) },
+                  fields: [
+                    {
+                      name: 'freeItemBuyQuantity',
+                      type: 'number',
+                      min: 1,
+                      max: 50,
+                      defaultValue: OFFER_DEFAULTS.freeItemBuyQuantity,
+                      label: { en: 'Items they pay for', ar: 'عدد القطع المدفوعة' },
+                      admin: {
+                        step: 1,
+                        description: {
+                          en: 'Set 4 for “buy 4, get the 5th free”.',
+                          ar: 'اكتب 4 لتحصل على «اشترِ 4 والخامسة مجانًا».',
+                        },
+                      },
+                    },
+                    {
+                      name: 'freeItemFreeQuantity',
+                      type: 'number',
+                      min: 1,
+                      max: 10,
+                      defaultValue: OFFER_DEFAULTS.freeItemFreeQuantity,
+                      label: { en: 'Items they get free', ar: 'عدد القطع المجانية' },
+                      admin: {
+                        step: 1,
+                        description: {
+                          en: 'Usually 1. Counted per group, so a bag of ten earns the reward twice.',
+                          ar: 'عادةً 1. تُحتسب لكل مجموعة، فحقيبة من عشر قطع تكسب المكافأة مرتين.',
+                        },
+                      },
+                    },
+                  ],
+                },
+                {
+                  name: 'freeItemText',
+                  type: 'text',
+                  localized: true,
+                  label: { en: 'Banner wording', ar: 'نص اللافتة' },
+                  admin: {
+                    condition: (data) => Boolean(data?.freeItemEnabled),
+                    placeholder: 'Buy {buy}, get {free} free',
+                    description: {
+                      en: 'Leave empty and the wording is written from the numbers above, so changing 4 to 3 rewrites the banner by itself. Type your own to override it — {buy}, {free} and {total} are filled in for you.',
+                      ar: 'اتركه فارغًا فيُكتب النص من الأرقام أعلاه، وبذلك يتغيّر النص وحده عند تبديل 4 بـ 3. اكتب نصك الخاص لتجاوزه — تُملأ {buy} و{free} و{total} تلقائيًا.',
+                    },
+                  },
+                },
+                bannerLookFields('freeItem', 'freeItemEnabled'),
+              ],
+            },
+            {
+              type: 'collapsible',
+              label: { en: 'Free delivery over an amount', ar: 'شحن مجاني فوق مبلغ معيّن' },
+              fields: [
+                {
+                  name: 'freeDeliveryEnabled',
+                  type: 'checkbox',
+                  // On by default, because the storefront promised exactly this
+                  // in its own copy long before the figure was editable.
+                  defaultValue: true,
+                  label: { en: 'Run this offer', ar: 'تشغيل هذا العرض' },
+                  admin: {
+                    description: {
+                      en: 'Switch off and every order pays the delivery charge below, whatever it is worth.',
+                      ar: 'أوقِفه فيدفع كل طلب رسوم الشحن أدناه مهما بلغت قيمته.',
+                    },
+                  },
+                },
+                {
+                  name: 'freeDeliveryThreshold',
+                  type: 'number',
+                  min: 0,
+                  defaultValue: OFFER_DEFAULTS.freeDeliveryThreshold,
+                  label: { en: 'Order value that earns it', ar: 'قيمة الطلب المؤهِّلة' },
+                  admin: {
+                    condition: (data) => Boolean(data?.freeDeliveryEnabled),
+                    description: {
+                      en: 'In US dollars, measured on the goods after any free items have come off — so the shop is never paying for the same item twice.',
+                      ar: 'بالدولار الأمريكي، وتُقاس على البضاعة بعد خصم القطع المجانية — حتى لا يدفع المتجر ثمن القطعة نفسها مرتين.',
+                    },
+                  },
+                },
+                {
+                  name: 'freeDeliveryText',
+                  type: 'text',
+                  localized: true,
+                  label: { en: 'Banner wording', ar: 'نص اللافتة' },
+                  admin: {
+                    condition: (data) => Boolean(data?.freeDeliveryEnabled),
+                    placeholder: 'Free delivery on orders over {amount}',
+                    description: {
+                      en: 'Leave empty to have it written from the amount above, so raising the threshold cannot leave the old figure on the page. {amount} and {rate} are filled in, already formatted as prices.',
+                      ar: 'اتركه فارغًا ليُكتب من المبلغ أعلاه، فلا يبقى الرقم القديم معروضًا عند رفع الحد. تُملأ {amount} و{rate} منسّقتين كأسعار.',
+                    },
+                  },
+                },
+                bannerLookFields('freeDelivery', 'freeDeliveryEnabled'),
+              ],
+            },
+            {
+              type: 'collapsible',
+              label: { en: 'Delivery charge', ar: 'رسوم الشحن' },
+              fields: [
+                {
+                  name: 'deliveryRate',
+                  type: 'number',
+                  min: 0,
+                  defaultValue: OFFER_DEFAULTS.deliveryRate,
+                  label: { en: 'Flat delivery charge', ar: 'رسوم الشحن الثابتة' },
+                  admin: {
+                    description: {
+                      en: 'In US dollars, charged on any order that has not earned free delivery. A shop that never charges for delivery sets this to 0 rather than switching the offer on with a threshold of nothing — that would advertise a promise it is not making.',
+                      ar: 'بالدولار الأمريكي، وتُحتسب على كل طلب لم يستحق الشحن المجاني. المتجر الذي لا يتقاضى رسوم شحن إطلاقًا يضع 0 هنا بدلًا من تفعيل العرض بحد صفر، لأن ذلك يعلن وعدًا غير مقصود.',
+                    },
+                  },
+                },
+              ],
             },
           ],
         },

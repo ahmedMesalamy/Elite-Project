@@ -4,7 +4,9 @@ import type Stripe from 'stripe'
 import { type Locale, getDictionary, toLocale, withLocale } from '@/i18n'
 import { colorLabel } from '@/lib/colors'
 import { getPayloadClient } from '@/lib/payload'
-import { SHIPPING_COUNTRIES, shippingFor } from '@/lib/shipping'
+import { cartTotals } from '@/lib/promotions'
+import { SHIPPING_COUNTRIES } from '@/lib/shipping'
+import { getSiteContent } from '@/lib/site-settings'
 import { getStripe } from '@/lib/stripe'
 
 export const runtime = 'nodejs'
@@ -66,7 +68,6 @@ export async function POST(request: Request) {
     // the rest of their bag — with no indication anything had changed.
     const unavailable: RejectedLine[] = []
     const reduced: RejectedLine[] = []
-    let total = 0
 
     // Re-price every line from the database. NEVER trust prices from the client —
     // the browser only tells us *which* variant and how many.
@@ -118,7 +119,6 @@ export async function POST(request: Request) {
       }
       const unitPrice = product.price
       const lineTotal = unitPrice * quantity
-      total += lineTotal
 
       orderItems.push({
         product: product.id,
@@ -164,7 +164,45 @@ export async function POST(request: Request) {
     // Fail fast (before creating an order) if Stripe isn't configured.
     const stripe = getStripe()
 
-    const shipping = shippingFor(total)
+    // Re-derive the offers here, server-side. The bag page already showed the
+    // shopper a total from this same function — but over prices the browser was
+    // holding, which is exactly the input this route refuses to trust. This run
+    // is over the prices just read out of Postgres, and it is the one that gets
+    // charged. See src/lib/promotions.ts.
+    const { promotions } = await getSiteContent(locale)
+    const totals = cartTotals(
+      orderItems.map((item) => ({ price: item.unitPrice, quantity: item.quantity })),
+      promotions,
+    )
+
+    /**
+     * The free items, expressed in the only shape Stripe Checkout accepts.
+     *
+     * There is no negative line item, and marking down the lines the offer
+     * happened to pick would misreport what each product sold for — the order
+     * record and the receipt would disagree about the price of a shirt. A
+     * one-off coupon keeps the line items honest and shows the offer by name on
+     * the hosted page, and Stripe applies it to the goods before adding the
+     * shipping rate, which is the order this shop's arithmetic assumes.
+     */
+    const discounts: Stripe.Checkout.SessionCreateParams.Discount[] = []
+    if (totals.discount > 0 && promotions.freeItem) {
+      const coupon = await stripe.coupons.create({
+        amount_off: Math.round(totals.discount * 100),
+        currency: 'usd',
+        duration: 'once',
+        // Stripe caps this at 40 characters and prints it on the checkout page,
+        // so it is the short label rather than the banner sentence.
+        name: dict.offers
+          .freeItemLabel(promotions.freeItem.buyQuantity, promotions.freeItem.freeQuantity)
+          .slice(0, 40),
+        // This bag, once. The id travels in the checkout URL, and without these
+        // two it would be a working discount code for anyone who reads it.
+        max_redemptions: 1,
+        redeem_by: Math.floor(Date.now() / 1000) + 60 * 60,
+      })
+      discounts.push({ coupon: coupon.id })
+    }
 
     // If a customer is signed in, attach the order to them (from the auth cookie).
     const { user } = await payload.auth({ headers: request.headers })
@@ -178,9 +216,10 @@ export async function POST(request: Request) {
         // The webhook has no browser to infer a language from, so the order
         // carries the one the shopper checked out in.
         locale,
-        subtotal: total,
-        shipping,
-        total: total + shipping,
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        shipping: totals.shipping,
+        total: totals.total,
         currency: 'usd',
         items: orderItems,
         customer: customerId,
@@ -201,15 +240,18 @@ export async function POST(request: Request) {
       // Without this a paid order arrives with nowhere to send it. Stripe
       // collects and validates the address, then hands it back on the webhook.
       shipping_address_collection: { allowed_countries: SHIPPING_COUNTRIES },
+      // Empty rather than absent would be a different request; Stripe reads an
+      // explicit `discounts` array as "these and no others".
+      ...(discounts.length > 0 ? { discounts } : {}),
       // Charged as a Stripe shipping rate rather than an extra line item, so it
       // shows up as delivery on the receipt instead of looking like a product.
       shipping_options: [
         {
           shipping_rate_data: {
             type: 'fixed_amount',
-            fixed_amount: { amount: Math.round(shipping * 100), currency: 'usd' },
+            fixed_amount: { amount: Math.round(totals.shipping * 100), currency: 'usd' },
             display_name:
-              shipping === 0 ? dict.checkout.freeShipping : dict.checkout.standardShipping,
+              totals.shipping === 0 ? dict.checkout.freeShipping : dict.checkout.standardShipping,
           },
         },
       ],

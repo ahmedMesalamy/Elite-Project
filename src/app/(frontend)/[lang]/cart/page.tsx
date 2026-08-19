@@ -2,19 +2,22 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { CheckoutButton } from '@/components/cart/CheckoutButton'
 import { useCart } from '@/components/cart/CartProvider'
 import { useI18n } from '@/components/i18n/I18nProvider'
+import { PromoBanners } from '@/components/promo/PromoBanners'
+import { usePromotions } from '@/components/promo/PromotionsProvider'
 import { colorLabel } from '@/lib/colors'
 import { formatPrice } from '@/lib/format'
 import { toMediaSrc } from '@/lib/media'
-import { amountToFreeShipping, shippingFor } from '@/lib/shipping'
+import { cartTotals } from '@/lib/promotions'
 
 export default function CartPage() {
-  const { items, subtotal, updateQuantity, removeItem, hydrated, reconcile } = useCart()
+  const { items, updateQuantity, removeItem, hydrated, reconcile } = useCart()
   const { dict, locale, href } = useI18n()
+  const promotions = usePromotions()
   const [changes, setChanges] = useState<string[]>([])
 
   // Check the bag against the database once, when the page opens. Doing it here
@@ -68,10 +71,11 @@ export default function CartPage() {
     return () => controller.abort()
   }, [hydrated, items, locale, reconcile, dict])
 
-  // The same rule the checkout charges, so the summary here and the Stripe page
-  // cannot disagree — see src/lib/shipping.ts.
-  const shipping = shippingFor(subtotal)
-  const remainingForFree = amountToFreeShipping(subtotal)
+  // The same arithmetic the checkout runs, over the same offers, so the figure
+  // quoted here and the one Stripe charges cannot disagree — see
+  // src/lib/promotions.ts. Memoised because it sorts every unit in the bag and
+  // this component re-renders on each quantity tap.
+  const totals = useMemo(() => cartTotals(items, promotions), [items, promotions])
 
   // Until localStorage has loaded, we don't know what's in the bag.
   if (!hydrated) {
@@ -87,6 +91,11 @@ export default function CartPage() {
           {dict.cart.emptyHeading}
         </h1>
         <p className="mt-3 text-stone-500 dark:text-smoke">{dict.cart.emptyBody}</p>
+        {/* An empty bag is where a reason to fill one is worth the most, so any
+            offer the shop chose to show here still shows. */}
+        <div className="mx-auto mt-8 max-w-lg text-start empty:mt-0">
+          <PromoBanners promotions={promotions} placement="bag" contained />
+        </div>
         <Link
           href={href()}
           className="mt-8 inline-block rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
@@ -102,6 +111,10 @@ export default function CartPage() {
       <h1 className="font-serif text-2xl text-stone-900 sm:text-3xl md:text-4xl dark:text-stone-50">
         {dict.cart.heading}
       </h1>
+
+      <div className="mt-6 empty:mt-0">
+        <PromoBanners promotions={promotions} placement="bag" contained />
+      </div>
 
       {changes.length > 0 && (
         <div className="mt-6 rounded-sm border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-500/40 dark:bg-amber-500/10">
@@ -205,23 +218,63 @@ export default function CartPage() {
           <div className="mt-4 flex justify-between text-sm">
             <span className="text-stone-600 dark:text-smoke">{dict.cart.subtotal}</span>
             <span className="text-stone-900 dark:text-stone-100">
-              {formatPrice(subtotal, locale)}
+              {formatPrice(totals.subtotal, locale)}
             </span>
           </div>
+
+          {/* The saving is green whatever colour the banner was given. An accent
+              is branding; a credit in a summary is a convention, and a shopper
+              scanning for what came off should not have to learn this shop's. */}
+          {totals.discount > 0 && promotions.freeItem && (
+            <div className="mt-2 flex justify-between gap-3 text-sm text-emerald-700 dark:text-emerald-400">
+              <span>
+                {dict.offers.freeItemLabel(
+                  promotions.freeItem.buyQuantity,
+                  promotions.freeItem.freeQuantity,
+                )}
+              </span>
+              {/* The minus belongs on the number, not on whichever side RTL
+                  would otherwise throw it. */}
+              <span data-bidi="isolate" className="shrink-0">
+                −{formatPrice(totals.discount, locale)}
+              </span>
+            </div>
+          )}
+
           <div className="mt-2 flex justify-between text-sm">
             <span className="text-stone-600 dark:text-smoke">{dict.cart.shipping}</span>
             <span className="text-stone-900 dark:text-stone-100">
-              {shipping === 0 ? dict.cart.free : formatPrice(shipping, locale)}
+              {totals.shipping === 0 ? dict.cart.free : formatPrice(totals.shipping, locale)}
             </span>
           </div>
-          <p className="mt-2 text-xs text-stone-500 dark:text-smoke">
-            {remainingForFree > 0
-              ? dict.cart.freeShippingProgress(formatPrice(remainingForFree, locale))
-              : dict.cart.freeShippingReached}
-          </p>
+
+          {/* Both offers say where the bag stands against them, because both are
+              worth one more item and neither is obvious from the numbers above.
+              Nothing is said about an offer the shop is not running. */}
+          {totals.freeItem && (
+            <div className="mt-2 space-y-1 text-xs">
+              {totals.freeItem.freeUnits > 0 && (
+                <p className="font-medium text-emerald-700 dark:text-emerald-400">
+                  {dict.offers.freeItemEarned(totals.freeItem.freeUnits)}
+                </p>
+              )}
+              <p className="text-stone-500 dark:text-smoke">
+                {dict.offers.freeItemProgress(totals.freeItem.unitsToNext)}
+              </p>
+            </div>
+          )}
+
+          {totals.freeDelivery && (
+            <p className="mt-2 text-xs text-stone-500 dark:text-smoke">
+              {totals.freeDelivery.remaining > 0
+                ? dict.cart.freeShippingProgress(formatPrice(totals.freeDelivery.remaining, locale))
+                : dict.cart.freeShippingReached}
+            </p>
+          )}
+
           <div className="mt-4 flex justify-between border-t border-stone-200 pt-4 font-medium dark:border-line">
             <span>{dict.cart.total}</span>
-            <span>{formatPrice(subtotal + shipping, locale)}</span>
+            <span>{formatPrice(totals.total, locale)}</span>
           </div>
 
           <CheckoutButton />

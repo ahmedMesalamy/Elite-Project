@@ -12,6 +12,7 @@ import { ProductPrice } from '@/components/ProductPrice'
 import { ProductJsonLd } from '@/components/ProductJsonLd'
 import { getProductBySlug, getRelatedProducts } from '@/lib/queries'
 import { decodeSlugParam } from '@/lib/route-params'
+import { getSiteContent } from '@/lib/site-settings'
 
 type Params = { params: Promise<{ slug: string; lang: string }> }
 
@@ -46,6 +47,9 @@ export default async function ProductPage({ params }: Params) {
   if (!product) notFound()
 
   const related = await getRelatedProducts(product, lang)
+  // Free with this render: the layout above already read Site Settings, and
+  // `getSiteContent` de-dupes per request.
+  const { promotions } = await getSiteContent(lang)
   const images = getProductImages(product)
   const variants = (product.variants ?? []).map((v) => ({
     size: v.size,
@@ -165,8 +169,23 @@ export default async function ProductPage({ params }: Params) {
             colors={colors}
           />
 
+          {/* Was a hard-coded "Free shipping over $75". It now quotes the live
+              free-delivery offer — the same sentence the banner shows — and
+              drops the delivery half entirely when the shop is not running it,
+              rather than promising something the checkout will not honour.
+
+              The banner wording is a sentence and ends in a full stop; here it
+              is the first half of a middot-separated pair, where that stop
+              would read as "$75.00. · 30-day returns". Trimmed rather than
+              removed at the source, because the banner still wants it — and
+              because an editor's own wording gets the same treatment. */}
           <p className="mt-4 text-center text-xs text-stone-400 dark:text-smoke">
-            {dict.product.shippingNote}
+            {[
+              promotions.freeDelivery?.message.replace(/[.\u06D4]\s*$/, ''),
+              dict.product.returnsNote,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           </p>
         </div>
       </div>

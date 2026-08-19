@@ -277,11 +277,15 @@ export interface Order {
    */
   subtotal?: number | null;
   /**
+   * What the buy-several-get-one-free offer took off, if it was running when this order was placed. Blank or zero means it was not.
+   */
+  discount?: number | null;
+  /**
    * Zero once the order reaches the free-delivery threshold.
    */
   shipping?: number | null;
   /**
-   * Goods plus delivery — what the customer paid.
+   * Goods, less any offer discount, plus delivery — what the customer paid.
    */
   total: number;
   currency?: string | null;
@@ -531,6 +535,7 @@ export interface OrdersSelect<T extends boolean = true> {
   email?: T;
   customer?: T;
   subtotal?: T;
+  discount?: T;
   shipping?: T;
   total?: T;
   currency?: T;
@@ -652,6 +657,62 @@ export interface SiteSetting {
    */
   announcementText?: string | null;
   /**
+   * The cheapest items in every qualifying group come off the total automatically — in the bag, at checkout, and on the receipt.
+   */
+  freeItemEnabled?: boolean | null;
+  /**
+   * Set 4 for “buy 4, get the 5th free”.
+   */
+  freeItemBuyQuantity?: number | null;
+  /**
+   * Usually 1. Counted per group, so a bag of ten earns the reward twice.
+   */
+  freeItemFreeQuantity?: number | null;
+  /**
+   * Leave empty and the wording is written from the numbers above, so changing 4 to 3 rewrites the banner by itself. Type your own to override it — {buy}, {free} and {total} are filled in for you.
+   */
+  freeItemText?: string | null;
+  /**
+   * Give the two offers different shapes — two identical strips stacked above the header read as one long sentence.
+   */
+  freeItemStyle?: ('strip' | 'gradient' | 'card' | 'ribbon' | 'ticker') | null;
+  /**
+   * One choice drives the whole banner — background, edge and text — in both light and dark mode.
+   */
+  freeItemAccent?: ('amber' | 'emerald' | 'rose' | 'violet' | 'ink') | null;
+  /**
+   * Either way the offer still applies to every order — this only decides where it is advertised.
+   */
+  freeItemPlacement?: ('everywhere' | 'bag') | null;
+  /**
+   * Switch off and every order pays the delivery charge below, whatever it is worth.
+   */
+  freeDeliveryEnabled?: boolean | null;
+  /**
+   * In US dollars, measured on the goods after any free items have come off — so the shop is never paying for the same item twice.
+   */
+  freeDeliveryThreshold?: number | null;
+  /**
+   * Leave empty to have it written from the amount above, so raising the threshold cannot leave the old figure on the page. {amount} and {rate} are filled in, already formatted as prices.
+   */
+  freeDeliveryText?: string | null;
+  /**
+   * Give the two offers different shapes — two identical strips stacked above the header read as one long sentence.
+   */
+  freeDeliveryStyle?: ('strip' | 'gradient' | 'card' | 'ribbon' | 'ticker') | null;
+  /**
+   * One choice drives the whole banner — background, edge and text — in both light and dark mode.
+   */
+  freeDeliveryAccent?: ('amber' | 'emerald' | 'rose' | 'violet' | 'ink') | null;
+  /**
+   * Either way the offer still applies to every order — this only decides where it is advertised.
+   */
+  freeDeliveryPlacement?: ('everywhere' | 'bag') | null;
+  /**
+   * In US dollars, charged on any order that has not earned free delivery. A shop that never charges for delivery sets this to 0 rather than switching the offer on with a threshold of nothing — that would advertise a promise it is not making.
+   */
+  deliveryRate?: number | null;
+  /**
    * The small uppercase line above the headline, e.g. “New Season”.
    */
   heroEyebrow?: string | null;
@@ -701,6 +762,20 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   showBrandNameWithLogo?: T;
   announcementEnabled?: T;
   announcementText?: T;
+  freeItemEnabled?: T;
+  freeItemBuyQuantity?: T;
+  freeItemFreeQuantity?: T;
+  freeItemText?: T;
+  freeItemStyle?: T;
+  freeItemAccent?: T;
+  freeItemPlacement?: T;
+  freeDeliveryEnabled?: T;
+  freeDeliveryThreshold?: T;
+  freeDeliveryText?: T;
+  freeDeliveryStyle?: T;
+  freeDeliveryAccent?: T;
+  freeDeliveryPlacement?: T;
+  deliveryRate?: T;
   heroEyebrow?: T;
   heroHeading?: T;
   heroSubheading?: T;

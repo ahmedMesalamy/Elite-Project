@@ -24,6 +24,7 @@ type OrderEmailCopy = {
   body: string
   itemsHeading: string
   subtotal: string
+  discount: string
   shipping: string
   free: string
   total: string
@@ -38,6 +39,7 @@ const COPY: Record<Locale, OrderEmailCopy> = {
     body: 'We have received your payment and your order is being prepared. Here is what you bought.',
     itemsHeading: 'Your order',
     subtotal: 'Subtotal',
+    discount: 'Offer discount',
     shipping: 'Delivery',
     free: 'Free',
     total: 'Total',
@@ -50,6 +52,7 @@ const COPY: Record<Locale, OrderEmailCopy> = {
     body: 'استلمنا دفعتك ويجري تجهيز طلبك. إليك ما اشتريته.',
     itemsHeading: 'طلبك',
     subtotal: 'المجموع الفرعي',
+    discount: 'خصم العرض',
     shipping: 'الشحن',
     free: 'مجاني',
     total: 'الإجمالي',
@@ -107,10 +110,13 @@ export function orderConfirmationHTML(order: Order, locale: Locale): string {
   // total is the only figure that was ever true for them.
   const subtotal = order.subtotal ?? order.total
   const shipping = order.shipping ?? 0
+  // Likewise for orders placed before the offers existed, and for every order
+  // placed while the free-item offer was switched off.
+  const discount = order.discount ?? 0
 
-  const summaryRow = (label: string, value: string, bold = false) => `<tr>
+  const summaryRow = (label: string, value: string, bold = false, tone = '#1c1917') => `<tr>
       <td style="padding:4px 0;font-size:14px;color:${bold ? '#1c1917' : '#57534e'};font-weight:${bold ? '600' : '400'};text-align:${align};">${label}</td>
-      <td style="padding:4px 0;font-size:14px;color:#1c1917;font-weight:${bold ? '600' : '400'};text-align:${opposite};white-space:nowrap;">${value}</td>
+      <td style="padding:4px 0;font-size:14px;color:${tone};font-weight:${bold ? '600' : '400'};text-align:${opposite};white-space:nowrap;">${value}</td>
     </tr>`
 
   const address = order.shippingAddress
@@ -152,6 +158,22 @@ export function orderConfirmationHTML(order: Order, locale: Locale): string {
 
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px;">
                   ${summaryRow(copy.subtotal, escapeHtml(formatPrice(subtotal, locale)))}
+                  ${
+                    // Only shown when the offer actually took something off, so a
+                    // receipt never carries a line reading "Offer discount $0.00"
+                    // and inviting the question of which offer that was.
+                    discount > 0
+                      ? summaryRow(
+                          copy.discount,
+                          // `dir="ltr"` on the cell so the minus stays on the
+                          // left of the number in Arabic mail too — email
+                          // clients have no `unicode-bidi: isolate` to lean on.
+                          `<span dir="ltr">−${escapeHtml(formatPrice(discount, locale))}</span>`,
+                          false,
+                          '#047857',
+                        )
+                      : ''
+                  }
                   ${summaryRow(copy.shipping, shipping === 0 ? copy.free : escapeHtml(formatPrice(shipping, locale)))}
                   ${summaryRow(copy.total, escapeHtml(formatPrice(order.total, locale)), true)}
                 </table>
