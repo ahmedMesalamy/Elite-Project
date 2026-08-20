@@ -165,6 +165,8 @@ export const ar = {
     freeItemLabel: (buy: number, free: number) => `اشترِ ${buy} واحصل على ${free} مجانًا`,
     freeItemEarned: (count: number) => `${pieces(count)} مجانًا في هذه الحقيبة.`,
     freeItemProgress: (count: number) => `أضف ${pieces(count)} أخرى فتصبح أرخص قطعة مجانية.`,
+    /** Closes the corner popup. The icon is an X and says nothing on its own. */
+    dismiss: 'إغلاق العرض',
   },
   cart: {
     loadingBag: 'جارٍ تحميل حقيبتك…',

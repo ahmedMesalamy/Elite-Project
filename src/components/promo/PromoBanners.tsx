@@ -1,9 +1,11 @@
 import type { BannerPlacement, Promotions } from '@/lib/promotions'
 
 import { PromoBanner } from './PromoBanner'
+import { PromoToasts, type ToastOffer } from './PromoToasts'
 
 /**
- * Every offer banner that belongs in one spot, in a fixed order.
+ * Every offer that belongs in one spot, in a fixed order, split by how it is
+ * presented.
  *
  * Two offers can run at once, and which of them a given place shows is the
  * editor's call — so this asks the question once, here, rather than leaving two
@@ -12,6 +14,11 @@ import { PromoBanner } from './PromoBanner'
  * Free items first, delivery second, always. The order is not configurable on
  * purpose: the discount is the louder claim, and a shop that switches the two
  * around between the header and the bag page looks like it changed its mind.
+ *
+ * The split at the bottom is what keeps the popup honest. Five of the six
+ * styles are markup in the page flow and stay server-rendered; `popup` floats
+ * out of the flow and needs a timer, a dismiss button and a memory, so it goes
+ * to a Client Component and nothing else has to become one.
  */
 export function PromoBanners({
   promotions,
@@ -23,36 +30,48 @@ export function PromoBanners({
   /** True inside the page container — see `PromoBanner`'s own `contained`. */
   contained?: boolean
 }) {
-  const banners = [
+  const showing = [
     ...(promotions.freeItem
       ? [{ key: 'free-item', kind: 'gift' as const, ...promotions.freeItem }]
       : []),
     ...(promotions.freeDelivery
       ? [{ key: 'free-delivery', kind: 'delivery' as const, ...promotions.freeDelivery }]
       : []),
-  ].filter((banner) => banner.look.placement === placement)
+  ].filter((offer) => offer.look.placement === placement)
+
+  const inline = showing.filter((offer) => offer.look.style !== 'popup')
+  const toasts: ToastOffer[] = showing.filter((offer) => offer.look.style === 'popup')
 
   // Render nothing rather than an empty wrapper, so the header still sits
   // directly under the announcement bar when no offer is running.
-  if (banners.length === 0) return null
+  if (showing.length === 0) return null
 
   return (
-    <div className={contained ? 'space-y-3' : undefined}>
-      {banners.map((banner) => (
-        <div
-          key={banner.key}
-          // Inside the page the banner is an element on it, so the full-bleed
-          // styles need corners to stop looking like they escaped the layout.
-          className={contained ? 'overflow-hidden rounded-sm' : undefined}
-        >
-          <PromoBanner
-            message={banner.message}
-            look={banner.look}
-            kind={banner.kind}
-            contained={contained}
-          />
+    <>
+      {inline.length > 0 && (
+        <div className={contained ? 'space-y-3' : undefined}>
+          {inline.map((offer) => (
+            <div
+              key={offer.key}
+              // Inside the page the banner is an element on it, so the
+              // full-bleed styles need corners to stop looking like they
+              // escaped the layout.
+              className={contained ? 'overflow-hidden rounded-sm' : undefined}
+            >
+              <PromoBanner
+                message={offer.message}
+                look={offer.look}
+                kind={offer.kind}
+                contained={contained}
+              />
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
+      )}
+      {/* Fixed to the viewport, so `contained` means nothing to it — a toast
+          is in the same corner whether the offer was placed site-wide or on
+          the bag page alone. */}
+      <PromoToasts offers={toasts} />
+    </>
   )
 }

@@ -141,6 +141,8 @@ export const en = {
       `${count} ${count === 1 ? 'item is' : 'items are'} free in this bag.`,
     freeItemProgress: (count: number) =>
       `Add ${count} more ${count === 1 ? 'item' : 'items'} and the cheapest one is free.`,
+    /** Closes the corner popup. The icon is an X and says nothing on its own. */
+    dismiss: 'Dismiss',
   },
   cart: {
     loadingBag: 'Loading your bag…',

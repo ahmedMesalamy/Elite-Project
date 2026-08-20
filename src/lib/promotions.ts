@@ -45,12 +45,17 @@ const oneOf =
 /**
  * The looks a banner can be given, in the order the admin panel lists them.
  *
- * Five rather than one because the two offers run side by side: a shop
+ * Several rather than one because the two offers run side by side: a shop
  * announcing "buy 4, get 1 free" and "free delivery over $75" in the same
  * treatment reads as one long sentence nobody finishes. Giving each its own
  * shape is what keeps the second banner from being wallpaper.
+ *
+ * The first five are bands and shapes rendered in the page flow. `popup` is the
+ * odd one and is handled separately: it leaves the flow entirely and floats in
+ * over the corner, with a delay and a dismissal to remember, so it is routed to
+ * a client component while the rest stay server-rendered markup.
  */
-export const BANNER_STYLES = ['strip', 'gradient', 'card', 'ribbon', 'ticker'] as const
+export const BANNER_STYLES = ['strip', 'gradient', 'card', 'ribbon', 'ticker', 'popup'] as const
 
 export type BannerStyle = (typeof BANNER_STYLES)[number]
 
@@ -147,6 +152,25 @@ export const OFFER_DEFAULTS = {
  * Mirrored by the `defaultValue`s on the admin fields, so what an editor sees
  * in the panel is what a never-saved shop is already rendering.
  */
+/**
+ * How long the corner toast waits before sliding in, in milliseconds.
+ *
+ * Not immediate: a toast that is already there when the page paints reads as
+ * part of the furniture and gets dismissed with the same reflex as a cookie
+ * banner. Arriving a beat after the shopper has started reading is what makes
+ * it register as something the shop is telling them.
+ *
+ * Not configurable, and deliberately so — it is a detail of how the popup
+ * behaves rather than a decision about the offer, and every extra field in
+ * Site Settings is one more thing to understand before running a promotion.
+ */
+export const POPUP_DELAY_MS = 2500
+
+/**
+ * Added between two popups, so a shop running both does not fire them at once.
+ */
+export const POPUP_STAGGER_MS = 700
+
 export const BANNER_DEFAULTS = {
   freeItem: { style: 'gradient', accent: 'violet' },
   freeDelivery: { style: 'strip', accent: 'emerald' },

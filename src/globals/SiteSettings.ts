@@ -80,6 +80,7 @@ const BANNER_STYLE_LABELS: Record<BannerStyle, Label> = {
   card: { en: 'Highlight card', ar: 'بطاقة بارزة' },
   ribbon: { en: 'Centred ribbon', ar: 'شارة في المنتصف' },
   ticker: { en: 'Scrolling ticker', ar: 'شريط متحرّك' },
+  popup: { en: 'Corner popup', ar: 'نافذة منبثقة في الزاوية' },
 }
 
 const BANNER_ACCENT_LABELS: Record<BannerAccent, Label> = {
@@ -118,8 +119,8 @@ const bannerLookFields = (prefix: 'freeItem' | 'freeDelivery', enabledBy: string
       options: optionsFrom(BANNER_STYLES, BANNER_STYLE_LABELS),
       admin: {
         description: {
-          en: 'Give the two offers different shapes — two identical strips stacked above the header read as one long sentence.',
-          ar: 'امنح العرضين شكلين مختلفين — شريطان متطابقان فوق الترويسة يبدوان وكأنهما جملة واحدة طويلة.',
+          en: 'Give the two offers different shapes — two identical strips stacked above the header read as one long sentence. “Corner popup” is the odd one: instead of sitting on the page it slides into the corner a moment after it loads, and stays closed once the shopper closes it.',
+          ar: 'امنح العرضين شكلين مختلفين — شريطان متطابقان فوق الترويسة يبدوان وكأنهما جملة واحدة طويلة. و«النافذة المنبثقة في الزاوية» تختلف عن البقية: فبدل أن تستقر في الصفحة تنزلق إلى الزاوية بعد لحظة من فتحها، وتبقى مغلقة بعد أن يغلقها المتسوّق.',
         },
       },
     },

@@ -295,10 +295,46 @@ h3 {
   }
 }
 
+/* The corner toast. Rises as it fades in, on a decelerating curve so it settles
+   rather than stops — the difference between something arriving and something
+   being switched on. `both` holds the opening frame during the delay React
+   applies before mounting it. */
+.promo-toast {
+  animation: promo-toast-in 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes promo-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .promo-drift,
   .promo-ticker {
     animation: none;
+  }
+
+  /* The toast still needs to appear — it is mounted on a timer, so removing
+     the animation outright would have it blink into place. Fading with no
+     movement is the version that respects the request without losing the cue
+     that something new arrived. */
+  .promo-toast {
+    animation: promo-toast-fade 200ms ease-out both;
+  }
+
+  @keyframes promo-toast-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 
   /* A stopped ticker is four copies of one sentence running off both edges.

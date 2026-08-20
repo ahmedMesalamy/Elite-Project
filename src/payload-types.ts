@@ -673,9 +673,9 @@ export interface SiteSetting {
    */
   freeItemText?: string | null;
   /**
-   * Give the two offers different shapes — two identical strips stacked above the header read as one long sentence.
+   * Give the two offers different shapes — two identical strips stacked above the header read as one long sentence. “Corner popup” is the odd one: instead of sitting on the page it slides into the corner a moment after it loads, and stays closed once the shopper closes it.
    */
-  freeItemStyle?: ('strip' | 'gradient' | 'card' | 'ribbon' | 'ticker') | null;
+  freeItemStyle?: ('strip' | 'gradient' | 'card' | 'ribbon' | 'ticker' | 'popup') | null;
   /**
    * One choice drives the whole banner — background, edge and text — in both light and dark mode.
    */
@@ -697,9 +697,9 @@ export interface SiteSetting {
    */
   freeDeliveryText?: string | null;
   /**
-   * Give the two offers different shapes — two identical strips stacked above the header read as one long sentence.
+   * Give the two offers different shapes — two identical strips stacked above the header read as one long sentence. “Corner popup” is the odd one: instead of sitting on the page it slides into the corner a moment after it loads, and stays closed once the shopper closes it.
    */
-  freeDeliveryStyle?: ('strip' | 'gradient' | 'card' | 'ribbon' | 'ticker') | null;
+  freeDeliveryStyle?: ('strip' | 'gradient' | 'card' | 'ribbon' | 'ticker' | 'popup') | null;
   /**
    * One choice drives the whole banner — background, edge and text — in both light and dark mode.
    */
