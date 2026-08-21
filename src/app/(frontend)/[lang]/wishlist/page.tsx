@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 
 import { useI18n } from '@/components/i18n/I18nProvider'
+import { useLayout } from '@/components/layout/LayoutProvider'
 import { ProductCard } from '@/components/ProductCard'
+import { ProductGrid } from '@/components/ProductGrid'
 import { useWishlist } from '@/components/wishlist/WishlistProvider'
 import type { Product } from '@/payload-types'
 
@@ -20,6 +22,7 @@ import type { Product } from '@/payload-types'
 export default function WishlistPage() {
   const { ids, hydrated, keepOnly } = useWishlist()
   const { dict, locale, href } = useI18n()
+  const layout = useLayout()
   const [fetched, setFetched] = useState<Product[] | null>(null)
 
   // An empty list needs no request, so the result is derived rather than stored.
@@ -73,7 +76,7 @@ export default function WishlistPage() {
         <p className="mt-3 text-stone-500 dark:text-smoke">{dict.wishlist.emptyBody}</p>
         <Link
           href={href()}
-          className="mt-8 inline-block rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+          className="mt-8 inline-block rounded-control bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
         >
           {dict.common.continueShopping}
         </Link>
@@ -92,7 +95,7 @@ export default function WishlistPage() {
         </p>
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 xl:grid-cols-4">
+      <ProductGrid density={layout.productGrid}>
         {products.map((product, index) => (
           <ProductCard
             key={product.id}
@@ -101,9 +104,11 @@ export default function WishlistPage() {
             // Same reasoning as the shop grid: the widest breakpoint shows four
             // per row, and one of them is the LCP image.
             priority={index < 4}
+            cardStyle={layout.productCard}
+            imageFit={layout.imageFit}
           />
         ))}
-      </div>
+      </ProductGrid>
     </div>
   )
 }

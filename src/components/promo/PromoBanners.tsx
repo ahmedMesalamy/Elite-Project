@@ -56,7 +56,7 @@ export function PromoBanners({
               // Inside the page the banner is an element on it, so the
               // full-bleed styles need corners to stop looking like they
               // escaped the layout.
-              className={contained ? 'overflow-hidden rounded-sm' : undefined}
+              className={contained ? 'overflow-hidden rounded-control' : undefined}
             >
               <PromoBanner
                 message={offer.message}

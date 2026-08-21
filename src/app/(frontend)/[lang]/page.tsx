@@ -1,6 +1,7 @@
 import { HomeHero } from '@/components/HomeHero'
 import { Pagination } from '@/components/Pagination'
 import { ProductCard } from '@/components/ProductCard'
+import { ProductGrid } from '@/components/ProductGrid'
 import { ShopFilters } from '@/components/ShopFilters'
 import { ShopSort } from '@/components/ShopSort'
 import { getDictionary, toLocale } from '@/i18n'
@@ -60,7 +61,7 @@ export default async function ShopPage({
               {filters.search ? dict.home.emptySearch : dict.home.emptyFilters}
             </p>
           ) : (
-            <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 xl:grid-cols-4">
+            <ProductGrid density={site.layout.productGrid}>
               {products.map((product, index) => (
                 <ProductCard
                   key={product.id}
@@ -71,9 +72,11 @@ export default async function ShopPage({
                   // it — eagerly loading a whole row here would compete with
                   // the image the page is actually measured on.
                   priority={index < 2}
+                  cardStyle={site.layout.productCard}
+                  imageFit={site.layout.imageFit}
                 />
               ))}
-            </div>
+            </ProductGrid>
           )}
 
           <Pagination filters={filters} page={page} totalPages={totalPages} lang={lang} />

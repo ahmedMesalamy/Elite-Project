@@ -60,7 +60,7 @@ export function NavIconLink({
         aria-hidden
         // `pointer-events-none` keeps the label from sitting between the cursor
         // and the link it belongs to, which would flicker the hover state.
-        className="pointer-events-none absolute top-full left-1/2 z-10 mt-1 -translate-x-1/2 rounded-sm bg-stone-900 px-2 py-1 text-xs whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 dark:bg-stone-100 dark:text-stone-900"
+        className="pointer-events-none absolute top-full left-1/2 z-10 mt-1 -translate-x-1/2 rounded-control bg-stone-900 px-2 py-1 text-xs whitespace-nowrap text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 dark:bg-stone-100 dark:text-stone-900"
       >
         {tooltip ?? label}
       </span>

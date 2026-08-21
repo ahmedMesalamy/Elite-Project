@@ -34,7 +34,7 @@ export type PromoBannerProps = {
 }
 
 /** The page's own gutter, which a full-bleed banner has to reproduce. */
-const GUTTER = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'
+const GUTTER = 'site-container'
 
 export function PromoBanner({ message, look, kind, contained = false }: PromoBannerProps) {
   const accent = ACCENTS[look.accent]
@@ -87,7 +87,7 @@ export function PromoBanner({ message, look, kind, contained = false }: PromoBan
       return (
         <div className={frame}>
           <div
-            className={`flex items-center gap-3 rounded-sm border border-dashed px-4 py-3 ${accent.soft} ${accent.border}`}
+            className={`flex items-center gap-3 rounded-control border border-dashed px-4 py-3 ${accent.soft} ${accent.border}`}
           >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-current/10">
               <BannerIcon kind={kind} />

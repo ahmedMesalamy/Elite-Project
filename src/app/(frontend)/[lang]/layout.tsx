@@ -7,6 +7,7 @@ import type { ReactNode } from 'react'
 import { AnnouncementBar } from '@/components/AnnouncementBar'
 import { CartProvider } from '@/components/cart/CartProvider'
 import { I18nProvider } from '@/components/i18n/I18nProvider'
+import { LayoutProvider } from '@/components/layout/LayoutProvider'
 import { PromoBanners } from '@/components/promo/PromoBanners'
 import { PromotionsProvider } from '@/components/promo/PromotionsProvider'
 import { SiteFooter } from '@/components/SiteFooter'
@@ -114,7 +115,7 @@ export default async function RootLayout({
   // has to price a bag — without it fetching them itself. Free either way: the
   // header and footer already read this global on every render, and the read is
   // de-duped per request (see `getSiteContent`).
-  const { promotions } = await getSiteContent(lang)
+  const { promotions, layout } = await getSiteContent(lang)
 
   return (
     <html
@@ -122,6 +123,13 @@ export default async function RootLayout({
       dir={LOCALE_DIR[lang]}
       className={fontVariables(lang)}
       data-theme={preference}
+      // Corners and page width ride the same mechanism the theme does: an
+      // attribute here, CSS variables redefined against it in styles.css. That
+      // is what lets one editor choice reach a button in the footer and a card
+      // in the grid without either component being told about it — and it is
+      // resolved before the first byte of HTML, so nothing reflows into place.
+      data-corners={layout.corners}
+      data-width={layout.contentWidth}
     >
       <head>
         {/* Mobile browser chrome. While following the OS we hand the browser
@@ -148,22 +156,22 @@ export default async function RootLayout({
       <body className="flex min-h-screen flex-col bg-background font-sans text-stone-900 antialiased dark:text-stone-100">
         <ThemeProvider initialPreference={preference}>
           <I18nProvider locale={lang}>
-            <PromotionsProvider promotions={promotions}>
-              <CartProvider>
-                <WishlistProvider>
-                  <AnnouncementBar lang={lang} />
-                  {/* Under the announcement bar rather than over it: that strip
+            <LayoutProvider layout={layout}>
+              <PromotionsProvider promotions={promotions}>
+                <CartProvider>
+                  <WishlistProvider>
+                    <AnnouncementBar lang={lang} />
+                    {/* Under the announcement bar rather than over it: that strip
                       is the shop's standing message, and an offer that comes
                       and goes should not push it around. */}
-                  <PromoBanners promotions={promotions} placement="everywhere" />
-                  <SiteHeader lang={lang} />
-                  <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-                    {children}
-                  </main>
-                  <SiteFooter lang={lang} />
-                </WishlistProvider>
-              </CartProvider>
-            </PromotionsProvider>
+                    <PromoBanners promotions={promotions} placement="everywhere" />
+                    <SiteHeader lang={lang} layout={layout.header} />
+                    <main className="site-container flex-1 py-8 sm:py-10">{children}</main>
+                    <SiteFooter lang={lang} style={layout.footer} />
+                  </WishlistProvider>
+                </CartProvider>
+              </PromotionsProvider>
+            </LayoutProvider>
           </I18nProvider>
         </ThemeProvider>
       </body>

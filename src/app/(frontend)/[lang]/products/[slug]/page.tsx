@@ -8,6 +8,7 @@ import { LOCALES, getDictionary, toLocale, withLocale } from '@/i18n'
 import type { Category } from '@/payload-types'
 import { getProductImages } from '@/lib/media'
 import { ProductCard } from '@/components/ProductCard'
+import { ProductGrid } from '@/components/ProductGrid'
 import { ProductPrice } from '@/components/ProductPrice'
 import { ProductJsonLd } from '@/components/ProductJsonLd'
 import { getProductBySlug, getRelatedProducts } from '@/lib/queries'
@@ -49,7 +50,7 @@ export default async function ProductPage({ params }: Params) {
   const related = await getRelatedProducts(product, lang)
   // Free with this render: the layout above already read Site Settings, and
   // `getSiteContent` de-dupes per request.
-  const { promotions } = await getSiteContent(lang)
+  const { promotions, layout } = await getSiteContent(lang)
   const images = getProductImages(product)
   const variants = (product.variants ?? []).map((v) => ({
     size: v.size,
@@ -107,7 +108,7 @@ export default async function ProductPage({ params }: Params) {
                 // so the product a shopper tapped is the product they land on
                 // — a cut-out cropped here after being whole on the card reads
                 // as a different photo.
-                className={`aspect-4/5 overflow-hidden rounded-sm bg-surface p-6 sm:p-8 dark:bg-stone-900 ${
+                className={`aspect-4/5 overflow-hidden rounded-control bg-surface p-6 sm:p-8 dark:bg-stone-900 ${
                   i === 0 ? 'sm:col-span-2 lg:col-span-1' : ''
                 }`}
               >
@@ -126,7 +127,7 @@ export default async function ProductPage({ params }: Params) {
               </div>
             ))
           ) : (
-            <div className="flex aspect-4/5 items-center justify-center rounded-sm bg-stone-100 text-stone-400 dark:text-smoke dark:bg-stone-900">
+            <div className="flex aspect-4/5 items-center justify-center rounded-control bg-stone-100 text-stone-400 dark:text-smoke dark:bg-stone-900">
               {dict.common.noImage}
             </div>
           )}
@@ -195,11 +196,17 @@ export default async function ProductPage({ params }: Params) {
           <h2 className="border-b border-stone-200 pb-3 text-sm font-medium tracking-wide text-stone-500 uppercase dark:border-line dark:text-smoke">
             {dict.product.related}
           </h2>
-          <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-8 sm:mt-8 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-12 xl:grid-cols-4">
+          <ProductGrid density={layout.productGrid}>
             {related.map((item) => (
-              <ProductCard key={item.id} product={item} lang={lang} />
+              <ProductCard
+                key={item.id}
+                product={item}
+                lang={lang}
+                cardStyle={layout.productCard}
+                imageFit={layout.imageFit}
+              />
             ))}
-          </div>
+          </ProductGrid>
         </section>
       )}
     </div>

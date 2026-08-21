@@ -33,7 +33,7 @@ export function AccountMenu({
   const label = customer ? dict.nav.account : dict.nav.signIn
 
   const buttonClass =
-    'block w-full rounded-sm bg-stone-900 px-4 py-2.5 text-center text-xs font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white'
+    'block w-full rounded-control bg-stone-900 px-4 py-2.5 text-center text-xs font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white'
 
   return (
     <div className="group relative">
@@ -49,7 +49,7 @@ export function AccountMenu({
           padding, so the cursor never crosses dead space on its way down —
           a margin here would drop the hover and snap the panel shut. */}
       <div className="invisible absolute inset-e-0 top-full z-20 pt-2 opacity-0 transition-opacity group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-        <div className="w-64 rounded-sm border border-stone-200 bg-white p-4 shadow-lg dark:border-line dark:bg-stone-950">
+        <div className="w-64 rounded-control border border-stone-200 bg-white p-4 shadow-lg dark:border-line dark:bg-stone-950">
           <p className="flex items-center gap-2 text-sm font-medium text-stone-900 dark:text-stone-100">
             <UserIcon />
             {dict.account.heading}

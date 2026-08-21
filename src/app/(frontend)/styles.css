@@ -27,6 +27,21 @@
   --color-surface: rgb(var(--surface));
   --color-footer: rgb(var(--footer));
 
+  /* ---------------------------------------------------------------------
+     Corner radius
+     ---------------------------------------------------------------------
+     Two radii, one decision. `rounded-control` is every button, field, badge
+     and small chip; `rounded-card` is every panel and product card. Both read
+     from the `--corner-*` variables redefined per `data-corners` below, so
+     Site Settings → Layout retunes the whole site's corners at once.
+
+     Indirected through a second variable rather than redeclared here, for the
+     same reason the surfaces above are: a `@theme` value is read once to
+     generate the utility, so anything that has to change at runtime has to
+     change behind it. Generates `rounded-card`, `rounded-control`. */
+  --radius-card: var(--corner-card);
+  --radius-control: var(--corner-control);
+
   /* Every rule and hairline on the site: card edges, section dividers, table
      rows. Carried as a full colour rather than a channel triple because the
      dark value needs an alpha — a white line at full strength cuts the page
@@ -43,6 +58,65 @@
   --surface: 255 255 255;
   --footer: 12 10 9;
   --line: oklch(0.923 0.003 48.717); /* stone-200 */
+
+  /* The layout tokens. Both are declared here as the values the storefront
+     shipped with, so a page rendered before Site Settings has ever been opened
+     — or against a database missing the columns — is the site as it was.
+     `data-corners` and `data-width` on <html> override them, exactly as
+     `data-theme` overrides the surfaces above. */
+  --corner-card: 0.5rem; /* rounded-lg */
+  --corner-control: 0.125rem; /* rounded-sm */
+  --content-max: 80rem; /* max-w-7xl */
+}
+
+/* Squared off. Not zero-radius-as-an-accident: a shop choosing this wants the
+   hard edge, so the badges and chips go with it rather than staying soft. */
+:root[data-corners='sharp'] {
+  --corner-card: 0;
+  --corner-control: 0;
+}
+
+/* Fully rounded controls against a generously rounded card. The control radius
+   is a pill rather than a large radius, because a button at 1rem reads as a
+   mistake next to a 1rem card — it has to be unmistakably deliberate. */
+:root[data-corners='round'] {
+  --corner-card: 1.25rem;
+  --corner-control: 9999px;
+}
+
+:root[data-width='wide'] {
+  --content-max: 96rem;
+}
+
+:root[data-width='narrow'] {
+  --content-max: 64rem;
+}
+
+/* The one gutter every full-width row shares: the header, the announcement
+   strip, the offer banners, the page body and the footer.
+
+   A plain class rather than a Tailwind utility, because the width has to come
+   from a variable and the padding has to step at two breakpoints — and because
+   the alignment only works if all five use the identical rule. Written out
+   once here, the way `mx-auto max-w-7xl px-4 sm:px-6 lg:px-8` was written out
+   five times before. */
+.site-container {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--content-max);
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .site-container {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .site-container {
+    padding-inline: 2rem;
+  }
 }
 
 /* ---------------------------------------------------------------------------

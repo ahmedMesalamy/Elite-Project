@@ -3,6 +3,23 @@ import type { DefaultValue, Field, GlobalConfig } from 'payload'
 import { type Dictionary, getDictionary, toLocale } from '@/i18n'
 import { CACHE_TAGS, revalidateTags } from '@/lib/cache'
 import {
+  CONTENT_WIDTHS,
+  CORNER_STYLES,
+  FOOTER_STYLES,
+  HEADER_LAYOUTS,
+  IMAGE_FITS,
+  LAYOUT_DEFAULTS,
+  PRODUCT_CARDS,
+  PRODUCT_GRIDS,
+  type ContentWidth,
+  type CornerStyle,
+  type FooterStyle,
+  type HeaderLayout,
+  type ImageFit,
+  type ProductCardStyle,
+  type ProductGrid,
+} from '@/lib/layout'
+import {
   BANNER_ACCENTS,
   BANNER_PLACEMENTS,
   BANNER_STYLES,
@@ -73,6 +90,47 @@ type Label = { en: string; ar: string }
  */
 const optionsFrom = <T extends string>(values: readonly T[], labels: Record<T, Label>) =>
   values.map((value) => ({ value, label: labels[value] }))
+
+const HEADER_LAYOUT_LABELS: Record<HeaderLayout, Label> = {
+  inline: { en: 'Logo left, search in the middle', ar: 'الشعار يمينًا والبحث في المنتصف' },
+  centered: { en: 'Logo centred, everything beneath', ar: 'الشعار في المنتصف وما تحته' },
+  stacked: { en: 'Logo left, search on its own row', ar: 'الشعار جانبًا والبحث في سطر مستقل' },
+}
+
+const CONTENT_WIDTH_LABELS: Record<ContentWidth, Label> = {
+  standard: { en: 'Standard', ar: 'قياسي' },
+  wide: { en: 'Wide', ar: 'عريض' },
+  narrow: { en: 'Narrow', ar: 'ضيّق' },
+}
+
+const CORNER_STYLE_LABELS: Record<CornerStyle, Label> = {
+  soft: { en: 'Soft', ar: 'ناعمة' },
+  sharp: { en: 'Square', ar: 'حادّة' },
+  round: { en: 'Rounded', ar: 'دائرية' },
+}
+
+const FOOTER_STYLE_LABELS: Record<FooterStyle, Label> = {
+  dark: { en: 'Dark band', ar: 'شريط داكن' },
+  light: { en: 'Light, with a rule', ar: 'فاتح مع خط فاصل' },
+  minimal: { en: 'Minimal, one centred line', ar: 'مختصر في سطر واحد' },
+}
+
+const PRODUCT_GRID_LABELS: Record<ProductGrid, Label> = {
+  comfortable: { en: 'Comfortable — 2 / 3 / 4 across', ar: 'مريح — 2 / 3 / 4 في الصف' },
+  compact: { en: 'Compact — 2 / 4 / 5 across', ar: 'مضغوط — 2 / 4 / 5 في الصف' },
+  spacious: { en: 'Spacious — 1 / 2 / 3 across', ar: 'واسع — 1 / 2 / 3 في الصف' },
+}
+
+const PRODUCT_CARD_LABELS: Record<ProductCardStyle, Label> = {
+  surface: { en: 'Card', ar: 'بطاقة' },
+  plain: { en: 'No card', ar: 'بلا بطاقة' },
+  outline: { en: 'Outline only', ar: 'إطار فقط' },
+}
+
+const IMAGE_FIT_LABELS: Record<ImageFit, Label> = {
+  contain: { en: 'Fit the whole product in', ar: 'إظهار المنتج كاملًا' },
+  cover: { en: 'Fill the frame, cropping', ar: 'ملء الإطار مع الاقتصاص' },
+}
 
 const BANNER_STYLE_LABELS: Record<BannerStyle, Label> = {
   strip: { en: 'Slim bar', ar: 'شريط رفيع' },
@@ -263,6 +321,128 @@ export const SiteSettings: GlobalConfig = {
                   ar: 'الشريط الداكن الرفيع أعلى الترويسة.',
                 },
               },
+            },
+          ],
+        },
+        {
+          label: { en: 'Layout', ar: 'التخطيط' },
+          description: {
+            en: 'How the shop is arranged. Every option starts on what the site has been showing, so nothing here changes until you change it — and any of it can be changed back in one click.',
+            ar: 'طريقة ترتيب المتجر. يبدأ كل خيار على ما يعرضه الموقع أصلًا، فلا يتغيّر شيء حتى تغيّره أنت — ويمكن التراجع عن أي خيار بنقرة واحدة.',
+          },
+          fields: [
+            {
+              type: 'collapsible',
+              label: { en: 'Page frame', ar: 'إطار الصفحة' },
+              fields: [
+                {
+                  name: 'headerLayout',
+                  type: 'select',
+                  defaultValue: LAYOUT_DEFAULTS.header,
+                  label: { en: 'Header arrangement', ar: 'ترتيب الترويسة' },
+                  options: optionsFrom(HEADER_LAYOUTS, HEADER_LAYOUT_LABELS),
+                  admin: {
+                    description: {
+                      en: 'On a phone all three look the same: the bag stays out in the open, the rest folds into the menu, and search keeps its own row. That is not a style choice — the full row does not fit a phone in either language.',
+                      ar: 'تتشابه الخيارات الثلاثة على الهاتف: تبقى الحقيبة ظاهرة، وتنطوي البقية في القائمة، ويحتفظ البحث بسطره. وهذا ليس خيارًا جماليًا — فالصف الكامل لا يتّسع في الهاتف بأي من اللغتين.',
+                    },
+                  },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'contentWidth',
+                      type: 'select',
+                      defaultValue: LAYOUT_DEFAULTS.contentWidth,
+                      label: { en: 'Content width', ar: 'عرض المحتوى' },
+                      options: optionsFrom(CONTENT_WIDTHS, CONTENT_WIDTH_LABELS),
+                      admin: {
+                        description: {
+                          en: 'How far the page runs on a wide screen. Moves the header, the footer, the banners and the page body together — they have to agree or the site looks misaligned.',
+                          ar: 'إلى أي مدى تمتد الصفحة على الشاشات العريضة. يحرّك الترويسة والتذييل واللافتات والمحتوى معًا، فلا بد أن تتفق وإلا بدا الموقع غير متناسق.',
+                        },
+                      },
+                    },
+                    {
+                      name: 'cornerStyle',
+                      type: 'select',
+                      defaultValue: LAYOUT_DEFAULTS.corners,
+                      label: { en: 'Corners', ar: 'الزوايا' },
+                      options: optionsFrom(CORNER_STYLES, CORNER_STYLE_LABELS),
+                      admin: {
+                        description: {
+                          en: 'Every card, button and field at once. One setting rather than two, because a shop with rounded buttons and square cards does not read as a style — it reads as a mistake.',
+                          ar: 'يشمل كل بطاقة وزر وحقل دفعة واحدة. إعداد واحد لا اثنان، لأن متجرًا بأزرار دائرية وبطاقات حادّة لا يبدو أسلوبًا بل خطأً.',
+                        },
+                      },
+                    },
+                  ],
+                },
+                {
+                  name: 'footerStyle',
+                  type: 'select',
+                  defaultValue: LAYOUT_DEFAULTS.footer,
+                  label: { en: 'Footer', ar: 'التذييل' },
+                  options: optionsFrom(FOOTER_STYLES, FOOTER_STYLE_LABELS),
+                  admin: {
+                    description: {
+                      en: 'The minimal option drops the tagline and the shop link rather than shrinking them — a short footer that still lists everything is just a cramped one.',
+                      ar: 'يحذف الخيار المختصر الشعار النصي ورابط المتجر بدل تصغيرهما — فالتذييل القصير الذي يعرض كل شيء ليس مختصرًا بل مزدحمًا.',
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              type: 'collapsible',
+              label: { en: 'Product grid', ar: 'شبكة المنتجات' },
+              fields: [
+                {
+                  name: 'productGrid',
+                  type: 'select',
+                  defaultValue: LAYOUT_DEFAULTS.productGrid,
+                  label: { en: 'Products across the page', ar: 'عدد المنتجات في الصف' },
+                  options: optionsFrom(PRODUCT_GRIDS, PRODUCT_GRID_LABELS),
+                  admin: {
+                    description: {
+                      en: 'The three counts are phone / tablet / desktop. Applies to the shop page, the saved items and the “you may also like” row alike. Compact suits a deep catalogue; spacious suits a short one, where each product can afford to be an image.',
+                      ar: 'الأعداد الثلاثة للهاتف واللوحي والحاسوب. تنطبق على صفحة المتجر والعناصر المحفوظة وصف «قد يعجبك أيضًا». المضغوط يناسب الكتالوج الكبير، والواسع يناسب القصير حيث يمكن لكل منتج أن يكون صورة.',
+                    },
+                  },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'productCardStyle',
+                      type: 'select',
+                      defaultValue: LAYOUT_DEFAULTS.productCard,
+                      label: { en: 'Card treatment', ar: 'شكل البطاقة' },
+                      options: optionsFrom(PRODUCT_CARDS, PRODUCT_CARD_LABELS),
+                      admin: {
+                        description: {
+                          en: 'A card gives a cut-out product something to sit on. Remove it and the images meet the page directly, which suits photography and leaves a cut-out floating.',
+                          ar: 'تمنح البطاقة المنتجَ المفرَّغ أرضية يستقر عليها. وبإزالتها تلتقي الصور بالصفحة مباشرة، وهو ما يناسب التصوير الفوتوغرافي ويترك المنتج المفرَّغ معلّقًا.',
+                        },
+                      },
+                    },
+                    {
+                      name: 'productImageFit',
+                      type: 'select',
+                      defaultValue: LAYOUT_DEFAULTS.imageFit,
+                      label: { en: 'Product images', ar: 'صور المنتجات' },
+                      options: optionsFrom(IMAGE_FITS, IMAGE_FIT_LABELS),
+                      admin: {
+                        description: {
+                          en: 'The one setting here that can spoil good photography if it is wrong. Fitting shows a cut-out whole and letterboxes a photo; filling crops to the frame and takes the sleeves off a cut-out. Which is right depends on how you shoot.',
+                          ar: 'هذا هو الإعداد الوحيد هنا الذي قد يُفسد صورًا جيدة إن كان خاطئًا. «الإظهار الكامل» يعرض المنتج المفرَّغ كاملًا ويترك هوامش حول الصورة، و«ملء الإطار» يقتصّ الصورة وقد يقطع أطراف المنتج المفرَّغ. والصواب يعتمد على طريقة تصويرك.',
+                        },
+                      },
+                    },
+                  ],
+                },
+              ],
             },
           ],
         },

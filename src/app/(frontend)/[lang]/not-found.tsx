@@ -17,7 +17,7 @@ export default function NotFound() {
       </h1>
       <Link
         href={href()}
-        className="mt-8 inline-block rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+        className="mt-8 inline-block rounded-control bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
       >
         {dict.common.continueShopping}
       </Link>

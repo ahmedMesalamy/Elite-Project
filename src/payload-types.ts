@@ -657,6 +657,34 @@ export interface SiteSetting {
    */
   announcementText?: string | null;
   /**
+   * On a phone all three look the same: the bag stays out in the open, the rest folds into the menu, and search keeps its own row. That is not a style choice — the full row does not fit a phone in either language.
+   */
+  headerLayout?: ('inline' | 'centered' | 'stacked') | null;
+  /**
+   * How far the page runs on a wide screen. Moves the header, the footer, the banners and the page body together — they have to agree or the site looks misaligned.
+   */
+  contentWidth?: ('standard' | 'wide' | 'narrow') | null;
+  /**
+   * Every card, button and field at once. One setting rather than two, because a shop with rounded buttons and square cards does not read as a style — it reads as a mistake.
+   */
+  cornerStyle?: ('soft' | 'sharp' | 'round') | null;
+  /**
+   * The minimal option drops the tagline and the shop link rather than shrinking them — a short footer that still lists everything is just a cramped one.
+   */
+  footerStyle?: ('dark' | 'light' | 'minimal') | null;
+  /**
+   * The three counts are phone / tablet / desktop. Applies to the shop page, the saved items and the “you may also like” row alike. Compact suits a deep catalogue; spacious suits a short one, where each product can afford to be an image.
+   */
+  productGrid?: ('comfortable' | 'compact' | 'spacious') | null;
+  /**
+   * A card gives a cut-out product something to sit on. Remove it and the images meet the page directly, which suits photography and leaves a cut-out floating.
+   */
+  productCardStyle?: ('surface' | 'plain' | 'outline') | null;
+  /**
+   * The one setting here that can spoil good photography if it is wrong. Fitting shows a cut-out whole and letterboxes a photo; filling crops to the frame and takes the sleeves off a cut-out. Which is right depends on how you shoot.
+   */
+  productImageFit?: ('contain' | 'cover') | null;
+  /**
    * The cheapest items in every qualifying group come off the total automatically — in the bag, at checkout, and on the receipt.
    */
   freeItemEnabled?: boolean | null;
@@ -762,6 +790,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   showBrandNameWithLogo?: T;
   announcementEnabled?: T;
   announcementText?: T;
+  headerLayout?: T;
+  contentWidth?: T;
+  cornerStyle?: T;
+  footerStyle?: T;
+  productGrid?: T;
+  productCardStyle?: T;
+  productImageFit?: T;
   freeItemEnabled?: T;
   freeItemBuyQuantity?: T;
   freeItemFreeQuantity?: T;

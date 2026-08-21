@@ -82,7 +82,7 @@ export function ShopFilters({
                     // Size codes (XS…XXL) stay Latin in both languages — they are
                     // the values printed on the garment labels themselves.
                     data-bidi="isolate"
-                    className={`flex h-11 min-w-11 items-center justify-center rounded-sm border px-2 text-xs uppercase transition lg:h-9 lg:min-w-9 ${
+                    className={`flex h-11 min-w-11 items-center justify-center rounded-control border px-2 text-xs uppercase transition lg:h-9 lg:min-w-9 ${
                       active
                         ? 'border-stone-900 bg-stone-900 text-white dark:border-stone-100 dark:bg-stone-100 dark:text-stone-900'
                         : 'border-stone-300 text-stone-700 hover:border-stone-900 dark:border-line dark:text-stone-300 dark:hover:border-stone-200'

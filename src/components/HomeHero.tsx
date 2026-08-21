@@ -17,7 +17,7 @@ export function HomeHero({ hero }: { hero: SiteContent['hero'] }) {
   // handled whole rather than threaded through the shared arrangement below.
   if (image && imagePosition === 'background') {
     return (
-      <section className="relative isolate mb-8 overflow-hidden rounded-lg sm:mb-10">
+      <section className="relative isolate mb-8 overflow-hidden rounded-card sm:mb-10">
         <Image
           src={image.url}
           alt={image.alt}

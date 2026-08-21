@@ -112,7 +112,7 @@ function PromoToast({ offer, delay }: { offer: ToastOffer; delay: number }) {
 
   return (
     <div
-      className={`promo-toast pointer-events-auto flex items-start gap-3 rounded-lg border p-4 shadow-xl ring-1 ring-black/5 backdrop-blur-sm dark:ring-white/10 ${accent.raised} ${accent.border}`}
+      className={`promo-toast pointer-events-auto flex items-start gap-3 rounded-card border p-4 shadow-xl ring-1 ring-black/5 backdrop-blur-sm dark:ring-white/10 ${accent.raised} ${accent.border}`}
     >
       {/* Filled rather than tinted. `bg-current/10` on an already-tinted card
           is a circle you have to look for, and the icon is the only thing

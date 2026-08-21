@@ -98,7 +98,7 @@ export default function CartPage() {
         </div>
         <Link
           href={href()}
-          className="mt-8 inline-block rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+          className="mt-8 inline-block rounded-control bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
         >
           {dict.common.continueShopping}
         </Link>
@@ -117,7 +117,7 @@ export default function CartPage() {
       </div>
 
       {changes.length > 0 && (
-        <div className="mt-6 rounded-sm border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-500/40 dark:bg-amber-500/10">
+        <div className="mt-6 rounded-control border border-amber-300 bg-amber-50 px-4 py-3 dark:border-amber-500/40 dark:bg-amber-500/10">
           <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
             {dict.cart.bagUpdated}
           </p>
@@ -136,7 +136,7 @@ export default function CartPage() {
             <li key={item.lineId} className="flex gap-3 py-6 sm:gap-4">
               <Link
                 href={href(`/products/${item.slug}`)}
-                className="relative aspect-4/5 w-20 shrink-0 overflow-hidden rounded-sm bg-stone-100 sm:w-24 dark:bg-stone-900"
+                className="relative aspect-4/5 w-20 shrink-0 overflow-hidden rounded-control bg-stone-100 sm:w-24 dark:bg-stone-900"
               >
                 {item.image && (
                   <Image
@@ -175,7 +175,7 @@ export default function CartPage() {
                       isolating it keeps "−" on the decrement side under RTL. */}
                   <div
                     data-bidi="isolate"
-                    className="flex items-center rounded-sm border border-line"
+                    className="flex items-center rounded-control border border-line"
                   >
                     <button
                       type="button"
@@ -211,7 +211,7 @@ export default function CartPage() {
         </ul>
 
         {/* Summary */}
-        <aside className="mt-8 h-fit rounded-sm border border-stone-200 p-4 sm:mt-10 sm:p-6 lg:mt-0 dark:border-line">
+        <aside className="mt-8 h-fit rounded-control border border-stone-200 p-4 sm:mt-10 sm:p-6 lg:mt-0 dark:border-line">
           <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
             {dict.cart.summary}
           </h2>

@@ -48,7 +48,7 @@ export function ShopFiltersDisclosure({
           onClick={() => setOpen((value) => !value)}
           aria-expanded={open}
           aria-controls={panelId}
-          className="-ms-1 inline-flex min-h-11 items-center gap-2 rounded-sm px-1 text-sm font-medium tracking-wide text-stone-900 uppercase lg:hidden dark:text-stone-100"
+          className="-ms-1 inline-flex min-h-11 items-center gap-2 rounded-control px-1 text-sm font-medium tracking-wide text-stone-900 uppercase lg:hidden dark:text-stone-100"
         >
           {heading}
           {activeCount > 0 && (

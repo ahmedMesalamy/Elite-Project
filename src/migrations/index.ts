@@ -9,6 +9,7 @@ import * as migration_20260815_165530_credit_url from './20260815_165530_credit_
 import * as migration_20260816_190148_vercel_blob_storage from './20260816_190148_vercel_blob_storage';
 import * as migration_20260819_221315_offers from './20260819_221315_offers';
 import * as migration_20260819_234317_offers_popup_style from './20260819_234317_offers_popup_style';
+import * as migration_20260821_180836_layout_options from './20260821_180836_layout_options';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20260819_234317_offers_popup_style.up,
     down: migration_20260819_234317_offers_popup_style.down,
-    name: '20260819_234317_offers_popup_style'
+    name: '20260819_234317_offers_popup_style',
+  },
+  {
+    up: migration_20260821_180836_layout_options.up,
+    down: migration_20260821_180836_layout_options.down,
+    name: '20260821_180836_layout_options'
   },
 ];

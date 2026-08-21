@@ -7,7 +7,7 @@ import { useI18n } from '@/components/i18n/I18nProvider'
 import { fieldErrors, isDuplicateEmail } from '@/lib/api-errors'
 
 const fieldClass =
-  'w-full rounded-sm border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none dark:border-line dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-200'
+  'w-full rounded-control border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 focus:border-stone-900 focus:outline-none dark:border-line dark:bg-stone-900 dark:text-stone-100 dark:focus:border-stone-200'
 
 /**
  * Name and email, editable by the customer.
@@ -112,7 +112,7 @@ export function ProfileForm({
       <button
         type="submit"
         disabled={loading}
-        className="rounded-sm bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:enabled:hover:bg-white"
+        className="rounded-control bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:enabled:hover:bg-white"
       >
         {loading ? dict.account.saving : dict.account.saveChanges}
       </button>

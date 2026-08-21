@@ -5,6 +5,17 @@ import { type Locale, getDictionary } from '@/i18n'
 
 import { CACHE_TAGS, CACHE_TTL } from './cache'
 import { formatPrice } from './format'
+import {
+  LAYOUT_DEFAULTS,
+  type LayoutSettings,
+  toContentWidth,
+  toCornerStyle,
+  toFooterStyle,
+  toHeaderLayout,
+  toImageFit,
+  toProductCardStyle,
+  toProductGrid,
+} from './layout'
 import { type ResolvedImage, resolveImage } from './media'
 import { getPayloadClient } from './payload'
 import {
@@ -87,6 +98,11 @@ export type SiteContent = {
    * see `src/lib/promotions.ts` for what is done with them.
    */
   promotions: Promotions
+  /**
+   * How the storefront is arranged. Every field falls back to what the site
+   * shipped with, so a shop that never opens the Layout tab is unchanged.
+   */
+  layout: LayoutSettings
 }
 
 /**
@@ -229,6 +245,15 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
     meta: {
       title: orFallback(settings?.metaTitle, dict.meta.title),
       description: orFallback(settings?.metaDescription, dict.meta.description),
+    },
+    layout: {
+      header: toHeaderLayout(settings?.headerLayout, LAYOUT_DEFAULTS.header),
+      contentWidth: toContentWidth(settings?.contentWidth, LAYOUT_DEFAULTS.contentWidth),
+      corners: toCornerStyle(settings?.cornerStyle, LAYOUT_DEFAULTS.corners),
+      footer: toFooterStyle(settings?.footerStyle, LAYOUT_DEFAULTS.footer),
+      productGrid: toProductGrid(settings?.productGrid, LAYOUT_DEFAULTS.productGrid),
+      productCard: toProductCardStyle(settings?.productCardStyle, LAYOUT_DEFAULTS.productCard),
+      imageFit: toImageFit(settings?.productImageFit, LAYOUT_DEFAULTS.imageFit),
     },
     promotions: {
       deliveryRate,
