@@ -108,7 +108,7 @@ export function ShopFilters({
                     // label is translated, so filter links work in both languages.
                     href={hrefFor(toggleColor(filters, color))}
                     scroll={false}
-                    className={`flex min-h-11 items-center gap-2 rounded-full border px-3 text-xs transition lg:min-h-0 lg:py-1 ${
+                    className={`flex min-h-11 items-center gap-2 rounded-pill border px-3 text-xs transition lg:min-h-0 lg:py-1 ${
                       active
                         ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100'
                         : 'border-stone-200 text-stone-600 hover:border-stone-400 dark:border-line dark:text-smoke dark:hover:border-stone-300'

@@ -131,7 +131,7 @@ export function AddToCart({
                   type="button"
                   disabled={disabled}
                   onClick={() => pickColor(active ? null : c)}
-                  className={`flex min-h-11 items-center gap-2 rounded-full border px-3 text-sm transition sm:min-h-10 ${
+                  className={`flex min-h-11 items-center gap-2 rounded-pill border px-3 text-sm transition sm:min-h-10 ${
                     active
                       ? 'border-stone-900 text-stone-900 dark:border-stone-100 dark:text-stone-100'
                       : 'border-stone-200 text-stone-700 hover:border-stone-400 dark:border-line dark:text-stone-300 dark:hover:border-stone-300'

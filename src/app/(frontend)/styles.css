@@ -61,6 +61,13 @@
      change behind it. Generates `rounded-card`, `rounded-control`. */
   --radius-card: var(--corner-card);
   --radius-control: var(--corner-control);
+  /* A third radius for the controls that are pills by design — the search
+     field, and the colour chips beside the size chips. They stay pills through
+     `soft` and `round`, and square off with everything else under `sharp`.
+     Without this they were the one thing a shop asking for square corners did
+     not get, and a square size chip next to a pill colour chip in the same row
+     reads as a bug rather than a choice. Generates `rounded-pill`. */
+  --radius-pill: var(--corner-pill);
 
   /* Every rule and hairline on the site: card edges, section dividers, table
      rows. Carried as a full colour rather than a channel triple because the
@@ -86,6 +93,7 @@
      `data-theme` overrides the surfaces above. */
   --corner-card: 0.5rem; /* rounded-lg */
   --corner-control: 0.125rem; /* rounded-sm */
+  --corner-pill: 9999px;
   --content-max: 80rem; /* max-w-7xl */
 
   /* The display face, and its Arabic partner. Swapped together per
@@ -161,6 +169,7 @@
 :root[data-corners='sharp'] {
   --corner-card: 0;
   --corner-control: 0;
+  --corner-pill: 0;
 }
 
 /* Fully rounded controls against a generously rounded card. The control radius
@@ -169,6 +178,7 @@
 :root[data-corners='round'] {
   --corner-card: 1.25rem;
   --corner-control: 9999px;
+  --corner-pill: 9999px;
 }
 
 :root[data-width='wide'] {

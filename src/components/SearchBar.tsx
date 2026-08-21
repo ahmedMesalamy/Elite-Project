@@ -47,7 +47,7 @@ export function SearchBar({ className = '' }: { className?: string } = {}) {
         // Whitesmoke for the typed text, the placeholder and the magnifier in
         // the dark theme: against the near-black pill a stone grey was reading
         // as disabled rather than as an empty field waiting for input.
-        className="h-11 w-full rounded-full border border-stone-200 bg-stone-100 ps-10 pe-4 text-sm text-stone-900 transition-colors placeholder:text-stone-400 focus:border-stone-400 focus:bg-surface focus:outline-none md:h-10 dark:border-line dark:bg-stone-900 dark:text-smoke dark:placeholder:text-smoke dark:focus:border-stone-500"
+        className="h-11 w-full rounded-pill border border-stone-200 bg-stone-100 ps-10 pe-4 text-sm text-stone-900 transition-colors placeholder:text-stone-400 focus:border-stone-400 focus:bg-surface focus:outline-none md:h-10 dark:border-line dark:bg-stone-900 dark:text-smoke dark:placeholder:text-smoke dark:focus:border-stone-500"
       />
       {/* Submitting is Enter, or this button for anyone who would rather press
           something. Hidden from the layout until the field has content, so an
@@ -55,7 +55,7 @@ export function SearchBar({ className = '' }: { className?: string } = {}) {
       {value.trim() && (
         <button
           type="submit"
-          className="absolute inset-e-1 top-1/2 inline-flex h-9 -translate-y-1/2 items-center rounded-full bg-accent px-4 text-xs font-medium text-accent-ink transition hover:bg-accent-hover md:h-8"
+          className="absolute inset-e-1 top-1/2 inline-flex h-9 -translate-y-1/2 items-center rounded-pill bg-accent px-4 text-xs font-medium text-accent-ink transition hover:bg-accent-hover md:h-8"
         >
           {dict.search.submit}
         </button>
