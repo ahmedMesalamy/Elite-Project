@@ -3,23 +3,39 @@ import type { DefaultValue, Field, GlobalConfig } from 'payload'
 import { type Dictionary, getDictionary, toLocale } from '@/i18n'
 import { CACHE_TAGS, revalidateTags } from '@/lib/cache'
 import {
+  BRAND_ACCENTS,
+  BUTTON_STYLES,
+  CARD_HOVERS,
   CONTENT_WIDTHS,
   CORNER_STYLES,
   FOOTER_STYLES,
   HEADER_LAYOUTS,
+  HEADING_FONTS,
+  HERO_SIZES,
   IMAGE_FITS,
+  IMAGE_SHAPES,
   LAYOUT_DEFAULTS,
   PRODUCT_CARDS,
   PRODUCT_GRIDS,
+  SALE_BADGES,
+  type BrandAccent,
+  type ButtonStyle,
+  type CardHover,
   type ContentWidth,
   type CornerStyle,
   type FooterStyle,
   type HeaderLayout,
+  type HeadingFont,
+  type HeroSize,
   type ImageFit,
+  type ImageShape,
   type ProductCardStyle,
   type ProductGrid,
+  type SaleBadge,
 } from '@/lib/layout'
 import {
+  ANNOUNCEMENT_STYLES,
+  type AnnouncementStyle,
   BANNER_ACCENTS,
   BANNER_PLACEMENTS,
   BANNER_STYLES,
@@ -95,6 +111,62 @@ const HEADER_LAYOUT_LABELS: Record<HeaderLayout, Label> = {
   inline: { en: 'Logo left, search in the middle', ar: 'الشعار يمينًا والبحث في المنتصف' },
   centered: { en: 'Logo centred, everything beneath', ar: 'الشعار في المنتصف وما تحته' },
   stacked: { en: 'Logo left, search on its own row', ar: 'الشعار جانبًا والبحث في سطر مستقل' },
+}
+
+const HEADING_FONT_LABELS: Record<HeadingFont, Label> = {
+  fraunces: { en: 'Fraunces — refined serif', ar: 'فرونسيس — رقيق بحروف مذيّلة' },
+  playfair: { en: 'Playfair — editorial serif', ar: 'بلاي فير — تحريري بحروف مذيّلة' },
+  grotesk: { en: 'Space Grotesk — modern sans', ar: 'سبيس غروتيسك — عصري بلا تذييل' },
+  inter: { en: 'Inter — same as body text', ar: 'إنتر — نفس خط النص' },
+}
+
+const BRAND_ACCENT_LABELS: Record<BrandAccent, Label> = {
+  ink: { en: 'Ink — black and white', ar: 'حبري — أبيض وأسود' },
+  emerald: { en: 'Emerald', ar: 'زمرّدي' },
+  indigo: { en: 'Indigo', ar: 'نيلي' },
+  violet: { en: 'Violet', ar: 'بنفسجي' },
+  rose: { en: 'Rose', ar: 'وردي' },
+  amber: { en: 'Amber', ar: 'كهرماني' },
+}
+
+const BUTTON_STYLE_LABELS: Record<ButtonStyle, Label> = {
+  solid: { en: 'Solid fill', ar: 'ممتلئ' },
+  outline: { en: 'Outline', ar: 'محدَّد بإطار' },
+  soft: { en: 'Soft tint', ar: 'تظليل خفيف' },
+}
+
+const SALE_BADGE_LABELS: Record<SaleBadge, Label> = {
+  red: { en: 'Red', ar: 'أحمر' },
+  accent: { en: 'The brand colour', ar: 'لون العلامة' },
+  ink: { en: 'Black and white', ar: 'أبيض وأسود' },
+}
+
+const IMAGE_SHAPE_LABELS: Record<ImageShape, Label> = {
+  portrait: { en: 'Portrait — 4:5', ar: 'طولي — 4:5' },
+  square: { en: 'Square — 1:1', ar: 'مربّع — 1:1' },
+  classic: { en: 'Classic — 3:4', ar: 'كلاسيكي — 3:4' },
+  tall: { en: 'Tall — 2:3', ar: 'ممدود — 2:3' },
+}
+
+const CARD_HOVER_LABELS: Record<CardHover, Label> = {
+  zoom: { en: 'Zoom the image', ar: 'تكبير الصورة' },
+  lift: { en: 'Lift the card', ar: 'رفع البطاقة' },
+  fade: { en: 'Fade the image', ar: 'تعتيم الصورة' },
+  none: { en: 'Nothing', ar: 'بلا تأثير' },
+}
+
+const HERO_SIZE_LABELS: Record<HeroSize, Label> = {
+  compact: { en: 'Compact', ar: 'مضغوط' },
+  standard: { en: 'Standard', ar: 'قياسي' },
+  tall: { en: 'Tall', ar: 'ممتد' },
+}
+
+const ANNOUNCEMENT_STYLE_LABELS: Record<AnnouncementStyle, Label> = {
+  strip: { en: 'Slim bar', ar: 'شريط رفيع' },
+  gradient: { en: 'Gradient band', ar: 'شريط متدرّج' },
+  card: { en: 'Highlight card', ar: 'بطاقة بارزة' },
+  ribbon: { en: 'Centred ribbon', ar: 'شارة في المنتصف' },
+  ticker: { en: 'Scrolling ticker', ar: 'شريط متحرّك' },
 }
 
 const CONTENT_WIDTH_LABELS: Record<ContentWidth, Label> = {
@@ -309,6 +381,38 @@ export const SiteSettings: GlobalConfig = {
               label: { en: 'Show the announcement bar', ar: 'إظهار شريط الإعلان' },
             },
             {
+              type: 'row',
+              admin: { condition: (data) => Boolean(data?.announcementEnabled) },
+              fields: [
+                {
+                  name: 'announcementStyle',
+                  type: 'select',
+                  defaultValue: 'strip',
+                  label: { en: 'Bar style', ar: 'شكل الشريط' },
+                  options: optionsFrom(ANNOUNCEMENT_STYLES, ANNOUNCEMENT_STYLE_LABELS),
+                  admin: {
+                    description: {
+                      en: 'The same five the offer banners use, because the two sit stacked on one another — two adjacent bars built from different vocabularies is how the top of a site stops looking designed. The offers’ sixth style, the corner popup, is not offered here: a standing message that can be dismissed forever is not a standing message.',
+                      ar: 'الأشكال الخمسة نفسها المستخدمة في لافتات العروض، لأن الاثنين يتجاوران — وشريطان متلاصقان بأسلوبين مختلفين يفقدان أعلى الموقع تناسقه. أما الشكل السادس للعروض، النافذة المنبثقة، فغير متاح هنا: الرسالة الدائمة التي يمكن إغلاقها نهائيًا ليست دائمة.',
+                    },
+                  },
+                },
+                {
+                  name: 'announcementAccent',
+                  type: 'select',
+                  defaultValue: 'ink',
+                  label: { en: 'Bar colour', ar: 'لون الشريط' },
+                  options: optionsFrom(BANNER_ACCENTS, BANNER_ACCENT_LABELS),
+                  admin: {
+                    description: {
+                      en: 'Ink is the near-black strip the shop has always used. It stays dark in both themes on purpose — against a near-black page it reads as one step of elevation, where inverting it would cut a white band across the top of the site.',
+                      ar: 'اللون الحبري هو الشريط شبه الأسود الذي استخدمه المتجر دائمًا. ويبقى داكنًا في الوضعين عمدًا — فأمام صفحة شبه سوداء يبدو كدرجة ارتفاع واحدة، بينما عكسه يقطع شريطًا أبيض أعلى الموقع.',
+                    },
+                  },
+                },
+              ],
+            },
+            {
               name: 'announcementText',
               type: 'text',
               localized: true,
@@ -331,6 +435,69 @@ export const SiteSettings: GlobalConfig = {
             ar: 'طريقة ترتيب المتجر. يبدأ كل خيار على ما يعرضه الموقع أصلًا، فلا يتغيّر شيء حتى تغيّره أنت — ويمكن التراجع عن أي خيار بنقرة واحدة.',
           },
           fields: [
+            {
+              type: 'collapsible',
+              label: { en: 'Type and colour', ar: 'الخط واللون' },
+              fields: [
+                {
+                  name: 'headingFont',
+                  type: 'select',
+                  defaultValue: LAYOUT_DEFAULTS.headingFont,
+                  label: { en: 'Heading font', ar: 'خط العناوين' },
+                  options: optionsFrom(HEADING_FONTS, HEADING_FONT_LABELS),
+                  admin: {
+                    description: {
+                      en: 'Body text stays Inter whichever you pick — it is setting prices and labels, and wants no personality at all. Each option carries a matched Arabic face, so the two languages keep one voice. A font you have not selected is never downloaded.',
+                      ar: 'يبقى نص المحتوى بخط إنتر مهما اخترت — فهو يعرض الأسعار والبيانات ولا يحتاج طابعًا خاصًا. ولكل خيار خط عربي مقابل ليبقى للغتين صوت واحد. ولا يُحمَّل أي خط لم تختره.',
+                    },
+                  },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'brandAccent',
+                      type: 'select',
+                      defaultValue: LAYOUT_DEFAULTS.accent,
+                      label: { en: 'Brand colour', ar: 'لون العلامة' },
+                      options: optionsFrom(BRAND_ACCENTS, BRAND_ACCENT_LABELS),
+                      admin: {
+                        description: {
+                          en: 'Every primary button, the selected filter, the bag count. One colour rather than three separate ones — a shop that can set them independently ends up with three that disagree.',
+                          ar: 'يشمل كل زر رئيسي والمرشّح المحدَّد وعدّاد الحقيبة. لون واحد لا ثلاثة — فالمتجر الذي يضبطها منفصلة ينتهي بثلاثة ألوان غير متناسقة.',
+                        },
+                      },
+                    },
+                    {
+                      name: 'buttonStyle',
+                      type: 'select',
+                      defaultValue: LAYOUT_DEFAULTS.buttons,
+                      label: { en: 'Button style', ar: 'شكل الأزرار' },
+                      options: optionsFrom(BUTTON_STYLES, BUTTON_STYLE_LABELS),
+                      admin: {
+                        description: {
+                          en: 'How the brand colour fills a button. Outline and soft are lighter in weight, for a palette where a solid fill is too heavy against the product photography.',
+                          ar: 'كيف يملأ لون العلامة الزر. الإطار والتظليل الخفيف أقل ثقلًا، ويناسبان لوحة ألوان يبدو فيها الملء الكامل ثقيلًا بجانب صور المنتجات.',
+                        },
+                      },
+                    },
+                    {
+                      name: 'saleBadgeColor',
+                      type: 'select',
+                      defaultValue: LAYOUT_DEFAULTS.saleBadge,
+                      label: { en: 'Sale badge', ar: 'شارة التخفيض' },
+                      options: optionsFrom(SALE_BADGES, SALE_BADGE_LABELS),
+                      admin: {
+                        description: {
+                          en: 'The “Save 40%” tag on a discounted product. Red reads as urgent, which is usually right — and usually wrong next to a palette that is not neutral.',
+                          ar: 'شارة «وفّر 40%» على المنتج المخفَّض. الأحمر يوحي بالإلحاح وهو صواب غالبًا — وخطأ غالبًا بجانب لوحة ألوان غير محايدة.',
+                        },
+                      },
+                    },
+                  ],
+                },
+              ],
+            },
             {
               type: 'collapsible',
               label: { en: 'Page frame', ar: 'إطار الصفحة' },
@@ -378,6 +545,19 @@ export const SiteSettings: GlobalConfig = {
                       },
                     },
                   ],
+                },
+                {
+                  name: 'heroSize',
+                  type: 'select',
+                  defaultValue: LAYOUT_DEFAULTS.heroSize,
+                  label: { en: 'Hero size', ar: 'حجم الواجهة' },
+                  options: optionsFrom(HERO_SIZES, HERO_SIZE_LABELS),
+                  admin: {
+                    description: {
+                      en: 'How much of the first screen the home page hero takes. Only does anything once a hero image is uploaded — without one the hero is three lines of copy and is as tall as the copy needs.',
+                      ar: 'مقدار ما تشغله واجهة الصفحة الرئيسية من الشاشة الأولى. لا أثر له قبل رفع صورة للواجهة — فبدونها تتكوّن الواجهة من ثلاثة أسطر نصية بارتفاع النص نفسه.',
+                    },
+                  },
                 },
                 {
                   name: 'footerStyle',
@@ -428,6 +608,19 @@ export const SiteSettings: GlobalConfig = {
                       },
                     },
                     {
+                      name: 'productImageShape',
+                      type: 'select',
+                      defaultValue: LAYOUT_DEFAULTS.imageShape,
+                      label: { en: 'Image shape', ar: 'شكل الصورة' },
+                      options: optionsFrom(IMAGE_SHAPES, IMAGE_SHAPE_LABELS),
+                      admin: {
+                        description: {
+                          en: 'A flat-lay suits the square; a full-length shot on a model suits the tall one. Same question as the fit below — it depends on how you shoot.',
+                          ar: 'التصوير المسطّح يناسبه المربّع، واللقطة الكاملة على عارض يناسبها الممدود. وهو السؤال نفسه المطروح أدناه — يعتمد على طريقة تصويرك.',
+                        },
+                      },
+                    },
+                    {
                       name: 'productImageFit',
                       type: 'select',
                       defaultValue: LAYOUT_DEFAULTS.imageFit,
@@ -437,6 +630,19 @@ export const SiteSettings: GlobalConfig = {
                         description: {
                           en: 'The one setting here that can spoil good photography if it is wrong. Fitting shows a cut-out whole and letterboxes a photo; filling crops to the frame and takes the sleeves off a cut-out. Which is right depends on how you shoot.',
                           ar: 'هذا هو الإعداد الوحيد هنا الذي قد يُفسد صورًا جيدة إن كان خاطئًا. «الإظهار الكامل» يعرض المنتج المفرَّغ كاملًا ويترك هوامش حول الصورة، و«ملء الإطار» يقتصّ الصورة وقد يقطع أطراف المنتج المفرَّغ. والصواب يعتمد على طريقة تصويرك.',
+                        },
+                      },
+                    },
+                    {
+                      name: 'productCardHover',
+                      type: 'select',
+                      defaultValue: LAYOUT_DEFAULTS.cardHover,
+                      label: { en: 'On hover', ar: 'عند مرور المؤشر' },
+                      options: optionsFrom(CARD_HOVERS, CARD_HOVER_LABELS),
+                      admin: {
+                        description: {
+                          en: '“Nothing” is a real choice, not a cop-out: hover never fires on a phone, so a shop whose visitors are mostly on one is paying for an effect nobody sees.',
+                          ar: '«بلا تأثير» خيار حقيقي لا تهرّب: لا يعمل مرور المؤشر على الهاتف، فالمتجر الذي يأتيه أغلب زواره من الهواتف يدفع ثمن تأثير لا يراه أحد.',
                         },
                       },
                     },

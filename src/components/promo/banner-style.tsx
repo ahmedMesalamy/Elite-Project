@@ -15,8 +15,14 @@ import type { BannerAccent } from '@/lib/promotions'
  * stylesheet and renders as no colour at all.
  */
 
-/** The one icon each offer carries, so the two are told apart at a glance. */
-export type BannerKind = 'gift' | 'delivery'
+/**
+ * The icon a banner carries.
+ *
+ * `none` is for the announcement bar, which is a sentence rather than an offer
+ * — there is nothing for an icon to be *of*, and a decorative one in front of
+ * "Free returns for 30 days" is just a shape taking up room.
+ */
+export type BannerKind = 'gift' | 'delivery' | 'none'
 
 export type AccentClasses = {
   /** Filled, maximum contrast — carries a bar on its own. */
@@ -83,6 +89,8 @@ export const ACCENTS: Record<BannerAccent, AccentClasses> = {
 
 /** Lucide-style line icons, sized to sit on the cap height of the text beside them. */
 export function BannerIcon({ kind, className }: { kind: BannerKind; className?: string }) {
+  if (kind === 'none') return null
+
   return (
     <svg
       viewBox="0 0 24 24"

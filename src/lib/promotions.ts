@@ -59,6 +59,18 @@ export const BANNER_STYLES = ['strip', 'gradient', 'card', 'ribbon', 'ticker', '
 
 export type BannerStyle = (typeof BANNER_STYLES)[number]
 
+/**
+ * The subset the announcement bar can use.
+ *
+ * Everything except `popup`. The announcement is the shop's standing message —
+ * the one line that is true on every page, every day — and a standing message
+ * that can be dismissed forever is not a standing message. The offers are the
+ * things that come and go, and they are the ones that earn a popup.
+ */
+export const ANNOUNCEMENT_STYLES = ['strip', 'gradient', 'card', 'ribbon', 'ticker'] as const
+
+export type AnnouncementStyle = (typeof ANNOUNCEMENT_STYLES)[number]
+
 export const toBannerStyle = oneOf(BANNER_STYLES)
 
 /**

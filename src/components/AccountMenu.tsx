@@ -33,7 +33,7 @@ export function AccountMenu({
   const label = customer ? dict.nav.account : dict.nav.signIn
 
   const buttonClass =
-    'block w-full rounded-control bg-stone-900 px-4 py-2.5 text-center text-xs font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white'
+    'block w-full rounded-control btn-primary px-4 py-2.5 text-center text-xs font-medium tracking-wide uppercase'
 
   return (
     <div className="group relative">

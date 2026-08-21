@@ -1,4 +1,4 @@
-import type { BannerLook } from '@/lib/promotions'
+import type { BannerAccent, BannerStyle } from '@/lib/promotions'
 
 import { ACCENTS, BannerIcon, type BannerKind } from './banner-style'
 
@@ -20,7 +20,13 @@ import { ACCENTS, BannerIcon, type BannerKind } from './banner-style'
 export type PromoBannerProps = {
   /** Already localized, with its tokens filled in — render it as-is. */
   message: string
-  look: BannerLook
+  /**
+   * Style and accent rather than a whole `BannerLook`, because the announcement
+   * bar renders through here too and has no placement to give — its placement
+   * is "above the header", always, and is not anybody's choice.
+   */
+  style: BannerStyle
+  accent: BannerAccent
   kind: BannerKind
   /**
    * True when the banner is being rendered inside the page container rather
@@ -36,14 +42,20 @@ export type PromoBannerProps = {
 /** The page's own gutter, which a full-bleed banner has to reproduce. */
 const GUTTER = 'site-container'
 
-export function PromoBanner({ message, look, kind, contained = false }: PromoBannerProps) {
-  const accent = ACCENTS[look.accent]
+export function PromoBanner({
+  message,
+  style,
+  accent: accentName,
+  kind,
+  contained = false,
+}: PromoBannerProps) {
+  const accent = ACCENTS[accentName]
   // Where the banner is its own coloured band the gutter goes on the text
   // inside it; where it is a shape on the page, the gutter goes around it.
   const inner = contained ? 'px-4' : GUTTER
   const frame = contained ? '' : `${GUTTER} py-3`
 
-  switch (look.style) {
+  switch (style) {
     /**
      * A quiet full-width bar, the same weight as the announcement strip above
      * it. The one to reach for on a second banner, where anything louder would
@@ -89,9 +101,11 @@ export function PromoBanner({ message, look, kind, contained = false }: PromoBan
           <div
             className={`flex items-center gap-3 rounded-control border border-dashed px-4 py-3 ${accent.soft} ${accent.border}`}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-current/10">
-              <BannerIcon kind={kind} />
-            </span>
+            {kind !== 'none' && (
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-current/10">
+                <BannerIcon kind={kind} />
+              </span>
+            )}
             <p className="text-sm font-medium">{message}</p>
           </div>
         </div>

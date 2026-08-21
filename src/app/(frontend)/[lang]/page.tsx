@@ -32,7 +32,7 @@ export default async function ShopPage({
     <div>
       {/* Hero — copy, image and the image's placement all come from Site
           Settings. With no image uploaded this is copy alone. */}
-      <HomeHero hero={site.hero} />
+      <HomeHero hero={site.hero} size={site.layout.heroSize} />
 
       {/* Catalog. Search used to sit here, above the filters; it now lives in
           the header, where it works from any page rather than only this one. */}
@@ -72,8 +72,7 @@ export default async function ShopPage({
                   // it — eagerly loading a whole row here would compete with
                   // the image the page is actually measured on.
                   priority={index < 2}
-                  cardStyle={site.layout.productCard}
-                  imageFit={site.layout.imageFit}
+                  look={site.layout}
                 />
               ))}
             </ProductGrid>

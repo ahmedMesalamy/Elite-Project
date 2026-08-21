@@ -1,6 +1,34 @@
 import Image from 'next/image'
 
+import type { HeroSize } from '@/lib/layout'
 import type { SiteContent } from '@/lib/site-settings'
+
+/**
+ * How much of the fold the hero takes.
+ *
+ * Two measurements per size, because the hero has two shapes: a banner sets a
+ * minimum height (the copy sits inside it, so it needs floor space), while the
+ * framed variants set an aspect ratio (the image sits beside or above the copy,
+ * so it needs proportions). They move together — a shop choosing "tall" means
+ * it whichever arrangement it is using.
+ */
+const HERO_SIZES: Record<HeroSize, { banner: string; band: string; beside: string }> = {
+  compact: {
+    banner: 'min-h-[16rem] sm:min-h-[19rem] lg:min-h-[21rem]',
+    band: 'aspect-[21/9] lg:aspect-[3/1]',
+    beside: 'aspect-video lg:aspect-3/2',
+  },
+  standard: {
+    banner: 'min-h-[22rem] sm:min-h-[26rem] lg:min-h-[30rem]',
+    band: 'aspect-video lg:aspect-[21/9]',
+    beside: 'aspect-5/4 sm:aspect-video lg:aspect-4/3',
+  },
+  tall: {
+    banner: 'min-h-[28rem] sm:min-h-[34rem] lg:min-h-[40rem]',
+    band: 'aspect-4/3 lg:aspect-video',
+    beside: 'aspect-4/5 sm:aspect-4/3 lg:aspect-square',
+  },
+}
 
 /**
  * The top of the home page: eyebrow, headline, sub-headline, and — if Site
@@ -10,8 +38,9 @@ import type { SiteContent } from '@/lib/site-settings'
  * three stacked lines of copy, no grid, no empty frame holding space for a
  * picture that was never uploaded.
  */
-export function HomeHero({ hero }: { hero: SiteContent['hero'] }) {
+export function HomeHero({ hero, size }: { hero: SiteContent['hero']; size: HeroSize }) {
   const { image, imagePosition } = hero
+  const heights = HERO_SIZES[size]
 
   // `background` reads white-on-photo and needs its own treatment, so it is
   // handled whole rather than threaded through the shared arrangement below.
@@ -40,7 +69,7 @@ export function HomeHero({ hero }: { hero: SiteContent['hero'] }) {
           aria-hidden
           className="absolute inset-0 -z-10 bg-gradient-to-t from-stone-950/85 via-stone-950/40 via-45% to-transparent"
         />
-        <div className="flex min-h-[22rem] flex-col justify-end p-6 sm:min-h-[26rem] sm:p-10 lg:min-h-[30rem]">
+        <div className={`flex flex-col justify-end p-6 sm:p-10 ${heights.banner}`}>
           {/* Fixed light colours rather than theme-aware ones: this text is on
               top of a darkened photograph in both themes, so it is the image
               it needs contrast against, not the page. */}
@@ -83,10 +112,7 @@ export function HomeHero({ hero }: { hero: SiteContent['hero'] }) {
       <section className="pb-8 sm:pb-10">
         <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
           <div className="order-2 lg:order-1">{copy}</div>
-          <Frame
-            image={image}
-            className="order-1 aspect-5/4 sm:aspect-video lg:order-2 lg:aspect-4/3"
-          />
+          <Frame image={image} className={`order-1 lg:order-2 ${heights.beside}`} />
         </div>
       </section>
     )
@@ -96,13 +122,9 @@ export function HomeHero({ hero }: { hero: SiteContent['hero'] }) {
   // which is source order — so they share everything else.
   return (
     <section className="flex flex-col gap-8 pb-8 sm:gap-10 sm:pb-10">
-      {imagePosition === 'above' && (
-        <Frame image={image} className="aspect-video lg:aspect-[21/9]" />
-      )}
+      {imagePosition === 'above' && <Frame image={image} className={heights.band} />}
       {copy}
-      {imagePosition === 'below' && (
-        <Frame image={image} className="aspect-video lg:aspect-[21/9]" />
-      )}
+      {imagePosition === 'below' && <Frame image={image} className={heights.band} />}
     </section>
   )
 }

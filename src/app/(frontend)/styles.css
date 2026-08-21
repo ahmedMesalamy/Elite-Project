@@ -4,7 +4,27 @@
    The --font-* variables are provided by next/font in [lang]/layout.tsx. */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  /* The display face is chosen in Site Settings, so `font-serif` points at a
+     variable rather than at a family. All four candidates are declared by
+     next/font in [lang]/layout.tsx, but only the one `--font-display` resolves
+     to is ever referenced — and a face nothing references is a face the browser
+     never downloads. Same reasoning as the Arabic families below. */
+  --font-serif: var(--font-display), ui-serif, Georgia, serif;
+
+  /* ---------------------------------------------------------------------
+     The brand accent
+     ---------------------------------------------------------------------
+     One colour behind every primary action: buttons, the selected filter chip,
+     the bag count. Channel triples so a colour can be used at partial opacity —
+     `soft` buttons are the accent at 12% — which the hex form cannot do.
+
+     `--accent-shade` is what hover mixes toward. It is black on a light page
+     and white on a dark one, so a near-black button darkens on hover and a
+     near-white one lightens: the behaviour the shop already had, generalised
+     to every accent rather than written per colour. */
+  --color-accent: rgb(var(--accent));
+  --color-accent-ink: rgb(var(--accent-ink));
+  --color-accent-hover: color-mix(in oklab, rgb(var(--accent)) 86%, var(--accent-shade));
 
   /* Secondary copy in the dark theme — prices, category links, captions. The
      greys that carry this weight in the light theme go muddy against a near
@@ -67,6 +87,73 @@
   --corner-card: 0.5rem; /* rounded-lg */
   --corner-control: 0.125rem; /* rounded-sm */
   --content-max: 80rem; /* max-w-7xl */
+
+  /* The display face, and its Arabic partner. Swapped together per
+     `data-heading` so the two scripts keep one voice. */
+  --font-display: var(--font-fraunces);
+  --font-display-ar: var(--font-amiri);
+
+  /* `ink`: not a colour so much as the absence of one. Near-black on a light
+     page, and inverted outright in the dark blocks below — which is exactly
+     what every primary button did before any of this was configurable. */
+  --accent: 28 25 23; /* stone-900 */
+  --accent-ink: 255 255 255;
+  --accent-shade: black;
+}
+
+/* ---------------------------------------------------------------------------
+   Display faces
+   ---------------------------------------------------------------------------
+   Two serifs and two sans. The Arabic partner moves with the Latin one rather
+   than being chosen separately: a shop that picked a geometric sans for its
+   English headings and left the Arabic on a Naskh serif is running two brands.
+*/
+:root[data-heading='playfair'] {
+  --font-display: var(--font-playfair);
+  --font-display-ar: var(--font-amiri);
+}
+
+:root[data-heading='grotesk'] {
+  --font-display: var(--font-grotesk);
+  --font-display-ar: var(--font-noto-arabic);
+}
+
+/* No contrast at all: headings in the body face. The choice a shop makes when
+   it wants the products to be the only thing with personality on the page. */
+:root[data-heading='inter'] {
+  --font-display: var(--font-inter);
+  --font-display-ar: var(--font-noto-arabic);
+}
+
+/* ---------------------------------------------------------------------------
+   Brand accents
+   ---------------------------------------------------------------------------
+   Light values first, then the dark overrides — in that order deliberately.
+   `:root[data-accent='emerald']` and `:root[data-theme='dark']` have identical
+   specificity, so source order is what decides, and a dark override placed
+   above a light accent would lose to it. Every accent therefore needs its own
+   dark rule below; none can rely on falling through. */
+:root[data-accent='emerald'] {
+  --accent: 5 150 105;
+  --accent-ink: 255 255 255;
+}
+:root[data-accent='indigo'] {
+  --accent: 79 70 229;
+  --accent-ink: 255 255 255;
+}
+:root[data-accent='violet'] {
+  --accent: 124 58 237;
+  --accent-ink: 255 255 255;
+}
+:root[data-accent='rose'] {
+  --accent: 225 29 72;
+  --accent-ink: 255 255 255;
+}
+/* Amber is the one light enough to need dark text on it. White here would be
+   a button nobody can read. */
+:root[data-accent='amber'] {
+  --accent: 245 158 11;
+  --accent-ink: 41 37 36;
 }
 
 /* Squared off. Not zero-radius-as-an-accident: a shop choosing this wants the
@@ -117,6 +204,64 @@
   .site-container {
     padding-inline: 2rem;
   }
+}
+
+/* ---------------------------------------------------------------------------
+   The primary button
+   ---------------------------------------------------------------------------
+   One class rather than props threaded to the dozen buttons that exist. The
+   checkout button and the sign-in button should not be able to disagree about
+   what a button is, and every one of them was carrying its own copy of
+   `bg-stone-900 text-white hover:bg-stone-800 dark:bg-stone-100 …` — five
+   declarations that had to be edited in twelve places to change one thing.
+
+   Layout stays on the element: width, padding, type size and radius are the
+   button's own business and differ per site. This owns colour only. */
+.btn-primary {
+  background-color: rgb(var(--accent));
+  color: rgb(var(--accent-ink));
+  border: 1px solid transparent;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: color-mix(in oklab, rgb(var(--accent)) 86%, var(--accent-shade));
+}
+
+/* Outline: the accent as an edge and a label, with the page showing through.
+   Lighter in weight than a fill, for a shop where solid black is too much. */
+[data-buttons='outline'] .btn-primary {
+  background-color: transparent;
+  color: rgb(var(--accent));
+  border-color: rgb(var(--accent));
+}
+
+[data-buttons='outline'] .btn-primary:hover:not(:disabled) {
+  background-color: rgb(var(--accent));
+  color: rgb(var(--accent-ink));
+}
+
+/* Soft: the accent at a tint. Reads as a button without competing with the
+   product photography, which on a busy grid is the point. */
+[data-buttons='soft'] .btn-primary {
+  background-color: rgb(var(--accent) / 0.12);
+  color: rgb(var(--accent));
+  border-color: transparent;
+}
+
+[data-buttons='soft'] .btn-primary:hover:not(:disabled) {
+  background-color: rgb(var(--accent) / 0.2);
+}
+
+/* A disabled button in any of the three keeps its shape and loses its
+   conviction — the pattern the buttons already used, moved here so it does not
+   have to be repeated alongside every `disabled:` utility. */
+.btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 /* ---------------------------------------------------------------------------
@@ -202,6 +347,37 @@
   --surface: 35 32 29;
   --footer: 14 12 11;
   --line: rgb(255 255 255 / 0.22);
+
+  /* `ink` inverts outright — a near-white button on a near-black page, which is
+     what every primary button already did in the dark theme. */
+  --accent: 245 245 244;
+  --accent-ink: 28 25 23;
+  /* Hover lightens rather than darkens here, so a pale button still moves in a
+     direction the eye reads as "lit". */
+  --accent-shade: white;
+}
+
+/* A step lighter than each light-theme value: a mid-saturation hue that reads
+   well on white goes muddy against a near-black page. */
+:root[data-theme='dark'][data-accent='emerald'] {
+  --accent: 16 185 129;
+  --accent-ink: 2 44 34;
+}
+:root[data-theme='dark'][data-accent='indigo'] {
+  --accent: 129 140 248;
+  --accent-ink: 26 25 66;
+}
+:root[data-theme='dark'][data-accent='violet'] {
+  --accent: 167 139 250;
+  --accent-ink: 42 20 74;
+}
+:root[data-theme='dark'][data-accent='rose'] {
+  --accent: 251 113 133;
+  --accent-ink: 66 8 24;
+}
+:root[data-theme='dark'][data-accent='amber'] {
+  --accent: 251 191 36;
+  --accent-ink: 41 25 3;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -211,6 +387,31 @@
     --surface: 35 32 29;
     --footer: 14 12 11;
     --line: rgb(255 255 255 / 0.22);
+    --accent: 245 245 244;
+    --accent-ink: 28 25 23;
+    --accent-shade: white;
+  }
+
+  /* The same five, for a shopper who never chose a theme and whose OS is dark. */
+  :root[data-theme='system'][data-accent='emerald'] {
+    --accent: 16 185 129;
+    --accent-ink: 2 44 34;
+  }
+  :root[data-theme='system'][data-accent='indigo'] {
+    --accent: 129 140 248;
+    --accent-ink: 26 25 66;
+  }
+  :root[data-theme='system'][data-accent='violet'] {
+    --accent: 167 139 250;
+    --accent-ink: 42 20 74;
+  }
+  :root[data-theme='system'][data-accent='rose'] {
+    --accent: 251 113 133;
+    --accent-ink: 66 8 24;
+  }
+  :root[data-theme='system'][data-accent='amber'] {
+    --accent: 251 191 36;
+    --accent-ink: 41 25 3;
   }
 }
 
@@ -271,7 +472,9 @@ h3 {
    and any Latin brand names appearing inside Arabic copy. */
 [dir='rtl'] {
   --font-sans: var(--font-noto-arabic), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-amiri), var(--font-fraunces), ui-serif, Georgia, serif;
+  /* The Arabic partner of whichever display face is selected, with the Latin
+     one behind it to cover digits and Latin brand names inside Arabic copy. */
+  --font-serif: var(--font-display-ar), var(--font-display), ui-serif, Georgia, serif;
 }
 
 /* `uppercase` and wide `tracking` are Latin typographic devices. Arabic script

@@ -60,7 +60,8 @@ export function PromoBanners({
             >
               <PromoBanner
                 message={offer.message}
-                look={offer.look}
+                style={offer.look.style}
+                accent={offer.look.accent}
                 kind={offer.kind}
                 contained={contained}
               />

@@ -53,7 +53,7 @@ export function ShopFiltersDisclosure({
           {heading}
           {activeCount > 0 && (
             <span
-              className="rounded-full bg-stone-900 px-2 py-0.5 text-xs font-medium text-white dark:bg-stone-100 dark:text-stone-900"
+              className="rounded-full bg-accent px-2 py-0.5 text-xs font-medium text-accent-ink"
               // The badge is a glance-value for sighted users; screen readers
               // get the spelled-out count instead of a bare number.
               aria-label={activeCountLabel}

@@ -5,7 +5,14 @@ import { type Locale, getDictionary, withLocale } from '@/i18n'
 import type { Product } from '@/payload-types'
 import { ProductPrice } from '@/components/ProductPrice'
 import { WishlistButton } from '@/components/wishlist/WishlistButton'
-import type { ImageFit, ProductCardStyle } from '@/lib/layout'
+import type {
+  CardHover,
+  ImageFit,
+  ImageShape,
+  LayoutSettings,
+  ProductCardStyle,
+  SaleBadge,
+} from '@/lib/layout'
 import { getFirstImage } from '@/lib/media'
 import { discountPercent, isDiscounted } from '@/lib/pricing'
 
@@ -27,8 +34,7 @@ import { discountPercent, isDiscounted } from '@/lib/pricing'
  * structured without a second surface colour in play.
  */
 const CARD_STYLES: Record<ProductCardStyle, string> = {
-  surface:
-    'rounded-card border border-stone-200/80 bg-surface p-2 transition-shadow hover:shadow-md sm:p-3 dark:border-line',
+  surface: 'rounded-card border border-stone-200/80 bg-surface p-2 sm:p-3 dark:border-line',
   plain: '',
   outline: 'rounded-card border border-stone-300 p-2 sm:p-3 dark:border-line',
 }
@@ -47,17 +53,72 @@ const IMAGE_FITS: Record<ImageFit, string> = {
   cover: 'object-cover',
 }
 
+/**
+ * The shape of the frame each product sits in.
+ *
+ * Which one flatters a garment depends on how it is shot, exactly as the fit
+ * question does — a flat-lay wants the square, a full-length shot on a model
+ * wants the tall one.
+ */
+const IMAGE_SHAPES: Record<ImageShape, string> = {
+  portrait: 'aspect-4/5',
+  square: 'aspect-square',
+  classic: 'aspect-3/4',
+  tall: 'aspect-2/3',
+}
+
+/**
+ * What happens under a pointer, split between the card and the image because
+ * the two effects live on different elements.
+ *
+ * `none` is a real answer: on a phone hover never fires, so a touch-first shop
+ * is paying for an effect nobody sees — and a scale transition on every card of
+ * a long grid is not free.
+ */
+const CARD_HOVERS: Record<CardHover, { card: string; image: string }> = {
+  zoom: { card: 'transition-shadow hover:shadow-md', image: 'group-hover:scale-[1.04]' },
+  lift: {
+    card: 'transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-lg',
+    image: '',
+  },
+  fade: { card: 'transition-shadow hover:shadow-md', image: 'group-hover:opacity-80' },
+  none: { card: '', image: '' },
+}
+
+/**
+ * The discount badge.
+ *
+ * Red was hard-coded, which is the right instinct — a discount reads as urgent
+ * and red is how that is spelled — and the wrong default for a shop whose
+ * palette is anything but neutral.
+ */
+const SALE_BADGES: Record<SaleBadge, string> = {
+  red: 'bg-red-600 text-white',
+  accent: 'bg-accent text-accent-ink',
+  ink: 'bg-stone-900 text-white dark:bg-stone-100 dark:text-stone-900',
+}
+
+/**
+ * The five layout choices a card is drawn from.
+ *
+ * Taken as one object rather than five props. `LayoutSettings` satisfies it, so
+ * every call site passes the same `site.layout` it already has — and the next
+ * choice added here does not mean editing three pages to thread it through.
+ */
+export type ProductCardLook = Pick<
+  LayoutSettings,
+  'productCard' | 'imageFit' | 'imageShape' | 'cardHover' | 'saleBadge'
+>
+
 export function ProductCard({
   product,
   lang,
-  cardStyle,
-  imageFit,
+  look,
   priority = false,
 }: {
   product: Product
   lang: Locale
-  cardStyle: ProductCardStyle
-  imageFit: ImageFit
+  look: ProductCardLook
   /**
    * Set on the cards in the first grid row. One of those images is the Largest
    * Contentful Paint on the shop page, and Next.js lazy-loads `fill` images by
@@ -74,12 +135,13 @@ export function ProductCard({
   // otherwise looks identical to an in-stock product until you open it.
   const soldOut = variants.length > 0 && variants.every((variant) => variant.stock < 1)
   const onSale = isDiscounted(product.price, product.compareAtPrice)
+  const hover = CARD_HOVERS[look.cardHover]
 
   return (
     // The save button sits alongside the link rather than inside it: a <button>
     // nested in an <a> is invalid, and either the card navigates when you meant
     // to save or the heart swallows clicks meant for the card.
-    <div className={`group flex flex-col ${CARD_STYLES[cardStyle]}`}>
+    <div className={`group flex flex-col ${CARD_STYLES[look.productCard]} ${hover.card}`}>
       {/* A row of its own for the badges and the heart, so neither can ever
           land on the product. Floating the heart over the image was fine on a
           cut-out with white corners and wrong on everything else — a photo, or
@@ -94,7 +156,9 @@ export function ProductCard({
             </span>
           )}
           {onSale && !soldOut && (
-            <span className="rounded-control bg-red-600 px-2 py-1 text-[10px] leading-none font-medium tracking-wide text-white uppercase">
+            <span
+              className={`rounded-control px-2 py-1 text-[10px] leading-none font-medium tracking-wide uppercase ${SALE_BADGES[look.saleBadge]}`}
+            >
               {dict.product.savePercent(
                 discountPercent(product.price, product.compareAtPrice as number),
               )}
@@ -105,7 +169,7 @@ export function ProductCard({
       </div>
 
       <Link href={withLocale(lang, `/products/${product.slug}`)} className="flex flex-1 flex-col">
-        <div className="aspect-4/5 px-2 pb-2">
+        <div className={`${IMAGE_SHAPES[look.imageShape]} px-2 pb-2`}>
           {/* The padding lives on the frame above and the image fills this
               inner box, which is sized to the frame's content area. Padding on
               the image's own containing block does not inset it — a `fill`
@@ -116,7 +180,7 @@ export function ProductCard({
               // A cropped image is scaled on hover with no letterboxing to grow
               // into, so without clipping it spills over the card's own edge.
               // `contain` has margin inside the frame and needs no clip.
-              imageFit === 'cover' ? 'overflow-hidden rounded-control' : ''
+              look.imageFit === 'cover' ? 'overflow-hidden rounded-control' : ''
             }`}
           >
             {image ? (
@@ -126,9 +190,9 @@ export function ProductCard({
                 fill
                 sizes="(min-width: 1280px) 22vw, (min-width: 640px) 30vw, 50vw"
                 priority={priority}
-                className={`${IMAGE_FITS[imageFit]} transition-transform duration-500 ease-out group-hover:scale-[1.04] ${
-                  soldOut ? 'opacity-50' : ''
-                }`}
+                className={`${IMAGE_FITS[look.imageFit]} transition-[transform,opacity] duration-500 ease-out ${
+                  hover.image
+                } ${soldOut ? 'opacity-50' : ''}`}
               />
             ) : (
               <div className="flex h-full items-center justify-center text-sm text-stone-400 dark:text-smoke">

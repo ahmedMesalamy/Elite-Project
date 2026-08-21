@@ -8,18 +8,28 @@ import { formatPrice } from './format'
 import {
   LAYOUT_DEFAULTS,
   type LayoutSettings,
+  toBrandAccent,
+  toButtonStyle,
+  toCardHover,
   toContentWidth,
   toCornerStyle,
   toFooterStyle,
   toHeaderLayout,
+  toHeadingFont,
+  toHeroSize,
   toImageFit,
+  toImageShape,
   toProductCardStyle,
   toProductGrid,
+  toSaleBadge,
 } from './layout'
 import { type ResolvedImage, resolveImage } from './media'
 import { getPayloadClient } from './payload'
 import {
+  ANNOUNCEMENT_STYLES,
+  type AnnouncementStyle,
   BANNER_DEFAULTS,
+  type BannerAccent,
   OFFER_DEFAULTS,
   type Promotions,
   toBannerAccent,
@@ -59,8 +69,12 @@ export type SiteContent = {
   brand: string
   /** Null when no logo is uploaded for this locale — render `brand` instead. */
   logo: ResolvedImage | null
-  /** Null when the announcement bar is switched off or has no text. */
-  announcement: string | null
+  /**
+   * Null when the announcement bar is switched off or has no text. Otherwise
+   * the message plus the look it is drawn in — the same five styles and five
+   * colours the offer banners use, since the two sit stacked on one another.
+   */
+  announcement: { message: string; style: AnnouncementStyle; accent: BannerAccent } | null
   /** Whether to print the brand name beside the logo. False when no logo. */
   showBrandNameWithLogo: boolean
   hero: {
@@ -207,7 +221,20 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
   return {
     brand,
     logo,
-    announcement: announcementOn ? announcement : null,
+    announcement: announcementOn
+      ? {
+          message: announcement,
+          // Narrowed against the announcement subset rather than the full
+          // banner list: a row hand-edited to 'popup' would otherwise render a
+          // dismissible standing message, which is a contradiction.
+          style: (ANNOUNCEMENT_STYLES as readonly string[]).includes(
+            settings?.announcementStyle ?? '',
+          )
+            ? (settings?.announcementStyle as AnnouncementStyle)
+            : 'strip',
+          accent: toBannerAccent(settings?.announcementAccent, 'ink'),
+        }
+      : null,
     // Only meaningful alongside a logo; without one the brand name is already
     // what the header prints, and this would be asking to print it twice.
     showBrandNameWithLogo: Boolean(logo && settings?.showBrandNameWithLogo),
@@ -251,9 +278,16 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
       contentWidth: toContentWidth(settings?.contentWidth, LAYOUT_DEFAULTS.contentWidth),
       corners: toCornerStyle(settings?.cornerStyle, LAYOUT_DEFAULTS.corners),
       footer: toFooterStyle(settings?.footerStyle, LAYOUT_DEFAULTS.footer),
+      headingFont: toHeadingFont(settings?.headingFont, LAYOUT_DEFAULTS.headingFont),
+      accent: toBrandAccent(settings?.brandAccent, LAYOUT_DEFAULTS.accent),
+      buttons: toButtonStyle(settings?.buttonStyle, LAYOUT_DEFAULTS.buttons),
+      saleBadge: toSaleBadge(settings?.saleBadgeColor, LAYOUT_DEFAULTS.saleBadge),
       productGrid: toProductGrid(settings?.productGrid, LAYOUT_DEFAULTS.productGrid),
       productCard: toProductCardStyle(settings?.productCardStyle, LAYOUT_DEFAULTS.productCard),
       imageFit: toImageFit(settings?.productImageFit, LAYOUT_DEFAULTS.imageFit),
+      imageShape: toImageShape(settings?.productImageShape, LAYOUT_DEFAULTS.imageShape),
+      cardHover: toCardHover(settings?.productCardHover, LAYOUT_DEFAULTS.cardHover),
+      heroSize: toHeroSize(settings?.heroSize, LAYOUT_DEFAULTS.heroSize),
     },
     promotions: {
       deliveryRate,

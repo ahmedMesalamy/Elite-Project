@@ -76,7 +76,7 @@ export default function WishlistPage() {
         <p className="mt-3 text-stone-500 dark:text-smoke">{dict.wishlist.emptyBody}</p>
         <Link
           href={href()}
-          className="mt-8 inline-block rounded-control bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition hover:bg-stone-800 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+          className="mt-8 inline-block rounded-control btn-primary px-6 py-3 text-sm font-medium tracking-wide uppercase"
         >
           {dict.common.continueShopping}
         </Link>
@@ -104,8 +104,7 @@ export default function WishlistPage() {
             // Same reasoning as the shop grid: the widest breakpoint shows four
             // per row, and one of them is the LCP image.
             priority={index < 4}
-            cardStyle={layout.productCard}
-            imageFit={layout.imageFit}
+            look={layout}
           />
         ))}
       </ProductGrid>

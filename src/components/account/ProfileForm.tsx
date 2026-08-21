@@ -112,7 +112,7 @@ export function ProfileForm({
       <button
         type="submit"
         disabled={loading}
-        className="rounded-control bg-stone-900 px-6 py-3 text-sm font-medium tracking-wide text-white uppercase transition enabled:hover:bg-stone-800 disabled:opacity-60 dark:bg-stone-100 dark:text-stone-900 dark:enabled:hover:bg-white"
+        className="rounded-control btn-primary px-6 py-3 text-sm font-medium tracking-wide uppercase"
       >
         {loading ? dict.account.saving : dict.account.saveChanges}
       </button>

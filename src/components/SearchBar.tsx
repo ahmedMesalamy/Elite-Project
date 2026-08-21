@@ -55,7 +55,7 @@ export function SearchBar({ className = '' }: { className?: string } = {}) {
       {value.trim() && (
         <button
           type="submit"
-          className="absolute inset-e-1 top-1/2 inline-flex h-9 -translate-y-1/2 items-center rounded-full bg-stone-900 px-4 text-xs font-medium text-white transition hover:bg-stone-800 md:h-8 dark:bg-stone-100 dark:text-stone-900 dark:hover:bg-white"
+          className="absolute inset-e-1 top-1/2 inline-flex h-9 -translate-y-1/2 items-center rounded-full bg-accent px-4 text-xs font-medium text-accent-ink transition hover:bg-accent-hover md:h-8"
         >
           {dict.search.submit}
         </button>

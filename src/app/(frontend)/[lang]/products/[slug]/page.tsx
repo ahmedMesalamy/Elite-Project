@@ -198,13 +198,7 @@ export default async function ProductPage({ params }: Params) {
           </h2>
           <ProductGrid density={layout.productGrid}>
             {related.map((item) => (
-              <ProductCard
-                key={item.id}
-                product={item}
-                lang={lang}
-                cardStyle={layout.productCard}
-                imageFit={layout.imageFit}
-              />
+              <ProductCard key={item.id} product={item} lang={lang} look={layout} />
             ))}
           </ProductGrid>
         </section>

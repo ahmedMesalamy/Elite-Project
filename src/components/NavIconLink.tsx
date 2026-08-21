@@ -49,7 +49,7 @@ export function NavIconLink({
             aria-hidden
             // `inset-e` rather than `right`, so the badge sits on the outer
             // corner of the icon in Arabic instead of crossing over it.
-            className="absolute -top-1.5 -inset-e-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-stone-900 px-1 text-[10px] leading-none font-medium text-white dark:bg-stone-100 dark:text-stone-900"
+            className="absolute -top-1.5 -inset-e-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] leading-none font-medium text-accent-ink"
           >
             {badge}
           </span>

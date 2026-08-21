@@ -653,9 +653,33 @@ export interface SiteSetting {
   showBrandNameWithLogo?: boolean | null;
   announcementEnabled?: boolean | null;
   /**
+   * The same five the offer banners use, because the two sit stacked on one another — two adjacent bars built from different vocabularies is how the top of a site stops looking designed. The offers’ sixth style, the corner popup, is not offered here: a standing message that can be dismissed forever is not a standing message.
+   */
+  announcementStyle?: ('strip' | 'gradient' | 'card' | 'ribbon' | 'ticker') | null;
+  /**
+   * Ink is the near-black strip the shop has always used. It stays dark in both themes on purpose — against a near-black page it reads as one step of elevation, where inverting it would cut a white band across the top of the site.
+   */
+  announcementAccent?: ('amber' | 'emerald' | 'rose' | 'violet' | 'ink') | null;
+  /**
    * The thin dark strip above the header.
    */
   announcementText?: string | null;
+  /**
+   * Body text stays Inter whichever you pick — it is setting prices and labels, and wants no personality at all. Each option carries a matched Arabic face, so the two languages keep one voice. A font you have not selected is never downloaded.
+   */
+  headingFont?: ('fraunces' | 'playfair' | 'grotesk' | 'inter') | null;
+  /**
+   * Every primary button, the selected filter, the bag count. One colour rather than three separate ones — a shop that can set them independently ends up with three that disagree.
+   */
+  brandAccent?: ('ink' | 'emerald' | 'indigo' | 'violet' | 'rose' | 'amber') | null;
+  /**
+   * How the brand colour fills a button. Outline and soft are lighter in weight, for a palette where a solid fill is too heavy against the product photography.
+   */
+  buttonStyle?: ('solid' | 'outline' | 'soft') | null;
+  /**
+   * The “Save 40%” tag on a discounted product. Red reads as urgent, which is usually right — and usually wrong next to a palette that is not neutral.
+   */
+  saleBadgeColor?: ('red' | 'accent' | 'ink') | null;
   /**
    * On a phone all three look the same: the bag stays out in the open, the rest folds into the menu, and search keeps its own row. That is not a style choice — the full row does not fit a phone in either language.
    */
@@ -669,6 +693,10 @@ export interface SiteSetting {
    */
   cornerStyle?: ('soft' | 'sharp' | 'round') | null;
   /**
+   * How much of the first screen the home page hero takes. Only does anything once a hero image is uploaded — without one the hero is three lines of copy and is as tall as the copy needs.
+   */
+  heroSize?: ('compact' | 'standard' | 'tall') | null;
+  /**
    * The minimal option drops the tagline and the shop link rather than shrinking them — a short footer that still lists everything is just a cramped one.
    */
   footerStyle?: ('dark' | 'light' | 'minimal') | null;
@@ -681,9 +709,17 @@ export interface SiteSetting {
    */
   productCardStyle?: ('surface' | 'plain' | 'outline') | null;
   /**
+   * A flat-lay suits the square; a full-length shot on a model suits the tall one. Same question as the fit below — it depends on how you shoot.
+   */
+  productImageShape?: ('portrait' | 'square' | 'classic' | 'tall') | null;
+  /**
    * The one setting here that can spoil good photography if it is wrong. Fitting shows a cut-out whole and letterboxes a photo; filling crops to the frame and takes the sleeves off a cut-out. Which is right depends on how you shoot.
    */
   productImageFit?: ('contain' | 'cover') | null;
+  /**
+   * “Nothing” is a real choice, not a cop-out: hover never fires on a phone, so a shop whose visitors are mostly on one is paying for an effect nobody sees.
+   */
+  productCardHover?: ('zoom' | 'lift' | 'fade' | 'none') | null;
   /**
    * The cheapest items in every qualifying group come off the total automatically — in the bag, at checkout, and on the receipt.
    */
@@ -789,14 +825,23 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   logo?: T;
   showBrandNameWithLogo?: T;
   announcementEnabled?: T;
+  announcementStyle?: T;
+  announcementAccent?: T;
   announcementText?: T;
+  headingFont?: T;
+  brandAccent?: T;
+  buttonStyle?: T;
+  saleBadgeColor?: T;
   headerLayout?: T;
   contentWidth?: T;
   cornerStyle?: T;
+  heroSize?: T;
   footerStyle?: T;
   productGrid?: T;
   productCardStyle?: T;
+  productImageShape?: T;
   productImageFit?: T;
+  productCardHover?: T;
   freeItemEnabled?: T;
   freeItemBuyQuantity?: T;
   freeItemFreeQuantity?: T;

@@ -1,5 +1,12 @@
 import type { Metadata } from 'next'
-import { Amiri, Fraunces, Inter, Noto_Sans_Arabic } from 'next/font/google'
+import {
+  Amiri,
+  Fraunces,
+  Inter,
+  Noto_Sans_Arabic,
+  Playfair_Display,
+  Space_Grotesk,
+} from 'next/font/google'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
@@ -22,6 +29,27 @@ import '../styles.css'
 // Latin: Inter for UI/body, Fraunces (a refined old-style serif) for display.
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' })
 const fraunces = Fraunces({ subsets: ['latin'], variable: '--font-fraunces', display: 'swap' })
+
+// The other three display faces Site Settings can select. Declared here and
+// never referenced unless chosen: `--font-display` resolves to exactly one of
+// them (see styles.css), and a family nothing references is a family the
+// browser never downloads. `preload: false` is what makes that true — without
+// it next/font emits a preload link for every family this module imports, and
+// a shop using Fraunces would be fetching Playfair and Space Grotesk to render
+// not one glyph with them. The same measurement that took 449KB of Arabic
+// fonts off the English page.
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-playfair',
+  display: 'swap',
+  preload: false,
+})
+const grotesk = Space_Grotesk({
+  subsets: ['latin'],
+  variable: '--font-grotesk',
+  display: 'swap',
+  preload: false,
+})
 
 // Arabic counterparts — neither Latin face above ships Arabic glyphs, so without
 // these the browser would fall back to a default system Arabic font and the
@@ -55,7 +83,12 @@ const amiri = Amiri({
 // and any Latin brand name in them (see the RTL font stacks in styles.css), so
 // they belong on every page. The Arabic variables are only defined on Arabic
 // pages, so on an English page nothing can even reference those families.
-const LATIN_VARIABLES = [inter.variable, fraunces.variable].join(' ')
+const LATIN_VARIABLES = [
+  inter.variable,
+  fraunces.variable,
+  playfair.variable,
+  grotesk.variable,
+].join(' ')
 const ARABIC_VARIABLES = [notoArabic.variable, amiri.variable].join(' ')
 
 const fontVariables = (lang: string) =>
@@ -130,6 +163,9 @@ export default async function RootLayout({
       // resolved before the first byte of HTML, so nothing reflows into place.
       data-corners={layout.corners}
       data-width={layout.contentWidth}
+      data-heading={layout.headingFont}
+      data-accent={layout.accent}
+      data-buttons={layout.buttons}
     >
       <head>
         {/* Mobile browser chrome. While following the OS we hand the browser

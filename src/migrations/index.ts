@@ -10,6 +10,7 @@ import * as migration_20260816_190148_vercel_blob_storage from './20260816_19014
 import * as migration_20260819_221315_offers from './20260819_221315_offers';
 import * as migration_20260819_234317_offers_popup_style from './20260819_234317_offers_popup_style';
 import * as migration_20260821_180836_layout_options from './20260821_180836_layout_options';
+import * as migration_20260821_191439_appearance_options from './20260821_191439_appearance_options';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20260821_180836_layout_options.up,
     down: migration_20260821_180836_layout_options.down,
-    name: '20260821_180836_layout_options'
+    name: '20260821_180836_layout_options',
+  },
+  {
+    up: migration_20260821_191439_appearance_options.up,
+    down: migration_20260821_191439_appearance_options.down,
+    name: '20260821_191439_appearance_options'
   },
 ];

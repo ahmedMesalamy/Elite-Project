@@ -1,6 +1,20 @@
+import { PromoBanner } from '@/components/promo/PromoBanner'
 import type { Locale } from '@/i18n'
 import { getSiteContent } from '@/lib/site-settings'
 
+/**
+ * The shop's standing message, above everything else on the page.
+ *
+ * Rendered through the same component the offer banners use, in the same five
+ * styles and five colours. That is worth more here than anywhere else: this
+ * strip and the offer banners are stacked directly on top of one another, and
+ * two adjacent bars built from two different vocabularies is how the top of a
+ * site stops looking designed.
+ *
+ * It cannot be a popup, which is the one style the offers get and this does
+ * not — a standing message that can be dismissed forever is not a standing
+ * message. See `ANNOUNCEMENT_STYLES`.
+ */
 export async function AnnouncementBar({ lang }: { lang: Locale }) {
   const { announcement } = await getSiteContent(lang)
 
@@ -9,11 +23,12 @@ export async function AnnouncementBar({ lang }: { lang: Locale }) {
   if (!announcement) return null
 
   return (
-    // The dark strip needs no dark-mode counterpart: against a stone-950 page it
-    // reads as one step of elevation instead of a contrast band. Only the text
-    // softens, so it stops competing with the headings below it.
-    <div className="bg-stone-900 text-stone-100 dark:text-stone-300">
-      <p className="site-container py-2 text-center text-xs tracking-wide">{announcement}</p>
-    </div>
+    <PromoBanner
+      message={announcement.message}
+      style={announcement.style}
+      accent={announcement.accent}
+      // A sentence, not an offer: there is nothing for an icon to be of.
+      kind="none"
+    />
   )
 }
