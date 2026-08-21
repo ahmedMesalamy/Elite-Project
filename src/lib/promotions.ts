@@ -71,6 +71,18 @@ export const ANNOUNCEMENT_STYLES = ['strip', 'gradient', 'card', 'ribbon', 'tick
 
 export type AnnouncementStyle = (typeof ANNOUNCEMENT_STYLES)[number]
 
+/**
+ * The near-black strip the shop has always used.
+ *
+ * One constant for the admin field's `defaultValue`, the storefront's fallback
+ * and the restore button, so the three cannot disagree about what "default"
+ * means — which is the only way a restore button is trustworthy.
+ */
+export const ANNOUNCEMENT_DEFAULTS = { style: 'strip', accent: 'ink' } as const satisfies {
+  accent: BannerAccent
+  style: AnnouncementStyle
+}
+
 export const toBannerStyle = oneOf(BANNER_STYLES)
 
 /**

@@ -34,9 +34,11 @@ import {
   type SaleBadge,
 } from '@/lib/layout'
 import {
+  ANNOUNCEMENT_DEFAULTS,
   ANNOUNCEMENT_STYLES,
   type AnnouncementStyle,
   BANNER_ACCENTS,
+  BANNER_DEFAULTS,
   BANNER_PLACEMENTS,
   BANNER_STYLES,
   type BannerAccent,
@@ -227,6 +229,35 @@ const BANNER_PLACEMENT_LABELS: Record<BannerPlacement, Label> = {
 }
 
 /**
+ * A "put this section back" button.
+ *
+ * Rendered as a `ui` field, which means it holds no value and adds no column —
+ * it is a control, not a setting. The defaults for its own section travel to
+ * the browser through `clientProps`, so the component knows how to restore a
+ * group of fields without knowing which fields any group has.
+ *
+ * Every value it restores is read from the same constant the field's own
+ * `defaultValue` reads from. That is what makes the button trustworthy: there
+ * is no second definition of "default" for the two to drift apart on.
+ */
+const restoreDefaults = (
+  name: string,
+  label: Label,
+  defaults: Record<string, boolean | number | string>,
+): Field => ({
+  name,
+  type: 'ui',
+  admin: {
+    components: {
+      Field: {
+        path: '/components/admin/RestoreDefaults#RestoreDefaults',
+        clientProps: { defaults, label },
+      },
+    },
+  },
+})
+
+/**
  * The three appearance controls every offer banner gets.
  *
  * Kept as a factory rather than written twice because the two offers run at the
@@ -387,7 +418,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'announcementStyle',
                   type: 'select',
-                  defaultValue: 'strip',
+                  defaultValue: ANNOUNCEMENT_DEFAULTS.style,
                   label: { en: 'Bar style', ar: 'شكل الشريط' },
                   options: optionsFrom(ANNOUNCEMENT_STYLES, ANNOUNCEMENT_STYLE_LABELS),
                   admin: {
@@ -400,7 +431,7 @@ export const SiteSettings: GlobalConfig = {
                 {
                   name: 'announcementAccent',
                   type: 'select',
-                  defaultValue: 'ink',
+                  defaultValue: ANNOUNCEMENT_DEFAULTS.accent,
                   label: { en: 'Bar colour', ar: 'لون الشريط' },
                   options: optionsFrom(BANNER_ACCENTS, BANNER_ACCENT_LABELS),
                   admin: {
@@ -421,11 +452,21 @@ export const SiteSettings: GlobalConfig = {
               admin: {
                 condition: (data) => Boolean(data?.announcementEnabled),
                 description: {
-                  en: 'The thin dark strip above the header.',
-                  ar: 'الشريط الداكن الرفيع أعلى الترويسة.',
+                  en: 'The strip above the header, in whichever style and colour you chose above.',
+                  ar: 'الشريط أعلى الترويسة، بالشكل واللون اللذين اخترتهما أعلاه.',
                 },
               },
             },
+            // The look only. Restoring the wording would throw away a sentence
+            // somebody wrote, which is a different kind of loss from a colour.
+            restoreDefaults(
+              'restoreAnnouncementLook',
+              { en: 'the bar’s look', ar: 'شكل الشريط' },
+              {
+                announcementStyle: ANNOUNCEMENT_DEFAULTS.style,
+                announcementAccent: ANNOUNCEMENT_DEFAULTS.accent,
+              },
+            ),
           ],
         },
         {
@@ -496,6 +537,16 @@ export const SiteSettings: GlobalConfig = {
                     },
                   ],
                 },
+                restoreDefaults(
+                  'restoreTypeAndColour',
+                  { en: 'type and colour', ar: 'الخط واللون' },
+                  {
+                    headingFont: LAYOUT_DEFAULTS.headingFont,
+                    brandAccent: LAYOUT_DEFAULTS.accent,
+                    buttonStyle: LAYOUT_DEFAULTS.buttons,
+                    saleBadgeColor: LAYOUT_DEFAULTS.saleBadge,
+                  },
+                ),
               ],
             },
             {
@@ -572,6 +623,17 @@ export const SiteSettings: GlobalConfig = {
                     },
                   },
                 },
+                restoreDefaults(
+                  'restorePageFrame',
+                  { en: 'the page frame', ar: 'إطار الصفحة' },
+                  {
+                    headerLayout: LAYOUT_DEFAULTS.header,
+                    contentWidth: LAYOUT_DEFAULTS.contentWidth,
+                    cornerStyle: LAYOUT_DEFAULTS.corners,
+                    heroSize: LAYOUT_DEFAULTS.heroSize,
+                    footerStyle: LAYOUT_DEFAULTS.footer,
+                  },
+                ),
               ],
             },
             {
@@ -648,6 +710,17 @@ export const SiteSettings: GlobalConfig = {
                     },
                   ],
                 },
+                restoreDefaults(
+                  'restoreProductGrid',
+                  { en: 'the product grid', ar: 'شبكة المنتجات' },
+                  {
+                    productGrid: LAYOUT_DEFAULTS.productGrid,
+                    productCardStyle: LAYOUT_DEFAULTS.productCard,
+                    productImageShape: LAYOUT_DEFAULTS.imageShape,
+                    productImageFit: LAYOUT_DEFAULTS.imageFit,
+                    productCardHover: LAYOUT_DEFAULTS.cardHover,
+                  },
+                ),
               ],
             },
           ],
@@ -732,6 +805,15 @@ export const SiteSettings: GlobalConfig = {
                   },
                 },
                 bannerLookFields('freeItem', 'freeItemEnabled'),
+                restoreDefaults(
+                  'restoreFreeItemLook',
+                  { en: 'this banner’s look', ar: 'شكل هذه اللافتة' },
+                  {
+                    freeItemStyle: BANNER_DEFAULTS.freeItem.style,
+                    freeItemAccent: BANNER_DEFAULTS.freeItem.accent,
+                    freeItemPlacement: 'everywhere',
+                  },
+                ),
               ],
             },
             {
@@ -781,6 +863,15 @@ export const SiteSettings: GlobalConfig = {
                   },
                 },
                 bannerLookFields('freeDelivery', 'freeDeliveryEnabled'),
+                restoreDefaults(
+                  'restoreFreeDeliveryLook',
+                  { en: 'this banner’s look', ar: 'شكل هذه اللافتة' },
+                  {
+                    freeDeliveryStyle: BANNER_DEFAULTS.freeDelivery.style,
+                    freeDeliveryAccent: BANNER_DEFAULTS.freeDelivery.accent,
+                    freeDeliveryPlacement: 'everywhere',
+                  },
+                ),
               ],
             },
             {

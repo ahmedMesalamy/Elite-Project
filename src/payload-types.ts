@@ -661,7 +661,7 @@ export interface SiteSetting {
    */
   announcementAccent?: ('amber' | 'emerald' | 'rose' | 'violet' | 'ink') | null;
   /**
-   * The thin dark strip above the header.
+   * The strip above the header, in whichever style and colour you chose above.
    */
   announcementText?: string | null;
   /**

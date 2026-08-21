@@ -26,6 +26,7 @@ import {
 import { type ResolvedImage, resolveImage } from './media'
 import { getPayloadClient } from './payload'
 import {
+  ANNOUNCEMENT_DEFAULTS,
   ANNOUNCEMENT_STYLES,
   type AnnouncementStyle,
   BANNER_DEFAULTS,
@@ -231,8 +232,8 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
             settings?.announcementStyle ?? '',
           )
             ? (settings?.announcementStyle as AnnouncementStyle)
-            : 'strip',
-          accent: toBannerAccent(settings?.announcementAccent, 'ink'),
+            : ANNOUNCEMENT_DEFAULTS.style,
+          accent: toBannerAccent(settings?.announcementAccent, ANNOUNCEMENT_DEFAULTS.accent),
         }
       : null,
     // Only meaningful alongside a logo; without one the brand name is already
