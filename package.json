@@ -15,7 +15,8 @@
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/seed.ts",
     "seed:clean": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/unseed.ts",
-    "start": "cross-env NODE_OPTIONS=--no-deprecation next start"
+    "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
+    "vercel-build": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && npm run build"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.88.0",

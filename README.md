@@ -127,6 +127,51 @@ Local development only — it needs direct DB access and prints the account list
 
 How it works: the browser only sends *which variant + quantity* to `/checkout-session`, which re-prices from the database (never trusting the client), records a **pending** order, and creates a Stripe Checkout Session. After payment, Stripe calls `/stripe-webhook` (signature-verified) which marks the order **paid**.
 
+## Deploying (Vercel)
+
+The app runs on Vercel unchanged — `docker-compose.yml` and the `Dockerfile` are
+for local development and self-hosting, and Vercel ignores both. Four things do
+need setting up, and the site 500s on every page until the first two are done.
+
+1. **A Postgres database that is reachable from the internet.** Neon, Supabase,
+   or Vercel Postgres — the Docker container on your machine is not. Put its
+   connection string in `DATABASE_URL`. Serverless functions open a connection
+   per invocation, so use the provider's **pooled** string (Neon calls it
+   `-pooler`) and keep `?sslmode=require`. If you added the database through a
+   Vercel integration, check what it actually injected: several inject
+   `POSTGRES_URL`, and this project reads `DATABASE_URL` — copy the value across
+   rather than renaming code.
+
+2. **Migrations, on every deploy.** A fresh database has no tables, and Payload
+   does not create them at runtime outside dev — every page 500s until they
+   exist. `npm run vercel-build` runs `payload migrate` and then the build, and
+   `vercel.json` points Vercel's build command at it, so this needs no setting
+   in the dashboard. A deploy whose migrations fail now fails loudly, rather
+   than shipping a site with nothing behind it.
+
+3. **A Blob store for uploads.** Storage → Create → Blob, connected to the
+   project. Vercel injects `BLOB_READ_WRITE_TOKEN` and the storage plugin
+   switches on by itself (see `src/payload.config.ts`). Without it, uploads are
+   written to a container that is thrown away moments later and the images go
+   missing with no error. Files uploaded to a deployment before the store was
+   connected are already gone; re-upload them.
+
+4. **The rest of the environment.** Same variables as `.env.example`, set for
+   Production *and* Preview:
+
+   - `PAYLOAD_SECRET` — a fresh random value, not the one from your `.env`.
+   - `NEXT_PUBLIC_SERVER_URL` — the deployment's own URL. It is inlined at build
+     time, so changing it needs a redeploy, not just a restart.
+   - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — the webhook secret comes
+     from a real endpoint (Stripe Dashboard → Developers → Webhooks) pointed at
+     `https://<your-domain>/stripe-webhook`, not from `stripe listen`.
+   - `SMTP_*` — a real provider (see the table above); Mailpit is local-only.
+
+Then visit `/admin` on the deployed site to create the first admin user — the
+database is empty, so nobody can log in yet. `npm run seed` fills a database
+with sample products if you want them; point `DATABASE_URL` at the remote
+database when you run it.
+
 ## Available scripts
 
 | Script | What it does |
@@ -137,6 +182,7 @@ How it works: the browser only sends *which variant + quantity* to `/checkout-se
 | `npm run admin:password` | List admin accounts; with `-- <email> '<password>'`, set one (email-free recovery) |
 | `npm run generate:types` | Regenerate `src/payload-types.ts` — **run after any schema change** |
 | `npm run build` | Production build |
+| `npm run vercel-build` | Run pending migrations, then build — what Vercel runs on deploy |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 
