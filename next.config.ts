@@ -14,7 +14,15 @@ const nextConfig: NextConfig = {
   //
   // Additive for everyone else: a local `next build` gains the folder and is
   // otherwise unchanged, since `next start` keeps reading the normal output.
-  output: 'standalone',
+  //
+  // Off when a build adapter is packaging the output, which is how Vercel
+  // builds — it sets `NEXT_ADAPTER_PATH` and turns the build into its own
+  // deployment format, so a standalone server there is dead weight. As of Next
+  // 16.3.1 it is worse than dead weight: under an adapter the Turbopack build
+  // stops emitting `.next/next-server.js.nft.json`, the standalone step reads
+  // that file with no fallback, and the deploy fails on `ENOENT ...
+  // next-server.js.nft.json` right after `Running onBuildComplete`.
+  output: process.env.NEXT_ADAPTER_PATH ? undefined : 'standalone',
   // Uploads are served by Payload from `/api/media/file/...`, which means they
   // come out of the Node process on every request — and Payload sends them with
   // no `Cache-Control` at all, so browsers fall back to heuristic caching and
