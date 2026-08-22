@@ -222,6 +222,13 @@
           "primaryKey": true,
           "notNull": true
         },
+        "prefix": {
+          "name": "prefix",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "''"
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp(3) with time zone",
@@ -701,6 +708,12 @@
           "type": "numeric",
           "primaryKey": false,
           "notNull": true
+        },
+        "compare_at_price": {
+          "name": "compare_at_price",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
         },
         "updated_at": {
           "name": "updated_at",
@@ -1192,6 +1205,24 @@
           "primaryKey": false,
           "notNull": false
         },
+        "subtotal": {
+          "name": "subtotal",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "discount": {
+          "name": "discount",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping": {
+          "name": "shipping",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
         "total": {
           "name": "total",
           "type": "numeric",
@@ -1204,6 +1235,62 @@
           "primaryKey": false,
           "notNull": false,
           "default": "'usd'"
+        },
+        "locale": {
+          "name": "locale",
+          "type": "enum_orders_locale",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'en'"
+        },
+        "shipping_address_name": {
+          "name": "shipping_address_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_address_line1": {
+          "name": "shipping_address_line1",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_address_line2": {
+          "name": "shipping_address_line2",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_address_city": {
+          "name": "shipping_address_city",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_address_state": {
+          "name": "shipping_address_state",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_address_postal_code": {
+          "name": "shipping_address_postal_code",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_address_country": {
+          "name": "shipping_address_country",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "shipping_address_phone": {
+          "name": "shipping_address_phone",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
         },
         "stripe_checkout_session_id": {
           "name": "stripe_checkout_session_id",
@@ -2286,6 +2373,512 @@
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
+    },
+    "public.site_settings": {
+      "name": "site_settings",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "show_brand_name_with_logo": {
+          "name": "show_brand_name_with_logo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "announcement_enabled": {
+          "name": "announcement_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "announcement_style": {
+          "name": "announcement_style",
+          "type": "enum_site_settings_announcement_style",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'strip'"
+        },
+        "announcement_accent": {
+          "name": "announcement_accent",
+          "type": "enum_site_settings_announcement_accent",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'ink'"
+        },
+        "heading_font": {
+          "name": "heading_font",
+          "type": "enum_site_settings_heading_font",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'fraunces'"
+        },
+        "brand_accent": {
+          "name": "brand_accent",
+          "type": "enum_site_settings_brand_accent",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'ink'"
+        },
+        "button_style": {
+          "name": "button_style",
+          "type": "enum_site_settings_button_style",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'solid'"
+        },
+        "sale_badge_color": {
+          "name": "sale_badge_color",
+          "type": "enum_site_settings_sale_badge_color",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'red'"
+        },
+        "header_layout": {
+          "name": "header_layout",
+          "type": "enum_site_settings_header_layout",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'inline'"
+        },
+        "content_width": {
+          "name": "content_width",
+          "type": "enum_site_settings_content_width",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'standard'"
+        },
+        "corner_style": {
+          "name": "corner_style",
+          "type": "enum_site_settings_corner_style",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'soft'"
+        },
+        "hero_size": {
+          "name": "hero_size",
+          "type": "enum_site_settings_hero_size",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'standard'"
+        },
+        "footer_style": {
+          "name": "footer_style",
+          "type": "enum_site_settings_footer_style",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'dark'"
+        },
+        "product_grid": {
+          "name": "product_grid",
+          "type": "enum_site_settings_product_grid",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'comfortable'"
+        },
+        "product_card_style": {
+          "name": "product_card_style",
+          "type": "enum_site_settings_product_card_style",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'surface'"
+        },
+        "product_image_shape": {
+          "name": "product_image_shape",
+          "type": "enum_site_settings_product_image_shape",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'portrait'"
+        },
+        "product_image_fit": {
+          "name": "product_image_fit",
+          "type": "enum_site_settings_product_image_fit",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'contain'"
+        },
+        "product_card_hover": {
+          "name": "product_card_hover",
+          "type": "enum_site_settings_product_card_hover",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'zoom'"
+        },
+        "free_item_enabled": {
+          "name": "free_item_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "free_item_buy_quantity": {
+          "name": "free_item_buy_quantity",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 4
+        },
+        "free_item_free_quantity": {
+          "name": "free_item_free_quantity",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 1
+        },
+        "free_item_style": {
+          "name": "free_item_style",
+          "type": "enum_site_settings_free_item_style",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'gradient'"
+        },
+        "free_item_accent": {
+          "name": "free_item_accent",
+          "type": "enum_site_settings_free_item_accent",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'violet'"
+        },
+        "free_item_placement": {
+          "name": "free_item_placement",
+          "type": "enum_site_settings_free_item_placement",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'everywhere'"
+        },
+        "free_delivery_enabled": {
+          "name": "free_delivery_enabled",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "free_delivery_threshold": {
+          "name": "free_delivery_threshold",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 75
+        },
+        "free_delivery_style": {
+          "name": "free_delivery_style",
+          "type": "enum_site_settings_free_delivery_style",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'strip'"
+        },
+        "free_delivery_accent": {
+          "name": "free_delivery_accent",
+          "type": "enum_site_settings_free_delivery_accent",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'emerald'"
+        },
+        "free_delivery_placement": {
+          "name": "free_delivery_placement",
+          "type": "enum_site_settings_free_delivery_placement",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'everywhere'"
+        },
+        "delivery_rate": {
+          "name": "delivery_rate",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 8
+        },
+        "hero_image_id": {
+          "name": "hero_image_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hero_image_position": {
+          "name": "hero_image_position",
+          "type": "enum_site_settings_hero_image_position",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'beside'"
+        },
+        "credit_url": {
+          "name": "credit_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'https://www.linkedin.com/in/ahmed-mesalamy/'"
+        },
+        "facebook_url": {
+          "name": "facebook_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "instagram_url": {
+          "name": "instagram_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tiktok_url": {
+          "name": "tiktok_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "site_settings_hero_image_idx": {
+          "name": "site_settings_hero_image_idx",
+          "columns": [
+            {
+              "expression": "hero_image_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "site_settings_hero_image_id_media_id_fk": {
+          "name": "site_settings_hero_image_id_media_id_fk",
+          "tableFrom": "site_settings",
+          "tableTo": "media",
+          "columnsFrom": [
+            "hero_image_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.site_settings_locales": {
+      "name": "site_settings_locales",
+      "schema": "",
+      "columns": {
+        "brand_name": {
+          "name": "brand_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "logo_id": {
+          "name": "logo_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "announcement_text": {
+          "name": "announcement_text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "free_item_text": {
+          "name": "free_item_text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "free_delivery_text": {
+          "name": "free_delivery_text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hero_eyebrow": {
+          "name": "hero_eyebrow",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hero_heading": {
+          "name": "hero_heading",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hero_subheading": {
+          "name": "hero_subheading",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "footer_tagline": {
+          "name": "footer_tagline",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "footer_copyright": {
+          "name": "footer_copyright",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meta_title": {
+          "name": "meta_title",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meta_description": {
+          "name": "meta_description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "_locale": {
+          "name": "_locale",
+          "type": "_locales",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "site_settings_logo_idx": {
+          "name": "site_settings_logo_idx",
+          "columns": [
+            {
+              "expression": "logo_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "site_settings_locales_locale_parent_id_unique": {
+          "name": "site_settings_locales_locale_parent_id_unique",
+          "columns": [
+            {
+              "expression": "_locale",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "site_settings_locales_logo_id_media_id_fk": {
+          "name": "site_settings_locales_logo_id_media_id_fk",
+          "tableFrom": "site_settings_locales",
+          "tableTo": "media",
+          "columnsFrom": [
+            "logo_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "site_settings_locales_parent_id_fk": {
+          "name": "site_settings_locales_parent_id_fk",
+          "tableFrom": "site_settings_locales",
+          "tableTo": "site_settings",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
     }
   },
   "enums": {
@@ -2318,6 +2911,239 @@
         "fulfilled",
         "cancelled"
       ]
+    },
+    "public.enum_orders_locale": {
+      "name": "enum_orders_locale",
+      "schema": "public",
+      "values": [
+        "en",
+        "ar"
+      ]
+    },
+    "public.enum_site_settings_announcement_style": {
+      "name": "enum_site_settings_announcement_style",
+      "schema": "public",
+      "values": [
+        "strip",
+        "gradient",
+        "card",
+        "ribbon",
+        "ticker"
+      ]
+    },
+    "public.enum_site_settings_announcement_accent": {
+      "name": "enum_site_settings_announcement_accent",
+      "schema": "public",
+      "values": [
+        "amber",
+        "emerald",
+        "rose",
+        "violet",
+        "ink"
+      ]
+    },
+    "public.enum_site_settings_heading_font": {
+      "name": "enum_site_settings_heading_font",
+      "schema": "public",
+      "values": [
+        "fraunces",
+        "playfair",
+        "grotesk",
+        "inter"
+      ]
+    },
+    "public.enum_site_settings_brand_accent": {
+      "name": "enum_site_settings_brand_accent",
+      "schema": "public",
+      "values": [
+        "ink",
+        "emerald",
+        "indigo",
+        "violet",
+        "rose",
+        "amber"
+      ]
+    },
+    "public.enum_site_settings_button_style": {
+      "name": "enum_site_settings_button_style",
+      "schema": "public",
+      "values": [
+        "solid",
+        "outline",
+        "soft"
+      ]
+    },
+    "public.enum_site_settings_sale_badge_color": {
+      "name": "enum_site_settings_sale_badge_color",
+      "schema": "public",
+      "values": [
+        "red",
+        "accent",
+        "ink"
+      ]
+    },
+    "public.enum_site_settings_header_layout": {
+      "name": "enum_site_settings_header_layout",
+      "schema": "public",
+      "values": [
+        "inline",
+        "centered",
+        "stacked"
+      ]
+    },
+    "public.enum_site_settings_content_width": {
+      "name": "enum_site_settings_content_width",
+      "schema": "public",
+      "values": [
+        "standard",
+        "wide",
+        "narrow"
+      ]
+    },
+    "public.enum_site_settings_corner_style": {
+      "name": "enum_site_settings_corner_style",
+      "schema": "public",
+      "values": [
+        "soft",
+        "sharp",
+        "round"
+      ]
+    },
+    "public.enum_site_settings_hero_size": {
+      "name": "enum_site_settings_hero_size",
+      "schema": "public",
+      "values": [
+        "compact",
+        "standard",
+        "tall"
+      ]
+    },
+    "public.enum_site_settings_footer_style": {
+      "name": "enum_site_settings_footer_style",
+      "schema": "public",
+      "values": [
+        "dark",
+        "light",
+        "minimal"
+      ]
+    },
+    "public.enum_site_settings_product_grid": {
+      "name": "enum_site_settings_product_grid",
+      "schema": "public",
+      "values": [
+        "comfortable",
+        "compact",
+        "spacious"
+      ]
+    },
+    "public.enum_site_settings_product_card_style": {
+      "name": "enum_site_settings_product_card_style",
+      "schema": "public",
+      "values": [
+        "surface",
+        "plain",
+        "outline"
+      ]
+    },
+    "public.enum_site_settings_product_image_shape": {
+      "name": "enum_site_settings_product_image_shape",
+      "schema": "public",
+      "values": [
+        "portrait",
+        "square",
+        "classic",
+        "tall"
+      ]
+    },
+    "public.enum_site_settings_product_image_fit": {
+      "name": "enum_site_settings_product_image_fit",
+      "schema": "public",
+      "values": [
+        "contain",
+        "cover"
+      ]
+    },
+    "public.enum_site_settings_product_card_hover": {
+      "name": "enum_site_settings_product_card_hover",
+      "schema": "public",
+      "values": [
+        "zoom",
+        "lift",
+        "fade",
+        "none"
+      ]
+    },
+    "public.enum_site_settings_free_item_style": {
+      "name": "enum_site_settings_free_item_style",
+      "schema": "public",
+      "values": [
+        "strip",
+        "gradient",
+        "card",
+        "ribbon",
+        "ticker",
+        "popup"
+      ]
+    },
+    "public.enum_site_settings_free_item_accent": {
+      "name": "enum_site_settings_free_item_accent",
+      "schema": "public",
+      "values": [
+        "amber",
+        "emerald",
+        "rose",
+        "violet",
+        "ink"
+      ]
+    },
+    "public.enum_site_settings_free_item_placement": {
+      "name": "enum_site_settings_free_item_placement",
+      "schema": "public",
+      "values": [
+        "everywhere",
+        "bag"
+      ]
+    },
+    "public.enum_site_settings_free_delivery_style": {
+      "name": "enum_site_settings_free_delivery_style",
+      "schema": "public",
+      "values": [
+        "strip",
+        "gradient",
+        "card",
+        "ribbon",
+        "ticker",
+        "popup"
+      ]
+    },
+    "public.enum_site_settings_free_delivery_accent": {
+      "name": "enum_site_settings_free_delivery_accent",
+      "schema": "public",
+      "values": [
+        "amber",
+        "emerald",
+        "rose",
+        "violet",
+        "ink"
+      ]
+    },
+    "public.enum_site_settings_free_delivery_placement": {
+      "name": "enum_site_settings_free_delivery_placement",
+      "schema": "public",
+      "values": [
+        "everywhere",
+        "bag"
+      ]
+    },
+    "public.enum_site_settings_hero_image_position": {
+      "name": "enum_site_settings_hero_image_position",
+      "schema": "public",
+      "values": [
+        "beside",
+        "above",
+        "below",
+        "background"
+      ]
     }
   },
   "schemas": {},
@@ -2330,6 +3156,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "44d7651c-1902-4e73-a5fd-6eb77cb5dad7",
+  "id": "ccebb2ac-10e2-44cc-9f52-2a04f2b2f532",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

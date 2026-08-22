@@ -149,6 +149,13 @@ need setting up, and the site 500s on every page until the first two are done.
    in the dashboard. A deploy whose migrations fail now fails loudly, rather
    than shipping a site with nothing behind it.
 
+   `src/migrations` holds one baseline that builds the entire schema from an
+   empty database. Development never reads it — `next dev` runs Payload in push
+   mode, which syncs the config to your local database directly — so do not run
+   `payload migrate` against a database that push has already shaped. After a
+   schema change, `npm run generate:types` covers development; the deployed
+   database needs a new migration from `payload migrate:create`.
+
 3. **A Blob store for uploads.** Storage → Create → Blob, connected to the
    project. Vercel injects `BLOB_READ_WRITE_TOKEN` and the storage plugin
    switches on by itself (see `src/payload.config.ts`). Without it, uploads are
