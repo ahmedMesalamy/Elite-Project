@@ -2,6 +2,12 @@
 
 An online clothing store built with **Next.js (App Router)** and **Payload CMS 3.x**, backed by **Postgres**. Payload runs *inside* the Next.js app — the storefront reads data through Payload's Local API in Server Components, so there's no separate backend server to run.
 
+> **Picking this project up from someone else?** Read
+> [What is running right now](#what-is-running-right-now) for the live infrastructure,
+> then [Handing this project to another developer](#handing-this-project-to-another-developer)
+> for how to take it over. [Getting started (local)](#getting-started-local) gets you
+> running on your own machine in about five minutes.
+
 ## Features
 
 - **Product catalog** — clothing items with size/color variants, categories, and multiple images.
@@ -66,6 +72,7 @@ Live in `.env` (see `.env.example`):
 | `SMTP_HOST` / `SMTP_PORT` | Mail server for password-reset email. Defaults target the Mailpit container (`127.0.0.1:1025`). **Without `SMTP_HOST`, no mail is sent at all** — Payload falls back to logging it. |
 | `SMTP_USER` / `SMTP_PASS` | SMTP credentials. Leave empty for Mailpit, which accepts anonymous mail; real providers require them. |
 | `SMTP_FROM_ADDRESS` / `SMTP_FROM_NAME` | The `From:` on outgoing mail. Real providers reject addresses at domains you don't own. |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob. **Leave unset locally** — with no token the storage plugin stands down and uploads keep going to `media/` on disk. A deployment sets it by connecting a Blob store, which injects the value. |
 
 > **Why port 5433?** The default Postgres port is 5432. This project uses **5433** so its database can run at the same time as other local projects without a port clash.
 
@@ -115,69 +122,208 @@ npm run admin:password -- you@example.com 'new-password'  # set one
 
 Local development only — it needs direct DB access and prints the account list.
 
-## Payments (Stripe, test mode)
+## Payments (Stripe)
 
-1. Add your `STRIPE_SECRET_KEY` (Stripe Dashboard → Developers → API keys) to `.env`.
-2. Forward webhooks to the app and copy the printed `whsec_…` into `STRIPE_WEBHOOK_SECRET`:
+**There is no Stripe account behind this project yet.** The `STRIPE_*` variables on
+the deployment are empty, so checkout will fail until somebody creates one. Nothing
+else depends on them — the catalogue, the admin panel and the cart all work without
+Stripe.
+
+Setting one up from nothing:
+
+1. Create a free account at [stripe.com](https://stripe.com). No business details are
+   needed to work in **test mode**, which is where you should stay until the store is
+   really selling. Activating the account for live payments needs a legal entity, a
+   bank account and a few days of Stripe's review.
+2. Copy the **test** secret key (Dashboard → Developers → API keys → *Secret key*,
+   starts `sk_test_`) into `STRIPE_SECRET_KEY`.
+3. Forward webhooks to your machine and copy the printed `whsec_…` into
+   `STRIPE_WEBHOOK_SECRET`:
    ```bash
    stripe listen --forward-to localhost:3000/stripe-webhook
    ```
-3. Restart `npm run dev` (env vars load at startup).
-4. Check out with test card **`4242 4242 4242 4242`**, any future expiry, any CVC/ZIP. The order appears in `/admin` and flips to **paid** when the webhook fires.
+4. Restart `npm run dev` (env vars load at startup).
+5. Check out with test card **`4242 4242 4242 4242`**, any future expiry, any CVC/ZIP.
+   The order appears in `/admin` and flips to **paid** when the webhook fires.
 
-How it works: the browser only sends *which variant + quantity* to `/checkout-session`, which re-prices from the database (never trusting the client), records a **pending** order, and creates a Stripe Checkout Session. After payment, Stripe calls `/stripe-webhook` (signature-verified) which marks the order **paid**.
+### On a deployment
+
+`stripe listen` is a development tool — it forwards to *your* laptop. A deployed site
+needs a real endpoint instead:
+
+1. Stripe Dashboard → Developers → **Webhooks** → *Add endpoint*.
+2. URL: `https://<your-domain>/stripe-webhook`.
+3. Subscribe to **`checkout.session.completed`** and nothing else — it is the only
+   event [src/app/stripe-webhook/route.ts](src/app/stripe-webhook/route.ts) handles.
+4. Copy that endpoint's signing secret into `STRIPE_WEBHOOK_SECRET` on the host, and
+   the matching `STRIPE_SECRET_KEY` alongside it. Test-mode keys and live-mode keys
+   have separate webhook endpoints and separate signing secrets; mixing the two is
+   the usual reason a webhook returns 400 and orders stay **pending** forever.
+
+How it works: the browser only sends *which variant + quantity* to
+`/checkout-session`, which re-prices from the database (never trusting the client),
+records a **pending** order, and creates a Stripe Checkout Session. After payment,
+Stripe calls `/stripe-webhook` (signature-verified) which marks the order **paid**.
+Because the order is written *before* payment, an abandoned checkout leaves a pending
+row behind — that is deliberate, not a bug.
+
+## What is running right now
+
+| Thing | Where |
+|---|---|
+| Live site | <https://elite-project-one.vercel.app> |
+| Admin panel | <https://elite-project-one.vercel.app/admin> |
+| Host | Vercel project `elite-project` |
+| Database | Neon Postgres, provisioned through the Vercel Marketplace as `neon-coral-pocket` |
+| Uploads | Vercel Blob store `elite-store-media` (public), connected to Production and Preview |
+| Catalogue | Seeded — 4 categories, 6 products, English and Arabic |
+| Payments | **Not configured.** No Stripe account exists yet (see [Payments](#payments-stripe)) |
+| Email | **Not configured.** `SMTP_*` are empty, so password-reset mail goes nowhere |
+
+The database and Blob store are on free plans and are billed through Neon and Vercel
+respectively, not through this repository.
 
 ## Deploying (Vercel)
 
-The app runs on Vercel unchanged — `docker-compose.yml` and the `Dockerfile` are
-for local development and self-hosting, and Vercel ignores both. Four things do
-need setting up, and the site 500s on every page until the first two are done.
+The app runs on Vercel unchanged — `docker-compose.yml` and the `Dockerfile` are for
+local development and self-hosting, and Vercel ignores both.
 
-1. **A Postgres database that is reachable from the internet.** Neon, Supabase,
-   or Vercel Postgres — the Docker container on your machine is not. Put its
-   connection string in `DATABASE_URL`. Serverless functions open a connection
-   per invocation, so use the provider's **pooled** string (Neon calls it
-   `-pooler`) and keep `?sslmode=require`. If you added the database through a
-   Vercel integration, check what it actually injected: several inject
-   `POSTGRES_URL`, and this project reads `DATABASE_URL` — copy the value across
+From an empty Vercel account, in order:
+
+1. **Import the repository.** Vercel detects Next.js on its own. Do not override the
+   build command: [vercel.json](vercel.json) already points it at `npm run vercel-build`.
+
+2. **A Postgres database.** Storage → Create → Neon (or any hosted Postgres). The
+   marketplace route is the least error-prone, because Vercel injects `DATABASE_URL`
+   and its siblings into the project itself and there is no connection string to copy
+   by hand. If you bring your own, use the provider's **pooled** string — serverless
+   functions open a connection per invocation and will exhaust a direct one — and keep
+   `?sslmode=require`. The variable this project reads is `DATABASE_URL`; some
+   integrations inject `POSTGRES_URL` instead, in which case copy the value across
    rather than renaming code.
 
-2. **Migrations, on every deploy.** A fresh database has no tables, and Payload
-   does not create them at runtime outside dev — every page 500s until they
-   exist. `npm run vercel-build` runs `payload migrate` and then the build, and
-   `vercel.json` points Vercel's build command at it, so this needs no setting
-   in the dashboard. A deploy whose migrations fail now fails loudly, rather
-   than shipping a site with nothing behind it.
+3. **A Blob store for uploads.** Storage → Create → Blob, connected to Production and
+   Preview but **not** Development. Vercel injects `BLOB_READ_WRITE_TOKEN`, and the
+   storage plugin switches on by itself (see [src/payload.config.ts](src/payload.config.ts)).
+   Without it, uploads are written into a container that is discarded moments later
+   and the images go missing with no error. Leaving Development unconnected is what
+   keeps local uploads going to `media/` on disk.
 
-   `src/migrations` holds one baseline that builds the entire schema from an
-   empty database. Development never reads it — `next dev` runs Payload in push
-   mode, which syncs the config to your local database directly — so do not run
-   `payload migrate` against a database that push has already shaped. After a
-   schema change, `npm run generate:types` covers development; the deployed
-   database needs a new migration from `payload migrate:create`.
+4. **The remaining variables**, for Production *and* Preview:
 
-3. **A Blob store for uploads.** Storage → Create → Blob, connected to the
-   project. Vercel injects `BLOB_READ_WRITE_TOKEN` and the storage plugin
-   switches on by itself (see `src/payload.config.ts`). Without it, uploads are
-   written to a container that is thrown away moments later and the images go
-   missing with no error. Files uploaded to a deployment before the store was
-   connected are already gone; re-upload them.
+   - `PAYLOAD_SECRET` — a fresh random value (`openssl rand -hex 32`), not the one from
+     anybody's `.env`.
+   - `NEXT_PUBLIC_SERVER_URL` — the deployment's own URL, no trailing slash.
+   - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — see [Payments](#payments-stripe).
+   - `SMTP_*` — see [Email](#email-password-resets). Mailpit is local-only; a
+     deployment needs a real provider.
 
-4. **The rest of the environment.** Same variables as `.env.example`, set for
-   Production *and* Preview:
+5. **Deploy, then create the first admin user** at `/admin`. The database is empty and
+   nobody can log in until somebody fills in that form. `npm run seed` adds the sample
+   catalogue afterwards if you want it — point `DATABASE_URL` at the remote database
+   and set `NODE_ENV=production` when you run it, or Payload will try to push schema
+   changes to production instead of using the migrations.
 
-   - `PAYLOAD_SECRET` — a fresh random value, not the one from your `.env`.
-   - `NEXT_PUBLIC_SERVER_URL` — the deployment's own URL. It is inlined at build
-     time, so changing it needs a redeploy, not just a restart.
-   - `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` — the webhook secret comes
-     from a real endpoint (Stripe Dashboard → Developers → Webhooks) pointed at
-     `https://<your-domain>/stripe-webhook`, not from `stripe listen`.
-   - `SMTP_*` — a real provider (see the table above); Mailpit is local-only.
+### The environment-variable trap that will cost you an afternoon
 
-Then visit `/admin` on the deployed site to create the first admin user — the
-database is empty, so nobody can log in yet. `npm run seed` fills a database
-with sample products if you want them; point `DATABASE_URL` at the remote
-database when you run it.
+Vercel lets you mark a variable **Sensitive**, which makes its value unreadable
+afterwards. Sensitive variables are injected **only at runtime** — they are not
+present during the build. Three of this project's variables are needed *while
+building* and must therefore stay non-sensitive:
+
+| Variable | Needed at build because |
+|---|---|
+| `DATABASE_URL` | `payload migrate` runs in the build step |
+| `PAYLOAD_SECRET` | Payload refuses to initialise without it, including for migrations |
+| `NEXT_PUBLIC_SERVER_URL` | `NEXT_PUBLIC_*` values are inlined into the client bundle at build time |
+
+Mark those sensitive and the build fails with `missing secret key` or
+`ECONNREFUSED 127.0.0.1:5432` — or, worse, succeeds and ships a site whose client
+bundle points at `http://localhost:3000`. `STRIPE_*` and `SMTP_*` are only read at
+runtime and are fine left sensitive.
+
+### Migrations
+
+`src/migrations` holds one baseline that builds the entire schema from an empty
+database. `npm run vercel-build` runs `payload migrate` and then the build, so every
+deploy applies whatever is outstanding, and a deploy whose migrations fail stops there
+instead of shipping a site with nothing behind it.
+
+Development never reads that folder — `next dev` runs Payload in **push** mode, which
+syncs the config to your local database directly. Two consequences worth knowing:
+
+- Never run `payload migrate` against a database that push has already shaped. It will
+  ask for confirmation and then do damage.
+- After a schema change, `npm run generate:types` covers development, but the deployed
+  database needs a migration: `npm run payload migrate:create <name>`, committed with
+  the change that caused it.
+
+### What it costs
+
+Vercel's **Hobby plan is for non-commercial use only** — a store that actually takes
+money needs **Pro**, which is $20 per member per month
+([fair use guidelines](https://vercel.com/docs/limits/fair-use-guidelines),
+[Hobby plan](https://vercel.com/docs/plans/hobby)). That is a licensing line, not a
+technical one: the site runs identically on both.
+
+Neon's free plan gives 0.5 GB of storage and 100 compute-hours a month, which a
+catalogue of this size will not approach. Vercel Blob has a free allowance and then
+bills by storage and transfer. Nothing here needs a card until the store is real.
+
+## Handing this project to another developer
+
+Three ways, cheapest first.
+
+**Invite them.** Vercel → team → Members. They get the running project, its database
+and its Blob store without anything moving. Best when you are staying involved.
+
+**Transfer the project.** Vercel → project → Settings → General → *Transfer Project*.
+Environment variables are copied across, but **marketplace integrations are not** —
+the Neon database and the Blob store have to be reconnected by the new owner
+afterwards, and until they are, the deployment has no database. Plan for a few minutes
+of downtime and do it deliberately.
+
+**Let them deploy their own.** Follow [Deploying (Vercel)](#deploying-vercel) against
+their own account. This is the cleanest handover if you are stepping away entirely,
+and it is the only one that leaves your billing untouched. Moving what already exists:
+
+- **Schema** — nothing to move. Their first deploy runs the migration and builds it.
+- **Content** — `pg_dump` the old database and restore into the new one, or, if both
+  are Neon projects, branch or restore from a snapshot. Products, categories, orders
+  and site settings all live in Postgres.
+- **Uploaded images** — those live in the Blob store, not in Postgres. The rows hold
+  filenames, so a database copied without its blobs renders every product with a
+  broken image. Either transfer the store or re-upload through `/admin`.
+- **Secrets** — regenerate `PAYLOAD_SECRET` rather than passing it on, and issue their
+  own Stripe and SMTP credentials. Whoever is leaving should lose access to both.
+
+Do not forget the GitHub repository itself: the new developer needs push access, or a
+fork of their own, or the deployment will keep building from a repository they cannot
+change.
+
+## Hosting it somewhere other than Vercel
+
+Nothing here is Vercel-specific except the Blob storage plugin, which stands down on
+its own when `BLOB_READ_WRITE_TOKEN` is absent. What any host needs:
+
+- **Node 20.9+**, a **Postgres** database, and somewhere durable for uploads.
+- `payload migrate` run before the app starts.
+- The same environment variables as above.
+
+The [Dockerfile](Dockerfile) builds a self-contained image from Next's `standalone`
+output and is the path of least resistance for a VPS, Railway, Render, Fly, or a
+container platform. Note that `output: 'standalone'` in [next.config.ts](next.config.ts)
+switches itself **off** when a build adapter is present, which is how Vercel builds —
+so the same config serves both without a fork.
+
+The one thing to plan for is uploads. Vercel Blob is reachable from anywhere with the
+token, so a self-hosted app can keep using it; otherwise mount a persistent volume at
+`media/` and leave the token unset, or swap in one of Payload's other storage adapters
+(S3, Azure, GCS). What does not work is a container with an ephemeral filesystem and no
+token: uploads will appear to succeed and quietly vanish.
+
+`docker-compose.yml` is **not** a production stack — it exists to give local
+development a Postgres and a mail catcher.
 
 ## Available scripts
 
