@@ -18,6 +18,8 @@ export const CACHE_TAGS = {
   products: 'products',
   categories: 'categories',
   media: 'media',
+  governorates: 'governorates',
+  collections: 'collections',
   siteSettings: 'site-settings',
 } as const
 

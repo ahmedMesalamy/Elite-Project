@@ -13,6 +13,8 @@ import { Media } from './collections/Media'
 import { Categories } from './collections/Categories'
 import { Products } from './collections/Products'
 import { Orders } from './collections/Orders'
+import { Governorates } from './collections/Governorates'
+import { Collections } from './collections/Collections'
 import { Customers } from './collections/Customers'
 import { SiteSettings } from './globals/SiteSettings'
 import { buildEmailAdapter, SERVER_URL } from './lib/email'
@@ -71,7 +73,7 @@ export default buildConfig({
     supportedLanguages: { en: enAdmin, ar: arAdmin },
     fallbackLanguage: 'en',
   },
-  collections: [Users, Media, Categories, Products, Orders, Customers],
+  collections: [Users, Media, Categories, Products, Collections, Orders, Customers, Governorates],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

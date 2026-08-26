@@ -57,20 +57,31 @@ export async function POST(request: Request) {
             data: {
               status: 'paid',
               email: session.customer_details?.email ?? undefined,
+              // The recipient and the number now live on the order rather than
+              // inside the address group, alongside the ones the cash-on-
+              // delivery checkout collects — one place to look whichever way
+              // the order arrived.
+              customerName: details?.name ?? session.customer_details?.name ?? undefined,
+              phone: session.customer_details?.phone ?? undefined,
               stripePaymentIntentId:
                 typeof session.payment_intent === 'string' ? session.payment_intent : undefined,
               shippingAddress: address
                 ? {
-                    name: details?.name ?? undefined,
                     line1: address.line1 ?? undefined,
                     line2: address.line2 ?? undefined,
                     city: address.city ?? undefined,
+                    // Stripe's `state` is the governorate for an Egyptian
+                    // address. There is no row to link it to — Stripe collects
+                    // free text, not a choice from this shop's list — so only
+                    // the name is recorded, which is what the address prints.
                     state: address.state ?? undefined,
                     postalCode: address.postal_code ?? undefined,
                     country: address.country ?? undefined,
-                    phone: session.customer_details?.phone ?? undefined,
                   }
                 : undefined,
+              // Marks the items as held, so cancelling this order later hands
+              // them back exactly once. Set in the same write as the status.
+              stockAdjusted: true,
             },
           })
           await decrementStock(payload, order.items)

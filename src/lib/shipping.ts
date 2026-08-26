@@ -7,8 +7,16 @@
  * what the storefront copy quotes prices in; add ISO 3166-1 alpha-2 codes as
  * the shop starts shipping further.
  *
- * What delivery *costs* no longer lives here. The flat rate and the value at
- * which it is waived are both editable in Site Settings → Offers, and the
- * arithmetic that reads them is in `src/lib/promotions.ts`.
+ * Only the Stripe route reads this, and nothing on the storefront points there
+ * while card payments are off — the cash-on-delivery checkout gets its
+ * destinations from the `governorates` collection instead, which is a list of
+ * places inside one country rather than a list of countries.
+ *
+ * What delivery *costs* has not lived here for a while either. Three things
+ * decide it, in this order: the free-delivery offer in Site Settings → Offers
+ * waives it entirely above a threshold; otherwise the chosen governorate's own
+ * charge applies; and with no governorate chosen, the fallback flat rate in
+ * that same tab. The arithmetic that applies all three is `cartTotals` in
+ * `src/lib/promotions.ts`.
  */
 export const SHIPPING_COUNTRIES = ['EG']

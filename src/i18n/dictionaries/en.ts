@@ -144,6 +144,16 @@ export const en = {
     /** Closes the corner popup. The icon is an X and says nothing on its own. */
     dismiss: 'Dismiss',
   },
+  // Curated groups of products — "Best sellers", "Summer sale" — created under
+  // Shop → Collections and shown on the home page.
+  collections: {
+    /** Names the row of photo cards for a screen reader. */
+    sectionLabel: 'Shop our collections',
+    /** The affordance on each photo card. The card itself is the link. */
+    shopCta: 'Shop the collection',
+    viewAll: 'View all',
+    empty: 'Nothing has been added to this collection yet.',
+  },
   cart: {
     loadingBag: 'Loading your bag…',
     emptyHeading: 'Your bag is empty',
@@ -168,6 +178,11 @@ export const en = {
     lineReduced: (title: string, variant: string, available: number) =>
       `${title} (${variant}) — only ${available} left, so the quantity was reduced.`,
     total: 'Total',
+    // Two labels for the same row, because before a governorate is picked the
+    // bag genuinely does not know what delivery costs — see `checkoutForm`.
+    // Calling a figure that excludes delivery "Total" would be a quote the
+    // checkout then has to walk back.
+    totalBeforeDelivery: 'Total before delivery',
     checkout: 'Checkout',
     redirecting: 'Redirecting to checkout…',
     checkoutFailed: 'Checkout failed.',
@@ -189,10 +204,71 @@ export const en = {
     freeShipping: 'Free delivery',
     standardShipping: 'Standard delivery',
   },
+  // The checkout page itself: the form a shopper fills in to place an order
+  // while card payments are switched off.
+  checkoutForm: {
+    meta: 'Checkout — Elite Store',
+    heading: 'Delivery details',
+    subheading:
+      'We’ll call you to confirm your order and arrange delivery. You pay in cash when it arrives.',
+    contactHeading: 'How we reach you',
+    addressHeading: 'Where we deliver',
+    fullName: 'Full name',
+    fullNamePlaceholder: 'The name to ask for on the phone',
+    phone: 'Mobile number',
+    phonePlaceholder: '01X XXXX XXXX',
+    phoneHint: 'An Egyptian mobile number — this is how we confirm your order.',
+    email: 'Email',
+    emailHint: 'Your order confirmation is sent here.',
+    governorate: 'Governorate',
+    governoratePlaceholder: 'Choose your governorate',
+    governorateHint: 'Delivery is charged by governorate.',
+    city: 'City or area',
+    cityPlaceholder: 'e.g. Nasr City, Maadi, Sidi Gaber',
+    street: 'Street address',
+    streetPlaceholder: 'Street name and number',
+    building: 'Building, floor, apartment',
+    landmark: 'Nearest landmark',
+    landmarkHint: 'Optional — often the thing that actually gets us to your door.',
+    notes: 'Delivery notes',
+    notesPlaceholder: 'A better time to call, a second number, directions…',
+    optional: 'Optional',
+    // Sits above the summary, so nobody reaches the button expecting a card form.
+    payOnDelivery: 'Pay in cash when your order arrives. Nothing is charged now.',
+    deliveryTo: (governorate: string) => `Delivery to ${governorate}`,
+    estimate: (time: string) => `Arrives in about ${time}.`,
+    // Shown in the delivery row until a governorate is chosen.
+    chooseGovernorate: 'Choose a governorate',
+    // Written onto the order rather than shown on the form: the shop delivers
+    // inside Egypt only, so asking would be a field with one answer. Recorded
+    // in the shopper's language, like the governorate name beside it.
+    country: 'Egypt',
+    submit: 'Place order',
+    submitting: 'Placing your order…',
+    backToBag: 'Back to your bag',
+    emptyHeading: 'Your bag is empty',
+    emptyBody: 'Add something to your bag before checking out.',
+    // Every governorate has been switched off, or none have been added yet.
+    // A form that cannot quote a delivery charge should not take an order.
+    noZonesHeading: 'Delivery is unavailable right now',
+    noZonesBody: 'We’re not able to take orders at the moment. Please try again later.',
+    errors: {
+      summary: 'Please check the highlighted fields.',
+      required: 'This field is required.',
+      tooLong: (max: number) => `Please keep this under ${max} characters.`,
+      phone: 'Enter a valid Egyptian mobile number, e.g. 01012345678.',
+      email: 'Enter a valid email address.',
+      governorateUnavailable:
+        'We no longer deliver to that governorate. Please choose another one.',
+      failed: 'Your order could not be placed. Please try again.',
+    },
+  },
   orderConfirmed: {
-    eyebrow: 'Order confirmed',
+    eyebrow: 'Order received',
     heading: 'Thank you for your order',
-    body: 'Your payment was successful and your order has been recorded. You can review it any time in the admin dashboard.',
+    body: 'We’ve received your order and sent you a copy by email. Our team will call you shortly to confirm it and arrange delivery — you pay in cash when it arrives.',
+    orderNumber: (id: number | string) => `Your order number is #${id}`,
+    viewOrder: 'View this order',
   },
   account: {
     signInTitle: 'Sign in',
@@ -217,6 +293,8 @@ export const en = {
     passwordChangeFailed: 'Could not change your password.',
     currentPasswordWrong: 'That is not your current password.',
     deliveryAddress: 'Delivery address',
+    contactDetails: 'Contact details',
+    deliveryNotes: 'Delivery notes',
     viewOrder: 'View order',
     noOrders: 'You haven’t placed any orders yet.',
     orderNumber: (id: number | string) => `Order #${id}`,
@@ -265,9 +343,11 @@ export const en = {
     requestNewLink: 'Request a new link',
   },
   orderStatus: {
-    pending: 'Pending payment',
+    pending: 'Awaiting confirmation',
+    confirmed: 'Confirmed',
+    shipped: 'Out for delivery',
     paid: 'Paid',
-    fulfilled: 'Fulfilled',
+    fulfilled: 'Delivered',
     cancelled: 'Cancelled',
   },
   footer: {

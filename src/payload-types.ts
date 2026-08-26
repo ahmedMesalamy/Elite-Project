@@ -72,8 +72,10 @@ export interface Config {
     media: Media;
     categories: Category;
     products: Product;
+    collections: Collection;
     orders: Order;
     customers: Customer;
+    governorates: Governorate;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -85,8 +87,10 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
+    collections: CollectionsSelect<false> | CollectionsSelect<true>;
     orders: OrdersSelect<false> | OrdersSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
+    governorates: GovernoratesSelect<false> | GovernoratesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -261,12 +265,68 @@ export interface Product {
   createdAt: string;
 }
 /**
+ * Groups of products you choose by hand, each with its own page. Tick “Show on the home page” to give one a photo card there. To put a collection’s products at the top of the home page instead, pick it under Site Settings → Home page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collections".
+ */
+export interface Collection {
+  id: number;
+  /**
+   * Printed on the photo card and at the top of the collection’s own page — “Best sellers”, “Summer sale”.
+   */
+  title: string;
+  /**
+   * Used in the page URL. Leave blank to auto-generate from the title.
+   */
+  slug: string;
+  /**
+   * Optional. One line under the title, on the card and on the page. Keep it short — on the card it sits over the photo.
+   */
+  subtitle?: string | null;
+  /**
+   * The picture on the home-page card, and the banner across the top of the collection’s page. Landscape works best. Without one the card is type on a plain panel, which is a deliberate fallback rather than a broken layout.
+   */
+  image?: (number | null) | Media;
+  /**
+   * Pick them in the order you want them shown — drag to rearrange. An empty collection still gets a page, so a card can be put up before the products are chosen.
+   */
+  products?: (number | Product)[] | null;
+  /**
+   * Puts a photo card for this collection on the home page, which opens its page when tapped. Untick it and the collection and its page stay exactly where they are — only the card goes.
+   */
+  showOnHome?: boolean | null;
+  /**
+   * Lower numbers come first. Ties fall back to whichever was updated most recently.
+   */
+  homeOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Online payment is off, so every order arrives as a request to be confirmed by phone. Move it along the statuses as you go — cancelling one puts its items back into stock automatically.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders".
  */
 export interface Order {
   id: number;
-  status: 'pending' | 'paid' | 'fulfilled' | 'cancelled';
+  /**
+   * A new order starts as “awaiting confirmation”. Cancelling returns its items to stock.
+   */
+  status: 'pending' | 'confirmed' | 'shipped' | 'paid' | 'fulfilled' | 'cancelled';
+  /**
+   * How this order is meant to be paid for. Everything placed while online payment is off is cash on delivery.
+   */
+  paymentMethod?: ('cod' | 'stripe') | null;
+  /**
+   * Who to ask for on the phone.
+   */
+  customerName?: string | null;
+  /**
+   * The number the shopper gave at checkout — the one to call to confirm this order.
+   */
+  phone?: string | null;
   email?: string | null;
   /**
    * Set when a signed-in customer checks out.
@@ -294,18 +354,31 @@ export interface Order {
    */
   locale?: ('en' | 'ar') | null;
   /**
-   * Collected and validated by Stripe during checkout, then copied here when payment succeeds. Empty until then.
+   * Filled in by the shopper on the checkout page. The governorate is what set the delivery charge on this order.
    */
   shippingAddress?: {
-    name?: string | null;
+    /**
+     * Open it to see the delivery charge this order was priced against.
+     */
+    governorate?: (number | null) | Governorate;
+    /**
+     * The governorate’s name copied down when the order was placed, so a past order still says where it was going even if that row is later renamed or deleted.
+     */
+    state?: string | null;
+    city?: string | null;
+    postalCode?: string | null;
     line1?: string | null;
     line2?: string | null;
-    city?: string | null;
-    state?: string | null;
-    postalCode?: string | null;
+    /**
+     * Optional, and often the part that actually gets the courier to the door.
+     */
+    landmark?: string | null;
     country?: string | null;
-    phone?: string | null;
   };
+  /**
+   * Anything the shopper added at checkout — a preferred delivery window, a second phone number, directions.
+   */
+  notes?: string | null;
   /**
    * A snapshot of what was purchased (kept even if the product changes later).
    */
@@ -319,6 +392,10 @@ export interface Order {
     lineTotal: number;
     id?: string | null;
   }[];
+  /**
+   * Bookkeeping, kept by the shop rather than by you: ticked while this order is holding its items, cleared once cancelling has handed them back. Un-cancelling an order does not take them again — adjust the product’s stock yourself if you revive one.
+   */
+  stockAdjusted?: boolean | null;
   stripeCheckoutSessionId?: string | null;
   stripePaymentIntentId?: string | null;
   updatedAt: string;
@@ -350,6 +427,41 @@ export interface Customer {
     | null;
   password?: string | null;
   collection: 'customers';
+}
+/**
+ * The delivery charge on each row is added to any order sent there. Switch a governorate off to stop offering delivery to it — the checkout then hides it entirely rather than quoting a price the shop cannot honour.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "governorates".
+ */
+export interface Governorate {
+  id: number;
+  /**
+   * Shown in the checkout dropdown, in the shopper’s language.
+   */
+  name: string;
+  /**
+   * A permanent identifier, e.g. “cairo”. Orders record it alongside the name so a past order still says where it went after the name is edited. Leave it alone once orders exist.
+   */
+  code: string;
+  /**
+   * In the same currency as your product prices. Set 0 to deliver here for free.
+   */
+  deliveryFee: number;
+  /**
+   * Optional, free text — “2–3 working days”. Shown under the dropdown once this governorate is picked, and repeated on both order emails.
+   */
+  estimate?: string | null;
+  /**
+   * Lower numbers come first in the dropdown. Ties fall back to alphabetical.
+   */
+  sortOrder?: number | null;
+  /**
+   * Unticked, this governorate disappears from the checkout dropdown. Orders already placed to it are untouched.
+   */
+  enabled?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -392,12 +504,20 @@ export interface PayloadLockedDocument {
         value: number | Product;
       } | null)
     | ({
+        relationTo: 'collections';
+        value: number | Collection;
+      } | null)
+    | ({
         relationTo: 'orders';
         value: number | Order;
       } | null)
     | ({
         relationTo: 'customers';
         value: number | Customer;
+      } | null)
+    | ({
+        relationTo: 'governorates';
+        value: number | Governorate;
       } | null);
   globalSlug?: string | null;
   user:
@@ -528,10 +648,28 @@ export interface ProductsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collections_select".
+ */
+export interface CollectionsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  subtitle?: T;
+  image?: T;
+  products?: T;
+  showOnHome?: T;
+  homeOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "orders_select".
  */
 export interface OrdersSelect<T extends boolean = true> {
   status?: T;
+  paymentMethod?: T;
+  customerName?: T;
+  phone?: T;
   email?: T;
   customer?: T;
   subtotal?: T;
@@ -543,15 +681,16 @@ export interface OrdersSelect<T extends boolean = true> {
   shippingAddress?:
     | T
     | {
-        name?: T;
+        governorate?: T;
+        state?: T;
+        city?: T;
+        postalCode?: T;
         line1?: T;
         line2?: T;
-        city?: T;
-        state?: T;
-        postalCode?: T;
+        landmark?: T;
         country?: T;
-        phone?: T;
       };
+  notes?: T;
   items?:
     | T
     | {
@@ -564,6 +703,7 @@ export interface OrdersSelect<T extends boolean = true> {
         lineTotal?: T;
         id?: T;
       };
+  stockAdjusted?: T;
   stripeCheckoutSessionId?: T;
   stripePaymentIntentId?: T;
   updatedAt?: T;
@@ -592,6 +732,20 @@ export interface CustomersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "governorates_select".
+ */
+export interface GovernoratesSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  deliveryFee?: T;
+  estimate?: T;
+  sortOrder?: T;
+  enabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -773,9 +927,30 @@ export interface SiteSetting {
    */
   freeDeliveryPlacement?: ('everywhere' | 'bag') | null;
   /**
-   * In US dollars, charged on any order that has not earned free delivery. A shop that never charges for delivery sets this to 0 rather than switching the offer on with a threshold of nothing — that would advertise a promise it is not making.
+   * What an order is charged when no governorate has been chosen yet — the figure the bag page quotes before checkout, and the one used if a governorate row is ever missing. Once the shopper picks a governorate, that governorate’s own charge (Shop → Governorates) replaces this. A shop that never charges for delivery sets this to 0 rather than switching the offer on with a threshold of nothing — that would advertise a promise it is not making.
    */
   deliveryRate?: number | null;
+  /**
+   * Every address here gets a copy of each new order. Leave the list empty and the shop falls back to the ORDER_NOTIFICATION_EMAIL environment variable, and then to the email address of the first admin account — so a new order is never sent nowhere.
+   */
+  orderNotificationEmails?:
+    | {
+        address: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Only affects the email that comes to you. The shopper’s copy is always written in the language they were shopping in.
+   */
+  orderNotificationLocale?: ('en' | 'ar') | null;
+  /**
+   * Leave empty and the home page opens straight onto the catalogue, exactly as it did before. The products keep the order you dragged them into on the collection itself.
+   */
+  featuredCollection?: (number | null) | Collection;
+  /**
+   * The first few, in the collection’s own order. The rest are one tap away on the collection’s page — a home page that shows sixty products has no top.
+   */
+  featuredCollectionLimit?: number | null;
   /**
    * The small uppercase line above the headline, e.g. “New Season”.
    */
@@ -856,6 +1031,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   freeDeliveryAccent?: T;
   freeDeliveryPlacement?: T;
   deliveryRate?: T;
+  orderNotificationEmails?:
+    | T
+    | {
+        address?: T;
+        id?: T;
+      };
+  orderNotificationLocale?: T;
+  featuredCollection?: T;
+  featuredCollectionLimit?: T;
   heroEyebrow?: T;
   heroHeading?: T;
   heroSubheading?: T;

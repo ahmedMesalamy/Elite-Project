@@ -320,8 +320,22 @@ export type CartTotals = {
  * the postage. Both offers stay honest this way, at the cost of the shopper
  * occasionally needing one more item than they expected; the bag page says how
  * many, so nobody is left guessing.
+ *
+ * `deliveryFee` is the charge for the governorate the shopper picked, and it
+ * replaces the flat rate for this bag. It arrives as an argument rather than
+ * being read from `promotions` because it is per-order rather than per-shop:
+ * the bag page prices without one (nobody has chosen yet), the checkout page
+ * re-prices with one the moment the dropdown changes, and `/place-order` runs
+ * the same call a third time over a fee it re-read from the database. Passing
+ * `null` or leaving it off means "no governorate chosen", which falls back to
+ * the flat rate — the only figure the shop can honestly quote before it knows
+ * where the parcel is going.
  */
-export function cartTotals(lines: readonly PricedLine[], promotions: Promotions): CartTotals {
+export function cartTotals(
+  lines: readonly PricedLine[],
+  promotions: Promotions,
+  deliveryFee?: number | null,
+): CartTotals {
   const subtotal = money(
     lines.reduce((sum, line) => sum + line.price * Math.max(0, Math.floor(line.quantity)), 0),
   )
@@ -332,9 +346,17 @@ export function cartTotals(lines: readonly PricedLine[], promotions: Promotions)
 
   const offer = promotions.freeDelivery
   const qualified = offer ? goodsTotal >= offer.threshold : false
+  // A governorate's own fee where there is one, the shop-wide flat rate where
+  // there is not. Guarded against a negative or non-finite value reaching the
+  // arithmetic: this number comes off a database row an editor can type into,
+  // and a bag that subtracts postage is not a bag anyone should be charged for.
+  const rate =
+    typeof deliveryFee === 'number' && Number.isFinite(deliveryFee)
+      ? Math.max(0, deliveryFee)
+      : promotions.deliveryRate
   // An empty bag is not an order, and charging postage on nothing would show a
   // total on a page that has no items to deliver.
-  const shipping = lines.length === 0 || qualified ? 0 : money(promotions.deliveryRate)
+  const shipping = lines.length === 0 || qualified ? 0 : money(rate)
 
   return {
     subtotal,

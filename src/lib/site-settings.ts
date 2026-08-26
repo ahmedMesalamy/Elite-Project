@@ -87,6 +87,17 @@ export type SiteContent = {
     /** Meaningless without `image`; the home page only reads it when set. */
     imagePosition: HeroImagePosition
   }
+  /**
+   * The collection whose products lead the home page, or null when the shop
+   * has not chosen one — in which case the home page opens onto the catalogue
+   * exactly as it did before collections existed.
+   *
+   * Only the id and the count, not the products themselves: those are a
+   * separate cached read (`getCollectionById`) tagged against products and
+   * media as well, because a featured row goes stale when a price changes and
+   * not only when Site Settings is saved.
+   */
+  featuredCollection: { id: number; limit: number } | null
   footerTagline: string
   /** Already has `{year}` and `{brand}` substituted — render it as-is. */
   footerCopyright: string
@@ -183,6 +194,12 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
   const dict = getDictionary(locale)
   const settings = await findSiteSettings(locale)
 
+  // The relationship arrives as a bare id or as a populated document depending
+  // on depth; the home page only needs the id either way.
+  const featured = settings?.featuredCollection
+  const featuredCollectionId =
+    typeof featured === 'number' ? featured : typeof featured === 'object' ? featured?.id : null
+
   const brand = orFallback(settings?.brandName, dict.common.brand)
   // Unlike the text fields there is no dictionary fallback for the logo — the
   // header falls back to the brand name instead.
@@ -252,6 +269,15 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
         ? settings.heroImagePosition
         : 'beside',
     },
+    featuredCollection: featuredCollectionId
+      ? {
+          id: featuredCollectionId,
+          // Clamped rather than trusted: the admin field bounds it, but this
+          // global is also written by migrations and can be edited straight in
+          // Postgres, and a limit of 0 would render a heading over nothing.
+          limit: Math.min(24, Math.max(1, Math.floor(settings?.featuredCollectionLimit || 8))),
+        }
+      : null,
     footerTagline: orFallback(settings?.footerTagline, dict.footer.tagline),
     // The editor writes the wording; the year and brand are filled in here so
     // the line can't go stale in January or contradict a renamed shop.

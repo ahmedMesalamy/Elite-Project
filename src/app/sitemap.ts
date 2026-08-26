@@ -40,9 +40,10 @@ export const dynamic = 'force-dynamic'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const payload = await getPayloadClient()
 
-  const [products, categories] = await Promise.all([
+  const [products, categories, collections] = await Promise.all([
     payload.find({ collection: 'products', depth: 0, limit: 1000, sort: '-updatedAt' }),
     payload.find({ collection: 'categories', depth: 0, limit: 200 }),
+    payload.find({ collection: 'collections', depth: 0, limit: 200 }),
   ])
 
   const entry = (path: string, lastModified?: string | Date): MetadataRoute.Sitemap[number] => ({
@@ -60,6 +61,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Category listings are just the shop with a filter applied, but they are
     // the pages people search for ("elite hoodies"), so they are worth listing.
     ...categories.docs.map((category) => entry(`/?category=${category.slug}`, category.updatedAt)),
+    // Collections are pages in their own right rather than a filtered view, and
+    // they are the ones with a name worth searching for — "elite summer sale".
+    ...collections.docs.map((collection) =>
+      entry(`/collections/${collection.slug}`, collection.updatedAt),
+    ),
     ...products.docs.map((product) => entry(`/products/${product.slug}`, product.updatedAt)),
   ]
 }

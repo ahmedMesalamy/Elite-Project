@@ -1,5 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
+import { restockOrder } from '../lib/inventory'
+
 export const Orders: CollectionConfig = {
   slug: 'orders',
   labels: {
@@ -7,8 +9,14 @@ export const Orders: CollectionConfig = {
     plural: { en: 'Orders', ar: 'الطلبات' },
   },
   admin: {
-    defaultColumns: ['id', 'email', 'status', 'total', 'createdAt'],
+    // Whoever is working the phone needs the name and number in the list, not
+    // one click into each order — that is the whole job while payment is off.
+    defaultColumns: ['id', 'status', 'customerName', 'phone', 'total', 'createdAt'],
     group: { en: 'Shop', ar: 'المتجر' },
+    description: {
+      en: 'Online payment is off, so every order arrives as a request to be confirmed by phone. Move it along the statuses as you go — cancelling one puts its items back into stock automatically.',
+      ar: 'الدفع الإلكتروني متوقف، لذا يصل كل طلب كطلب يحتاج تأكيدًا هاتفيًا. حدّث الحالة أثناء تقدّم الطلب — وإلغاء أي طلب يعيد قطعه إلى المخزون تلقائيًا.',
+    },
   },
   access: {
     // Admins see all orders; a logged-in customer sees only their own.
@@ -18,10 +26,55 @@ export const Orders: CollectionConfig = {
       return { customer: { equals: user.id } }
     },
     delete: ({ req: { user } }) => Boolean(user && user.collection === 'users'),
-    // Created/updated only by our server code (Stripe checkout + webhook), which
-    // uses the Local API and bypasses these. Blocking here stops external writes.
+    // Orders are only ever *created* by our server code (the checkout routes),
+    // which uses the Local API and bypasses this. Blocking it stops a shopper
+    // POSTing an order of their own price to the REST API.
     create: () => false,
-    update: () => false,
+    // Staff, on the other hand, have to be able to update: working an order
+    // through "confirmed → out for delivery → delivered" by hand is what the
+    // whole workflow is while payments are off. Customers still cannot — this
+    // returns false for the `customers` collection — so nobody can move their
+    // own order to paid.
+    update: ({ req: { user } }) => Boolean(user && user.collection === 'users'),
+  },
+  hooks: {
+    afterChange: [
+      /**
+       * Puts the items back when an order is cancelled.
+       *
+       * Stock is taken at the moment an order is placed, because with no
+       * payment gate the alternative is selling the last shirt to five people
+       * and finding out on the fifth phone call. The flip side is that
+       * cancellations are now routine — a shopper who does not answer, an
+       * address that cannot be reached — and without this the shop's stock
+       * would drain one abandoned order at a time until everything read
+       * "Sold out" with a full stockroom.
+       *
+       * `stockAdjusted` is what makes this safe rather than a guess: only an
+       * order whose items were actually deducted gets them back, so cancelling
+       * an unpaid Stripe order (which never deducted anything) does not invent
+       * inventory. Clearing the flag afterwards makes a second cancellation —
+       * a double-click, a re-save — a no-op.
+       */
+      async ({ doc, previousDoc, req, context }) => {
+        // Our own write-back below re-enters this hook; this is where it stops.
+        if (context?.skipStockSync) return
+
+        const justCancelled = doc.status === 'cancelled' && previousDoc?.status !== 'cancelled'
+        if (!justCancelled || !doc.stockAdjusted) return
+
+        await restockOrder(req.payload, doc.items, req)
+        await req.payload.update({
+          collection: 'orders',
+          id: doc.id,
+          data: { stockAdjusted: false },
+          context: { skipStockSync: true },
+          // Same transaction as the status change, so an order cannot end up
+          // cancelled with its items still held.
+          req,
+        })
+      },
+    ],
   },
   fields: [
     {
@@ -33,12 +86,68 @@ export const Orders: CollectionConfig = {
           required: true,
           defaultValue: 'pending',
           label: { en: 'Status', ar: 'الحالة' },
+          admin: {
+            description: {
+              en: 'A new order starts as “awaiting confirmation”. Cancelling returns its items to stock.',
+              ar: 'يبدأ الطلب الجديد بحالة «بانتظار التأكيد». الإلغاء يعيد قطعه إلى المخزون.',
+            },
+          },
+          // In workflow order, so the dropdown reads as the path an order takes
+          // rather than as an alphabetised set of states. The first four are
+          // the manual flow; `paid` is where a cash-on-delivery order lands
+          // when the courier hands the money over, and where a Stripe order
+          // would start if online payment is switched back on.
           options: [
-            { label: { en: 'Pending payment', ar: 'بانتظار الدفع' }, value: 'pending' },
+            { label: { en: 'Awaiting confirmation', ar: 'بانتظار التأكيد' }, value: 'pending' },
+            { label: { en: 'Confirmed by phone', ar: 'تم التأكيد هاتفيًا' }, value: 'confirmed' },
+            { label: { en: 'Out for delivery', ar: 'في الطريق للتوصيل' }, value: 'shipped' },
             { label: { en: 'Paid', ar: 'مدفوع' }, value: 'paid' },
-            { label: { en: 'Fulfilled', ar: 'تم التنفيذ' }, value: 'fulfilled' },
+            { label: { en: 'Delivered', ar: 'تم التسليم' }, value: 'fulfilled' },
             { label: { en: 'Cancelled', ar: 'ملغى' }, value: 'cancelled' },
           ],
+        },
+        {
+          name: 'paymentMethod',
+          type: 'select',
+          defaultValue: 'cod',
+          label: { en: 'Payment', ar: 'الدفع' },
+          options: [
+            { label: { en: 'Cash on delivery', ar: 'الدفع عند الاستلام' }, value: 'cod' },
+            { label: { en: 'Card (Stripe)', ar: 'بطاقة (Stripe)' }, value: 'stripe' },
+          ],
+          admin: {
+            description: {
+              en: 'How this order is meant to be paid for. Everything placed while online payment is off is cash on delivery.',
+              ar: 'طريقة دفع هذا الطلب. كل ما يُطلب أثناء إيقاف الدفع الإلكتروني يكون دفعًا عند الاستلام.',
+            },
+          },
+        },
+      ],
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'customerName',
+          type: 'text',
+          label: { en: 'Name', ar: 'الاسم' },
+          admin: {
+            description: {
+              en: 'Who to ask for on the phone.',
+              ar: 'الشخص المطلوب عند الاتصال.',
+            },
+          },
+        },
+        {
+          name: 'phone',
+          type: 'text',
+          label: { en: 'Phone', ar: 'رقم الهاتف' },
+          admin: {
+            description: {
+              en: 'The number the shopper gave at checkout — the one to call to confirm this order.',
+              ar: 'الرقم الذي أدخله المتسوّق عند إتمام الطلب — وهو الرقم الذي تتصل به للتأكيد.',
+            },
+          },
         },
         { name: 'email', type: 'email', label: { en: 'Email', ar: 'البريد الإلكتروني' } },
       ],
@@ -139,25 +248,80 @@ export const Orders: CollectionConfig = {
       label: { en: 'Delivery address', ar: 'عنوان التوصيل' },
       admin: {
         description: {
-          en: 'Collected and validated by Stripe during checkout, then copied here when payment succeeds. Empty until then.',
-          ar: 'يجمعه Stripe ويتحقق منه أثناء الدفع، ثم يُنسخ هنا عند نجاح العملية. يبقى فارغًا قبل ذلك.',
+          en: 'Filled in by the shopper on the checkout page. The governorate is what set the delivery charge on this order.',
+          ar: 'يملؤه المتسوّق في صفحة إتمام الطلب. المحافظة هي ما حدّد رسوم التوصيل في هذا الطلب.',
         },
       },
       fields: [
-        { name: 'name', type: 'text', label: { en: 'Recipient', ar: 'المستلم' } },
-        { name: 'line1', type: 'text', label: { en: 'Address', ar: 'العنوان' } },
-        { name: 'line2', type: 'text', label: { en: 'Address line 2', ar: 'تتمة العنوان' } },
         {
           type: 'row',
           fields: [
-            { name: 'city', type: 'text', label: { en: 'City', ar: 'المدينة' } },
-            { name: 'state', type: 'text', label: { en: 'Governorate', ar: 'المحافظة' } },
-            { name: 'postalCode', type: 'text', label: { en: 'Postal code', ar: 'الرمز البريدي' } },
-            { name: 'country', type: 'text', label: { en: 'Country', ar: 'الدولة' } },
+            {
+              name: 'governorate',
+              type: 'relationship',
+              relationTo: 'governorates',
+              label: { en: 'Governorate', ar: 'المحافظة' },
+              admin: {
+                description: {
+                  en: 'Open it to see the delivery charge this order was priced against.',
+                  ar: 'افتحها لمعرفة رسوم التوصيل التي سُعّر بها هذا الطلب.',
+                },
+              },
+            },
+            {
+              name: 'state',
+              type: 'text',
+              label: { en: 'Governorate (as ordered)', ar: 'المحافظة (وقت الطلب)' },
+              admin: {
+                description: {
+                  en: 'The governorate’s name copied down when the order was placed, so a past order still says where it was going even if that row is later renamed or deleted.',
+                  ar: 'اسم المحافظة كما نُسخ وقت الطلب، حتى يظل الطلب القديم يوضّح وجهته حتى لو أُعيدت تسمية الصف أو حُذف لاحقًا.',
+                },
+              },
+            },
           ],
         },
-        { name: 'phone', type: 'text', label: { en: 'Phone', ar: 'الهاتف' } },
+        {
+          type: 'row',
+          fields: [
+            { name: 'city', type: 'text', label: { en: 'City / area', ar: 'المدينة / المنطقة' } },
+            { name: 'postalCode', type: 'text', label: { en: 'Postal code', ar: 'الرمز البريدي' } },
+          ],
+        },
+        {
+          name: 'line1',
+          type: 'text',
+          label: { en: 'Street address', ar: 'عنوان الشارع' },
+        },
+        {
+          name: 'line2',
+          type: 'text',
+          label: { en: 'Building, floor, apartment', ar: 'المبنى والطابق والشقة' },
+        },
+        {
+          name: 'landmark',
+          type: 'text',
+          label: { en: 'Nearest landmark', ar: 'أقرب علامة مميزة' },
+          admin: {
+            description: {
+              en: 'Optional, and often the part that actually gets the courier to the door.',
+              ar: 'اختياري، وغالبًا ما يكون هو ما يوصل المندوب إلى الباب فعلًا.',
+            },
+          },
+        },
+        { name: 'country', type: 'text', label: { en: 'Country', ar: 'الدولة' } },
       ],
+    },
+    {
+      name: 'notes',
+      type: 'textarea',
+      label: { en: 'Delivery notes', ar: 'ملاحظات التوصيل' },
+      admin: {
+        description: {
+          en: 'Anything the shopper added at checkout — a preferred delivery window, a second phone number, directions.',
+          ar: 'ما أضافه المتسوّق عند إتمام الطلب — وقت توصيل مفضّل، رقم هاتف آخر، أو إرشادات للوصول.',
+        },
+      },
     },
     {
       name: 'items',
@@ -221,6 +385,20 @@ export const Orders: CollectionConfig = {
           ],
         },
       ],
+    },
+    {
+      name: 'stockAdjusted',
+      type: 'checkbox',
+      defaultValue: false,
+      label: { en: 'Items deducted from stock', ar: 'خُصمت القطع من المخزون' },
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: {
+          en: 'Bookkeeping, kept by the shop rather than by you: ticked while this order is holding its items, cleared once cancelling has handed them back. Un-cancelling an order does not take them again — adjust the product’s stock yourself if you revive one.',
+          ar: 'سجلّ داخلي يحفظه المتجر لا أنت: مُحدَّد ما دام الطلب يحجز قطعه، ويُلغى بعد أن يعيدها الإلغاء. التراجع عن الإلغاء لا يخصمها مجددًا — عدّل مخزون المنتج بنفسك إذا أعدت تفعيل طلب.',
+        },
+      },
     },
     {
       type: 'row',

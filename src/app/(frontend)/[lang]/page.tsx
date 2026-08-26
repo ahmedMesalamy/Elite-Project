@@ -1,3 +1,5 @@
+import { CollectionCards } from '@/components/CollectionCards'
+import { FeaturedCollection } from '@/components/FeaturedCollection'
 import { HomeHero } from '@/components/HomeHero'
 import { Pagination } from '@/components/Pagination'
 import { ProductCard } from '@/components/ProductCard'
@@ -5,7 +7,8 @@ import { ProductGrid } from '@/components/ProductGrid'
 import { ShopFilters } from '@/components/ShopFilters'
 import { ShopSort } from '@/components/ShopSort'
 import { getDictionary, toLocale } from '@/i18n'
-import { parseFilters } from '@/lib/filters'
+import { getCollectionById, getHomeCollections } from '@/lib/collections'
+import { hasAnyFilter, parseFilters } from '@/lib/filters'
 import { getFilterOptions, getProducts } from '@/lib/queries'
 import { getSiteContent } from '@/lib/site-settings'
 
@@ -28,15 +31,49 @@ export default async function ShopPage({
     getSiteContent(lang),
   ])
 
+  /**
+   * Merchandising is for the home page, not for search results.
+   *
+   * Somebody who has typed "hoodie" or ticked a size is asking a question, and
+   * answering it under a summer-sale banner and a row of best sellers buries
+   * the answer. So both blocks are dropped the moment any filter is on, or the
+   * shopper has paged past the first screen — where they are deep in the
+   * catalogue and a banner is just something else to scroll past.
+   */
+  const merchandising = !hasAnyFilter(filters) && filters.page === 1
+
+  // Only fetched when they will actually be rendered. `getHomeCollections`
+  // returns [] for a shop that has created none, and `featuredCollection` is
+  // null until one is chosen — so a shop that ignores this feature entirely
+  // makes no extra queries and gets the page it had before.
+  const [homeCollections, featured] = merchandising
+    ? await Promise.all([
+        getHomeCollections(lang),
+        site.featuredCollection
+          ? getCollectionById(site.featuredCollection.id, lang, site.featuredCollection.limit)
+          : null,
+      ])
+    : [[], null]
+
   return (
     <div>
       {/* Hero — copy, image and the image's placement all come from Site
           Settings. With no image uploaded this is copy alone. */}
       <HomeHero hero={site.hero} size={site.layout.heroSize} />
 
+      {/* The chosen collection's products, then the photo cards into the other
+          collections. Products first because they are what the shop is
+          featuring; the cards after, so the page alternates between rows of
+          cards and full-width imagery instead of stacking two image blocks
+          directly under the hero. */}
+      {featured && (
+        <FeaturedCollection collection={featured} lang={lang} layout={site.layout} leading />
+      )}
+      <CollectionCards collections={homeCollections} lang={lang} />
+
       {/* Catalog. Search used to sit here, above the filters; it now lives in
           the header, where it works from any page rather than only this one. */}
-      <section className="border-t border-stone-200 pt-6 sm:pt-8 lg:grid lg:grid-cols-[13rem_1fr] lg:gap-12 dark:border-line">
+      <section className="mt-10 border-t border-stone-200 pt-6 sm:mt-14 sm:pt-8 lg:grid lg:grid-cols-[13rem_1fr] lg:gap-12 dark:border-line">
         <ShopFilters filters={filters} options={options} lang={lang} />
 
         <div>
@@ -67,11 +104,10 @@ export default async function ShopPage({
                   key={product.id}
                   product={product}
                   lang={lang}
-                  // Only the first two. The hero image above now holds the
-                  // fold and carries `priority` itself, so the grid is below
-                  // it — eagerly loading a whole row here would compete with
-                  // the image the page is actually measured on.
-                  priority={index < 2}
+                  // Only the first two, and only when nothing is featured above
+                  // them — otherwise the row that is actually first on the page
+                  // has already claimed the eager loads.
+                  priority={!featured && index < 2}
                   look={site.layout}
                 />
               ))}

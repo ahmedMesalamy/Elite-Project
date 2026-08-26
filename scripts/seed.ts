@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 
 import { colorLabel } from '../src/lib/colors'
+import { EGYPT_GOVERNORATES } from '../src/lib/governorates'
 import { CATEGORIES, PRODUCTS, SEED_MEDIA_PREFIX, SWATCHES } from './seed-data'
 
 // Build a labeled placeholder image URL for a given clothing color.
@@ -17,6 +18,48 @@ function stockFor(slug: string, color: string, size: string): number {
 
 async function seed() {
   const payload = await getPayload({ config })
+
+  // 0. Governorates — where the shop delivers, and what each destination costs.
+  //
+  // Deployments get these from the migration that created the table, because a
+  // checkout with no governorates cannot quote a delivery charge and so cannot
+  // take an order at all. Development never reads that folder (`next dev` runs
+  // Payload in push mode), so the same rows have to be laid down here or a
+  // local checkout is dead on arrival.
+  //
+  // Matched on `code`, so re-running this after editing a fee or a name changes
+  // nothing — those are the shop's numbers by then, not these defaults.
+  let newGovernorates = 0
+  for (const governorate of EGYPT_GOVERNORATES) {
+    const existing = await payload.find({
+      collection: 'governorates',
+      where: { code: { equals: governorate.code } },
+      limit: 1,
+    })
+    if (existing.docs[0]) continue
+
+    const created = await payload.create({
+      collection: 'governorates',
+      data: {
+        code: governorate.code,
+        name: governorate.name,
+        deliveryFee: governorate.deliveryFee,
+        sortOrder: governorate.sortOrder,
+        enabled: true,
+      },
+      locale: 'en',
+    })
+    await payload.update({
+      collection: 'governorates',
+      id: created.id,
+      data: { name: governorate.nameAr },
+      locale: 'ar',
+    })
+    newGovernorates += 1
+  }
+  payload.logger.info(
+    `Governorates: ${newGovernorates} created, ${EGYPT_GOVERNORATES.length - newGovernorates} already present.`,
+  )
 
   // 1. Categories — create only if the slug doesn't already exist.
   const categoryIdBySlug = new Map<string, number>()

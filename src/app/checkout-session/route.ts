@@ -213,6 +213,9 @@ export async function POST(request: Request) {
       collection: 'orders',
       data: {
         status: 'pending',
+        // Distinguishes these from the cash-on-delivery orders `/place-order`
+        // writes, which is the only kind the storefront creates today.
+        paymentMethod: 'stripe',
         // The webhook has no browser to infer a language from, so the order
         // carries the one the shopper checked out in.
         locale,

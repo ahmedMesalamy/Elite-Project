@@ -13,7 +13,11 @@ An online clothing store built with **Next.js (App Router)** and **Payload CMS 3
 - **Product catalog** — clothing items with size/color variants, categories, and multiple images.
 - **Storefront** — responsive product grid, product detail pages, category/size/color **filters**, and free-text **search** (all driven by URL query params + Payload `where` queries).
 - **Shopping cart** — client-side (React Context + `localStorage`) with per-variant lines and stock-aware quantities.
-- **Checkout** — Stripe hosted Checkout with prices re-verified server-side, plus **order records** created/updated via a signed Stripe webhook.
+- **Checkout (cash on delivery)** — a delivery-details form at `/[lang]/checkout`: the shopper picks their **governorate**, the delivery charge for it is added to the total live, and the order is recorded with no payment taken. Prices and the delivery charge are both re-derived server-side.
+- **Delivery by governorate** — all 27 Egyptian governorates as editable rows under **Shop → Governorates**, each with its own charge, optional delivery time, and an on/off switch.
+- **Order email** — every order emails the shopper a copy and emails the shop the whole order (name, phone, address, items, totals) so somebody can ring to confirm it.
+- **Collections** — hand-picked groups of products (“Best sellers”, “Summer sale”), each with a photo and its own page. One can lead the home page; any can put a photo card there that opens it.
+- **Stripe checkout** — still in the codebase and still working, but nothing points at it while payments are off. See [Payments](#payments-stripe).
 - **Admin** — the full Payload admin panel at `/admin`.
 
 ## Tech stack
@@ -66,19 +70,43 @@ Live in `.env` (see `.env.example`):
 |---|---|
 | `DATABASE_URL` | Postgres connection string. Defaults to `postgres://postgres:postgres@127.0.0.1:5433/store`. |
 | `PAYLOAD_SECRET` | Signs auth tokens. Keep it secret; `.env` is gitignored. |
-| `STRIPE_SECRET_KEY` | Stripe **test** secret key (`sk_test_…`). Required for checkout. |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret from `stripe listen` (`whsec_…`). Required for orders to be marked paid. |
-| `NEXT_PUBLIC_SERVER_URL` | Base URL used to build Stripe redirect URLs **and password-reset links** (e.g. `http://localhost:3000`). Must be a URL people can actually reach — not a container hostname. |
-| `SMTP_HOST` / `SMTP_PORT` | Mail server for password-reset email. Defaults target the Mailpit container (`127.0.0.1:1025`). **Without `SMTP_HOST`, no mail is sent at all** — Payload falls back to logging it. |
+| `ORDER_NOTIFICATION_EMAIL` | Who gets emailed when an order is placed, comma-separated. Optional — prefer **Site Settings → Orders** in the admin panel, which overrides this; both fall back to the first admin account. |
+| `STRIPE_SECRET_KEY` | Stripe **test** secret key (`sk_test_…`). Only needed if you switch card payments back on. |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret from `stripe listen` (`whsec_…`). Same — unused while payments are off. |
+| `NEXT_PUBLIC_SERVER_URL` | Base URL used to build the **admin link in order email**, Stripe redirect URLs **and password-reset links** (e.g. `http://localhost:3000`). Must be a URL people can actually reach — not a container hostname. |
+| `SMTP_HOST` / `SMTP_PORT` | Mail server for **order and password-reset email**. Defaults target the Mailpit container (`127.0.0.1:1025`). **Without `SMTP_HOST`, no mail is sent at all** — Payload falls back to logging it, and new orders go unannounced. |
 | `SMTP_USER` / `SMTP_PASS` | SMTP credentials. Leave empty for Mailpit, which accepts anonymous mail; real providers require them. |
 | `SMTP_FROM_ADDRESS` / `SMTP_FROM_NAME` | The `From:` on outgoing mail. Real providers reject addresses at domains you don't own. |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob. **Leave unset locally** — with no token the storage plugin stands down and uploads keep going to `media/` on disk. A deployment sets it by connecting a Blob store, which injects the value. |
 
 > **Why port 5433?** The default Postgres port is 5432. This project uses **5433** so its database can run at the same time as other local projects without a port clash.
 
-## Email (password resets)
+## Email (orders and password resets)
 
-Password reset is the only mail this app sends, for two separate audiences: admin staff at `/admin/forgot` (link goes to `/admin/reset/…`) and storefront customers at `/[lang]/account/forgot-password` (link goes to `/[lang]/account/reset-password`, in whichever language they were browsing).
+This app sends three kinds of mail, all through the same SMTP settings:
+
+- **The shopper's order copy** — what they ordered, what it costs, where it is going, and a note that we will call to confirm. Written in the language they were shopping in.
+- **The shop's order copy** — the same order with the contact details first, because whoever reads it is about to dial a phone. Includes a link straight to the order in `/admin`.
+- **Password resets**, for two separate audiences: admin staff at `/admin/forgot` (link goes to `/admin/reset/…`) and storefront customers at `/[lang]/account/forgot-password` (link goes to `/[lang]/account/reset-password`, in whichever language they were browsing).
+
+### Who gets told about a new order
+
+With payments off, an order is a phone call somebody has to make — if that email
+goes nowhere the order is simply lost. The recipients are resolved in this order,
+and the first one that yields an address wins:
+
+1. **Site Settings → Orders → "Send new orders to"** in the admin panel. Add as
+   many addresses as you like; all of them get a copy. This is the one to use.
+2. `ORDER_NOTIFICATION_EMAIL` in the environment (comma-separate for several).
+3. The **first admin account's** email address — which always exists, since
+   somebody had to create it to reach the panel.
+
+The same tab sets the language of the shop's copy, independently of the shopper's.
+
+> **Until SMTP is configured, no order mail is sent at all.** Payload falls back to
+> a console stub that logs "Email attempted without being configured" and the order
+> is recorded with nobody told about it. In development that is Mailpit's job (below);
+> on a deployment it needs a real provider.
 
 ### In development, mail never leaves your machine
 
@@ -111,6 +139,66 @@ Gmail requires an **App Password**; your normal account password will not authen
 
 Don't want to enable 2-Step Verification? **Resend** is easier: a free API key, no phone number, then `SMTP_HOST=smtp.resend.com`, `SMTP_PORT=587`, `SMTP_USER=resend`, `SMTP_PASS=<api key>`.
 
+### Turning on Gmail for the live Vercel deployment
+
+Same five variables, set in Vercel instead of `.env`. Nothing needs rebuilding
+in the code — but the deployment **does** need redeploying, because a running
+Vercel deployment holds the env vars it was given when it started.
+
+1. **Get an App Password.** At [myaccount.google.com/security](https://myaccount.google.com/security)
+   turn on **2-Step Verification** for the Gmail account, then go to
+   [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords),
+   name it something like `elite-store`, and copy the 16 characters. Without
+   2-Step Verification that second page does not exist — that is what "I can't
+   find App Passwords" always means. **Your normal Gmail password will not
+   work**; Google stopped accepting it over SMTP in 2022.
+
+2. **Add the variables.** Vercel → your project → **Settings → Environment
+   Variables**, and add each of these to **Production** (tick Preview and
+   Development too if you want them to send):
+
+   | Name | Value |
+   |---|---|
+   | `SMTP_HOST` | `smtp.gmail.com` |
+   | `SMTP_PORT` | `587` |
+   | `SMTP_USER` | the full Gmail address |
+   | `SMTP_PASS` | the 16 App Password characters, **spaces removed** |
+   | `SMTP_FROM_ADDRESS` | the same Gmail address |
+   | `SMTP_FROM_NAME` | e.g. `Elite Store` |
+
+   `SMTP_FROM_ADDRESS` has to be the Gmail address itself. Gmail rewrites the
+   `From:` header to whatever account authenticated, so putting anything else
+   there only makes your own records disagree with what shoppers receive.
+
+   These six are read **at runtime only**, so they are safe to mark
+   **Sensitive** — unlike `DATABASE_URL`, `PAYLOAD_SECRET` and
+   `NEXT_PUBLIC_SERVER_URL`; see
+   [the trap below](#the-environment-variable-trap-that-will-cost-you-an-afternoon).
+
+3. **Say where the orders go.** Either add `ORDER_NOTIFICATION_EMAIL` here too,
+   or — better — set it in the admin panel afterwards under **Site Settings →
+   Orders**, where you can change it later without a redeploy.
+
+4. **Redeploy.** Vercel → **Deployments** → the newest one → ⋯ → **Redeploy**.
+   Adding a variable does not restart anything on its own, so until you do this
+   the site keeps running with the old (empty) values and no mail is sent.
+
+5. **Check it.** Place a real order on the live site. Two emails should arrive:
+   one to the address you entered at checkout, one to the notification address.
+   If neither does, open the deployment's **Runtime Logs** in Vercel and look
+   for a line from `[email]` or `Order confirmation email failed` — the shop
+   logs every send failure with the reason rather than swallowing it.
+
+**If Gmail rejects the login,** it is almost always one of three things: 2-Step
+Verification is off, the App Password was pasted with its spaces, or `SMTP_USER`
+is not the same address as `SMTP_FROM_ADDRESS`.
+
+**Gmail sends about 500 messages a day** on a free account and puts its own
+address on everything. That is fine for a shop taking a handful of orders. Once
+it is busier, a transactional provider (Resend, SendGrid, Mailgun) sends from
+your own domain and will not land in spam as readily — and switching is only
+these same six variables pointed somewhere else.
+
 ### Locked out of the admin panel
 
 Skip email entirely and set the password directly against the database:
@@ -124,10 +212,23 @@ Local development only — it needs direct DB access and prints the account list
 
 ## Payments (Stripe)
 
-**There is no Stripe account behind this project yet.** The `STRIPE_*` variables on
-the deployment are empty, so checkout will fail until somebody creates one. Nothing
-else depends on them — the catalogue, the admin panel and the cart all work without
-Stripe.
+**Online payment is switched off, and the shop takes cash on delivery instead.**
+Nothing on the storefront points at Stripe: the bag's Checkout button goes to
+`/[lang]/checkout`, which posts to `/place-order` and records the order unpaid.
+The `STRIPE_*` variables can stay empty and everything works.
+
+The Stripe path has not been deleted. `/checkout-session` and `/stripe-webhook`
+are both still here and still correct — they set `paymentMethod: 'stripe'` on the
+orders they create, so the two kinds stay distinguishable. Turning payments back
+on means pointing the bag's button at `/checkout-session` again (in
+`src/components/cart/CheckoutButton.tsx`) and filling in the keys below; it does
+not mean rebuilding the checkout.
+
+Note that the two flows collect the delivery address differently, and deliberately:
+Stripe collects free-text address fields on its own hosted page and charges the flat
+rate from Site Settings, while `/place-order` uses the governorate list and its
+per-destination charges. A shop that goes back to Stripe gives up per-governorate
+pricing unless that route is reworked to pass the chosen governorate through.
 
 Setting one up from nothing:
 
@@ -166,6 +267,79 @@ records a **pending** order, and creates a Stripe Checkout Session. After paymen
 Stripe calls `/stripe-webhook` (signature-verified) which marks the order **paid**.
 Because the order is written *before* payment, an abandoned checkout leaves a pending
 row behind — that is deliberate, not a bug.
+
+## Merchandising the home page
+
+Two controls, both optional, and a shop that uses neither gets the home page it
+had before they existed.
+
+**Shop → Collections** is where the groups live. A collection is a title, a
+photo, a one-line description, and a list of products *you pick and order by
+hand* — which is what makes it different from a Category. A category is what a
+product **is** and every product wants one; a collection is what the shop wants
+to **say** this week. Each one gets its own page at `/[lang]/collections/<slug>`
+whether or not it appears on the home page.
+
+Then:
+
+| To do this | Set this |
+|---|---|
+| Put a collection's products at the top of the home page | **Site Settings → Home page → Featured collection**, plus how many to show |
+| Put a photo card on the home page that opens a collection | Tick **Show on the home page** on the collection itself; **Card order** sets the sequence |
+
+Making one takes about a minute:
+
+1. **Shop → Collections → Create New.** Title it, upload a landscape photo,
+   and drag in the products you want.
+2. Tick **Show on the home page** if you want a photo card for it.
+3. For the leading product row, open **Site Settings → Home page** and pick it
+   under **Featured collection**.
+
+Both blocks are hidden as soon as a shopper searches or ticks a filter, and on
+page 2 onwards. Somebody who typed "hoodie" is asking a question, and burying
+the answer under a sale banner is not an answer. The featured row sits *above*
+the catalogue rather than replacing it, because this site has no separate
+`/shop` route — the home page's grid **is** the catalogue, and swapping it out
+would leave nowhere to browse everything.
+
+A collection with no products still has a page, and says so — you can put a card
+up before you have decided what goes in it. A collection with no photo renders
+as type on a plain panel rather than a broken frame.
+
+## Working orders while payments are off
+
+An order arrives as a **request**, not a sale. The flow it takes:
+
+1. The shopper fills in `/[lang]/checkout` and the order is written with status
+   **Awaiting confirmation**. Its items are deducted from stock immediately —
+   without a payment gate the alternative is selling the last shirt five times
+   and finding out on the fifth phone call.
+2. Both emails go out. Yours has the phone number as a `tel:` link and a button
+   into `/admin`.
+3. You call, then move the order along: **Confirmed by phone → Out for delivery
+   → Delivered**, with **Paid** for when the courier hands the money over.
+4. **Cancelling an order puts its items back in stock automatically.** That is
+   the safety net for step 1 — cancellations are routine here, and without it
+   the shop's stock would drain one abandoned order at a time. It is driven by
+   the read-only `Items deducted from stock` flag in the order's sidebar, so
+   cancelling twice cannot double-count, and cancelling an order that never
+   deducted anything cannot invent stock. Un-cancelling does **not** re-deduct;
+   adjust the product's stock yourself if you revive an order.
+
+### Delivery charges
+
+**Shop → Governorates** holds all 27, each with a charge, an optional delivery
+time shown to the shopper, and a **Deliver here** switch. Switch one off and it
+disappears from the checkout dropdown rather than quoting a price you can't
+honour. The two offers in **Site Settings → Offers** still apply on top: free
+delivery over a threshold overrides the governorate's charge entirely, and the
+flat *fallback* charge there is only used before a governorate has been picked —
+which is why the bag page says "calculated at checkout" rather than naming a
+figure it would have to walk back.
+
+> The delivery charges are in **the same currency as your product prices**, which
+> is US dollars throughout this project. If you switch the store to Egyptian
+> pounds, the governorate charges are one of the places to change.
 
 ## What is running right now
 
@@ -346,11 +520,12 @@ To type-check the project: `npx tsc --noEmit`.
 ```
 src/
   app/
-    (frontend)/         # storefront: shop, product pages, cart, order-confirmed
+    (frontend)/         # storefront: shop, product pages, collections, cart, checkout, order-confirmed
     (payload)/          # Payload admin + REST/GraphQL routes (generated)
-    checkout-session/   # POST — creates a Stripe Checkout Session
+    place-order/        # POST — records a cash-on-delivery order and emails both parties
+    checkout-session/   # POST — creates a Stripe Checkout Session (unused while payments are off)
     stripe-webhook/     # POST — Stripe webhook, marks orders paid
-  collections/          # Users, Media, Categories, Products, Orders
+  collections/          # Users, Media, Categories, Products, Collections, Orders, Customers, Governorates
   components/           # header, footer, product card, filters, search, cart/*
   fields/               # reusable field definitions (e.g. slugField)
   lib/                  # Local API client, queries, cart, filters, formatting, stripe
@@ -371,3 +546,5 @@ You describe your data as TypeScript **collections** (in `src/collections`). In 
 - [x] **Phase 3** — Shopping cart
 - [x] **Phase 4** — Checkout with Stripe + order records *(needs Stripe keys to run)*
 - [x] **Phase 5** — Customer accounts, order history, inventory tracking, search
+- [x] **Phase 6** — Delivery by governorate, cash-on-delivery checkout, order email to shopper and shop
+- [x] **Phase 7** — Curated collections, featured products and photo cards on the home page

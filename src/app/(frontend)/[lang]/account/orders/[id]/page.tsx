@@ -107,25 +107,65 @@ export default async function OrderPage({ params }: Params) {
         </div>
       </div>
 
-      {(address?.line1 || address?.city) && (
-        <div className="mt-10">
-          <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
-            {dict.account.deliveryAddress}
-          </h2>
-          <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
-            {[
-              address.name,
-              address.line1,
-              address.line2,
-              [address.city, address.state, address.postalCode].filter(Boolean).join(' '),
-              address.country,
-            ]
-              .filter(Boolean)
-              .map((line) => (
-                <span key={String(line)} className="block">
-                  {line}
+      <div className="mt-10 grid gap-8 sm:grid-cols-2">
+        {(order.customerName || order.phone || order.email) && (
+          <section>
+            <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
+              {dict.account.contactDetails}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+              {order.customerName && <span className="block">{order.customerName}</span>}
+              {/* Phone and email are Latin whatever the page's direction, so
+                  they are isolated rather than left to the paragraph's bidi. */}
+              {order.phone && (
+                <span className="block" dir="ltr">
+                  {order.phone}
                 </span>
-              ))}
+              )}
+              {order.email && (
+                <span className="block" dir="ltr">
+                  {order.email}
+                </span>
+              )}
+            </p>
+          </section>
+        )}
+
+        {(address?.line1 || address?.city) && (
+          <section>
+            <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
+              {dict.account.deliveryAddress}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-stone-600 dark:text-stone-300">
+              {[
+                address.line1,
+                address.line2,
+                address.landmark,
+                // The comma of the page's own language: U+060C reads as a
+                // typo in an English address, and a Latin one as machine
+                // output in an Arabic one.
+                [address.city, address.state].filter(Boolean).join(lang === 'ar' ? '، ' : ', '),
+                address.postalCode,
+                address.country,
+              ]
+                .filter((line) => Boolean(line && String(line).trim()))
+                .map((line) => (
+                  <span key={String(line)} className="block">
+                    {line}
+                  </span>
+                ))}
+            </p>
+          </section>
+        )}
+      </div>
+
+      {order.notes && (
+        <div className="mt-8">
+          <h2 className="text-sm font-medium tracking-wide text-stone-500 uppercase dark:text-smoke">
+            {dict.account.deliveryNotes}
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-stone-600 dark:text-stone-300">
+            {order.notes}
           </p>
         </div>
       )}

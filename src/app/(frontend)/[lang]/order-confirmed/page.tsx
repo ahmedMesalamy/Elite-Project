@@ -1,39 +1,30 @@
-'use client'
+import { OrderConfirmed } from '@/components/checkout/OrderConfirmed'
+import { getCurrentCustomer } from '@/lib/auth'
 
-import Link from 'next/link'
-import { useEffect } from 'react'
+/**
+ * Where an order lands once it has been placed.
+ *
+ * Reached two ways, and the copy has to be true of both: from `/checkout`,
+ * where nothing has been paid and somebody is about to phone the shopper, and
+ * from Stripe's redirect if card payments are ever switched back on. It no
+ * longer claims a payment succeeded — that sentence was only ever true of the
+ * second route, and every order takes the first one today.
+ *
+ * A Server Component so the order number comes off `searchParams` directly and
+ * the sign-in check happens here. The "view this order" link goes to a page
+ * that filters on the signed-in account, so offering it to a guest would send
+ * them to a login screen for an order their browser has no way to prove is
+ * theirs — most shoppers here never make an account.
+ */
+export default async function OrderConfirmedPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const raw = (await searchParams).order
+  const orderId = (Array.isArray(raw) ? raw[0] : raw)?.trim() || null
 
-import { useCart } from '@/components/cart/CartProvider'
-import { useI18n } from '@/components/i18n/I18nProvider'
+  const customer = orderId ? await getCurrentCustomer() : null
 
-export default function OrderConfirmedPage() {
-  const { clear } = useCart()
-  const { dict, href } = useI18n()
-
-  // Payment succeeded (we only land here after Stripe redirects), so empty the
-  // local bag. `clear` is a stable callback from CartProvider, so listing it is
-  // honest and still runs this exactly once.
-  useEffect(() => {
-    clear()
-  }, [clear])
-
-  return (
-    <div className="py-24 text-center">
-      <p className="text-xs tracking-[0.2em] text-stone-500 uppercase dark:text-smoke">
-        {dict.orderConfirmed.eyebrow}
-      </p>
-      <h1 className="mt-3 font-serif text-4xl text-stone-900 dark:text-stone-50">
-        {dict.orderConfirmed.heading}
-      </h1>
-      <p className="mx-auto mt-4 max-w-md text-stone-600 dark:text-stone-300">
-        {dict.orderConfirmed.body}
-      </p>
-      <Link
-        href={href()}
-        className="mt-8 inline-block rounded-control btn-primary px-6 py-3 text-sm font-medium tracking-wide uppercase"
-      >
-        {dict.common.continueShopping}
-      </Link>
-    </div>
-  )
+  return <OrderConfirmed orderId={orderId} canViewOrder={Boolean(customer)} />
 }

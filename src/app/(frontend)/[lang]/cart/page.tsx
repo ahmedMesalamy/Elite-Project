@@ -241,10 +241,21 @@ export default function CartPage() {
             </div>
           )}
 
-          <div className="mt-2 flex justify-between text-sm">
+          {/* Delivery is priced per governorate, and nobody has picked one yet
+              — so unless the free-delivery offer has already settled it at
+              zero, this page cannot honestly name a figure. Quoting the
+              fallback rate here would be a number the checkout then has to
+              walk back for most of the country. */}
+          <div className="mt-2 flex justify-between gap-3 text-sm">
             <span className="text-stone-600 dark:text-smoke">{dict.cart.shipping}</span>
-            <span className="text-stone-900 dark:text-stone-100">
-              {totals.shipping === 0 ? dict.cart.free : formatPrice(totals.shipping, locale)}
+            <span className="shrink-0 text-stone-900 dark:text-stone-100">
+              {totals.freeDelivery?.qualified ? (
+                dict.cart.free
+              ) : (
+                <span className="text-stone-500 dark:text-smoke">
+                  {dict.cart.shippingAtCheckout}
+                </span>
+              )}
             </span>
           </div>
 
@@ -272,9 +283,13 @@ export default function CartPage() {
             </p>
           )}
 
-          <div className="mt-4 flex justify-between border-t border-stone-200 pt-4 font-medium dark:border-line">
-            <span>{dict.cart.total}</span>
-            <span>{formatPrice(totals.total, locale)}</span>
+          <div className="mt-4 flex justify-between gap-3 border-t border-stone-200 pt-4 font-medium dark:border-line">
+            {/* Named for what it actually is. Once free delivery is earned the
+                goods total *is* the total, so the qualifier comes off. */}
+            <span>
+              {totals.freeDelivery?.qualified ? dict.cart.total : dict.cart.totalBeforeDelivery}
+            </span>
+            <span className="shrink-0">{formatPrice(totals.goodsTotal, locale)}</span>
           </div>
 
           <CheckoutButton />

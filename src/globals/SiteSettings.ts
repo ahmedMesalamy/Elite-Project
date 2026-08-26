@@ -728,8 +728,8 @@ export const SiteSettings: GlobalConfig = {
         {
           label: { en: 'Offers', ar: 'العروض' },
           description: {
-            en: 'These two are not just copy. Whatever is switched on here is applied to every bag and charged through Stripe, so the banner and the total a shopper pays are always the same promise.',
-            ar: 'هذان العرضان ليسا مجرد نص. ما يُفعَّل هنا يُطبَّق على كل حقيبة ويُحتسب عبر Stripe، فتبقى اللافتة والمبلغ الذي يدفعه العميل وعدًا واحدًا.',
+            en: 'These two are not just copy. Whatever is switched on here is applied to every bag and to the total on every order, so the banner and the amount a shopper is asked for are always the same promise.',
+            ar: 'هذان العرضان ليسا مجرد نص. ما يُفعَّل هنا يُطبَّق على كل حقيبة وعلى إجمالي كل طلب، فتبقى اللافتة والمبلغ المطلوب من العميل وعدًا واحدًا.',
           },
           fields: [
             {
@@ -883,11 +883,11 @@ export const SiteSettings: GlobalConfig = {
                   type: 'number',
                   min: 0,
                   defaultValue: OFFER_DEFAULTS.deliveryRate,
-                  label: { en: 'Flat delivery charge', ar: 'رسوم الشحن الثابتة' },
+                  label: { en: 'Fallback delivery charge', ar: 'رسوم الشحن الاحتياطية' },
                   admin: {
                     description: {
-                      en: 'In US dollars, charged on any order that has not earned free delivery. A shop that never charges for delivery sets this to 0 rather than switching the offer on with a threshold of nothing — that would advertise a promise it is not making.',
-                      ar: 'بالدولار الأمريكي، وتُحتسب على كل طلب لم يستحق الشحن المجاني. المتجر الذي لا يتقاضى رسوم شحن إطلاقًا يضع 0 هنا بدلًا من تفعيل العرض بحد صفر، لأن ذلك يعلن وعدًا غير مقصود.',
+                      en: 'What an order is charged when no governorate has been chosen yet — the figure the bag page quotes before checkout, and the one used if a governorate row is ever missing. Once the shopper picks a governorate, that governorate’s own charge (Shop → Governorates) replaces this. A shop that never charges for delivery sets this to 0 rather than switching the offer on with a threshold of nothing — that would advertise a promise it is not making.',
+                      ar: 'ما يُحتسب على الطلب قبل اختيار محافظة — وهو الرقم الذي تعرضه صفحة الحقيبة قبل إتمام الطلب، والمستخدم إذا غابت بيانات المحافظة. وبمجرد أن يختار المتسوّق محافظة، تحل رسوم تلك المحافظة (المتجر ← المحافظات) محل هذا الرقم. المتجر الذي لا يتقاضى رسوم شحن إطلاقًا يضع 0 هنا بدلًا من تفعيل العرض بحد صفر، لأن ذلك يعلن وعدًا غير مقصود.',
                     },
                   },
                 },
@@ -896,8 +896,96 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          label: { en: 'Orders', ar: 'الطلبات' },
+          description: {
+            en: 'Online payment is off, so an order is a request rather than a sale: the shop emails the shopper a copy and emails you the full order — name, phone, address and items — so you can call and confirm it. Set who receives that second email here.',
+            ar: 'الدفع الإلكتروني متوقف، لذا يُعدّ الطلب طلبًا لا عملية بيع: يرسل المتجر نسخة للمتسوّق ويرسل إليك الطلب كاملًا — الاسم والهاتف والعنوان والقطع — لتتصل به وتؤكّده. حدّد هنا من يستقبل تلك الرسالة.',
+          },
+          fields: [
+            {
+              name: 'orderNotificationEmails',
+              type: 'array',
+              label: { en: 'Send new orders to', ar: 'إرسال الطلبات الجديدة إلى' },
+              labels: {
+                singular: { en: 'Recipient', ar: 'مستلم' },
+                plural: { en: 'Recipients', ar: 'المستلمون' },
+              },
+              admin: {
+                description: {
+                  en: 'Every address here gets a copy of each new order. Leave the list empty and the shop falls back to the ORDER_NOTIFICATION_EMAIL environment variable, and then to the email address of the first admin account — so a new order is never sent nowhere.',
+                  ar: 'يصل إلى كل عنوان هنا نسخة من كل طلب جديد. اترك القائمة فارغة فيرجع المتجر إلى متغيّر البيئة ORDER_NOTIFICATION_EMAIL، ثم إلى بريد أول حساب مسؤول — حتى لا يضيع أي طلب جديد دون مُستلِم.',
+                },
+              },
+              fields: [
+                {
+                  name: 'address',
+                  type: 'email',
+                  required: true,
+                  label: { en: 'Email address', ar: 'البريد الإلكتروني' },
+                },
+              ],
+            },
+            {
+              name: 'orderNotificationLocale',
+              type: 'select',
+              defaultValue: 'en',
+              label: { en: 'Language of your copy', ar: 'لغة نسختك' },
+              options: [
+                { label: 'English', value: 'en' },
+                { label: 'العربية', value: 'ar' },
+              ],
+              admin: {
+                description: {
+                  en: 'Only affects the email that comes to you. The shopper’s copy is always written in the language they were shopping in.',
+                  ar: 'يؤثر فقط على الرسالة التي تصلك أنت. أما نسخة المتسوّق فتُكتب دائمًا باللغة التي كان يتسوّق بها.',
+                },
+              },
+            },
+          ],
+        },
+        {
           label: { en: 'Home page', ar: 'الصفحة الرئيسية' },
           fields: [
+            {
+              type: 'collapsible',
+              label: { en: 'Featured collection', ar: 'المجموعة المميّزة' },
+              admin: {
+                description: {
+                  en: 'Puts one collection’s products at the top of the home page, above the catalogue — “Best sellers”, “New in”. Create the collections themselves under Shop → Collections.',
+                  ar: 'يضع منتجات مجموعة واحدة في أعلى الصفحة الرئيسية فوق الكتالوج — «الأكثر مبيعًا»، «وصل حديثًا». أنشئ المجموعات نفسها من المتجر ← المجموعات.',
+                },
+              },
+              fields: [
+                {
+                  name: 'featuredCollection',
+                  type: 'relationship',
+                  relationTo: 'collections',
+                  label: { en: 'Collection to feature', ar: 'المجموعة المراد إبرازها' },
+                  admin: {
+                    description: {
+                      en: 'Leave empty and the home page opens straight onto the catalogue, exactly as it did before. The products keep the order you dragged them into on the collection itself.',
+                      ar: 'اتركه فارغًا فتبدأ الصفحة الرئيسية بالكتالوج مباشرة كما كانت من قبل. وتحتفظ المنتجات بالترتيب الذي رتّبتها به داخل المجموعة.',
+                    },
+                  },
+                },
+                {
+                  name: 'featuredCollectionLimit',
+                  type: 'number',
+                  min: 1,
+                  max: 24,
+                  defaultValue: 8,
+                  label: { en: 'How many to show', ar: 'عدد المنتجات المعروضة' },
+                  admin: {
+                    step: 1,
+                    condition: (data) => Boolean(data?.featuredCollection),
+                    description: {
+                      en: 'The first few, in the collection’s own order. The rest are one tap away on the collection’s page — a home page that shows sixty products has no top.',
+                      ar: 'أول عدد منها بترتيب المجموعة نفسه. والباقي على بُعد ضغطة في صفحة المجموعة — فالصفحة الرئيسية التي تعرض ستين منتجًا بلا صدر.',
+                    },
+                  },
+                },
+              ],
+            },
             {
               name: 'heroEyebrow',
               type: 'text',
