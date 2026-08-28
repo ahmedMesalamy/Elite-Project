@@ -176,6 +176,37 @@ async function uncachedGetProductBySlug(
   return docs[0] ?? null
 }
 
+/**
+ * Every category, for the footer's shop-by-category column.
+ *
+ * Deliberately not `getFilterOptions`, which answers the same question about
+ * categories and then walks every variant of every product to work out which
+ * sizes and colours exist. The footer is on every page of the site and needs
+ * none of that — this is one indexed read of one small table, cached against
+ * the categories tag, so adding a category in the panel puts it in the footer
+ * on the next page view.
+ */
+async function uncachedGetCategories(locale: Locale = DEFAULT_LOCALE): Promise<Category[]> {
+  const payload = await getPayloadClient()
+  const { docs } = await payload.find({
+    collection: 'categories',
+    depth: 0,
+    // A shop with more categories than this has a navigation problem the footer
+    // cannot solve; the cap is here so one bad import cannot put four hundred
+    // links at the foot of every page.
+    limit: 24,
+    // Sorting by a localized title sorts within the requested locale, so the
+    // Arabic list is alphabetical in Arabic rather than following English order.
+    sort: 'title',
+    locale,
+  })
+  return docs
+}
+
+export const getCategories = cached(['categories'], uncachedGetCategories, [
+  CACHE_TAGS.categories,
+]) as typeof uncachedGetCategories
+
 export type FilterOptions = {
   categories: Category[]
   sizes: string[]

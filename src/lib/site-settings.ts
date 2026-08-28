@@ -113,6 +113,28 @@ export type SiteContent = {
    * whole row rather than render a lonely heading over nothing.
    */
   social: { network: SocialNetwork; url: string }[]
+  /**
+   * The contact page, and the ways it offers to reach the shop.
+   *
+   * `enabled` gates the page itself and the footer link, so a shop that does
+   * not want one has no dead route and no link to it. Everything else is
+   * optional and independently so: a shop can publish a form with no phone
+   * number on it, or a phone number with no WhatsApp, and the page arranges
+   * itself around whatever is there.
+   *
+   * Note what is *not* here: where the messages are emailed. That is resolved
+   * on the server at the moment a message is sent (see
+   * `src/lib/contact-recipients.ts`), because it falls back through the order
+   * recipients and an admin account, and none of that belongs in a value the
+   * storefront renders.
+   */
+  contact: {
+    enabled: boolean
+    heading: string
+    intro: string
+    phone: string | null
+    whatsapp: string | null
+  }
   meta: {
     title: string
     description: string
@@ -187,6 +209,10 @@ const moneyValue = (value: unknown, fallback: number): number =>
  * shows up as `{yaer}` in the footer — visible and obviously wrong — instead of
  * silently deleting part of the sentence.
  */
+/** An optional free-text field, as either its trimmed content or nothing at all. */
+const trimmedOrNull = (value: unknown): string | null =>
+  typeof value === 'string' && value.trim() !== '' ? value.trim() : null
+
 const fillTokens = (template: string, values: Record<string, string>): string =>
   template.replace(/\{(\w+)\}/g, (whole, token: string) => values[token] ?? whole)
 
@@ -296,6 +322,18 @@ export const getSiteContent = cache(async (locale: Locale): Promise<SiteContent>
       // rendered as a dead icon.
       return typeof url === 'string' && url.trim() !== '' ? [{ network, url: url.trim() }] : []
     }),
+    contact: {
+      // `=== true` rather than `!== false`: a column that is null — hand-edited,
+      // or restored from a backup taken before this existed — reads as off, and
+      // a contact page nobody has configured is worse than none. The migration
+      // backfills `true` onto the existing row, so an upgrading shop gets the
+      // page immediately and switches it off here if it does not want one.
+      enabled: settings?.contactEnabled === true,
+      heading: orFallback(settings?.contactHeading, dict.contact.heading),
+      intro: orFallback(settings?.contactIntro, dict.contact.intro),
+      phone: trimmedOrNull(settings?.contactPhone),
+      whatsapp: trimmedOrNull(settings?.contactWhatsApp),
+    },
     meta: {
       title: orFallback(settings?.metaTitle, dict.meta.title),
       description: orFallback(settings?.metaDescription, dict.meta.description),

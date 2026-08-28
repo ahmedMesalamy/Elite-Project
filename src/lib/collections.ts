@@ -4,6 +4,13 @@ import { DEFAULT_LOCALE, type Locale } from '@/i18n/config'
 import type { Collection, Product } from '@/payload-types'
 
 import { CACHE_TAGS, CACHE_TTL } from './cache'
+import {
+  type CollectionStyle,
+  HOME_PRODUCT_LIMIT,
+  showsProducts,
+  toAutoplaySeconds,
+  toCollectionStyle,
+} from './collection-display'
 import { type ResolvedImage, resolveImage } from './media'
 import { getPayloadClient } from './payload'
 
@@ -68,23 +75,87 @@ const resolve = (doc: Collection): ResolvedCollection => ({
 
 /* -------------------------------------------------------------------------- */
 
-async function readHomeCollections(locale: Locale): Promise<CollectionCard[]> {
+/**
+ * A collection as it appears on the home page: the card, plus how it wants to
+ * be drawn and — only for the styles that need them — its products.
+ *
+ * `products` is empty for `card` and `banner`, and that is not a missing value
+ * to guard against: those two draw a photograph and never had any use for the
+ * products. See `readHomeCollections` for why they are never even fetched.
+ */
+export type HomeCollection = CollectionCard & {
+  style: CollectionStyle
+  /** Only meaningful for `carousel`. */
+  autoplay: boolean
+  autoplaySeconds: number
+  products: Product[]
+}
+
+async function readHomeCollections(locale: Locale): Promise<HomeCollection[]> {
   const payload = await getPayloadClient()
   const { docs } = await payload.find({
     collection: 'collections',
     where: { showOnHome: { equals: true } },
-    // `depth: 1` populates the image and nothing else, which is all a card
-    // draws. The products stay as ids and are never read.
+    // `depth: 1` populates the image and nothing else. The products stay as ids
+    // here even for the styles that draw them — see below.
     depth: 1,
     limit: 12,
     locale,
     sort: ['homeOrder', '-updatedAt'],
   })
-  return docs.map(toCard)
+
+  const entries: HomeCollection[] = docs.map((doc) => ({
+    ...toCard(doc),
+    style: toCollectionStyle(doc.homeStyle, 'card'),
+    autoplay: doc.homeAutoplay !== false,
+    autoplaySeconds: toAutoplaySeconds(doc.homeAutoplaySeconds),
+    products: [],
+  }))
+
+  /**
+   * Products are fetched in a second pass, for only the collections that draw
+   * them.
+   *
+   * The obvious version — one `depth: 2` query for everything — makes a home
+   * page of photo cards join every product in every collection and then every
+   * image on every one of those products, to render none of them. Since the
+   * style is a column on the row we have just read, the set that actually needs
+   * products is known before the expensive query is made, and a shop using only
+   * the photo styles never makes it at all.
+   */
+  const needing = entries.filter((entry) => showsProducts(entry.style))
+  if (needing.length === 0) return entries
+
+  const { docs: withProducts } = await payload.find({
+    collection: 'collections',
+    where: { id: { in: needing.map((entry) => entry.id) } },
+    // `depth: 2` so each product arrives with its own images populated — a
+    // product card cannot be drawn without them.
+    depth: 2,
+    limit: needing.length,
+    locale,
+  })
+
+  const limits = new Map(
+    docs.map((doc) => [
+      doc.id,
+      typeof doc.homeProductLimit === 'number' && doc.homeProductLimit > 0
+        ? doc.homeProductLimit
+        : HOME_PRODUCT_LIMIT.default,
+    ]),
+  )
+  const byId = new Map(
+    withProducts.map((doc) => [doc.id, populatedProducts(doc).slice(0, limits.get(doc.id))]),
+  )
+
+  return entries.map((entry) =>
+    byId.has(entry.id) ? { ...entry, products: byId.get(entry.id) ?? [] } : entry,
+  )
 }
 
 /**
- * The collections that have asked for a photo card on the home page.
+ * The collections that have asked for a place on the home page, in the order
+ * they asked for it.
  *
  * Empty for a shop that has created none, or ticked none — the home page then
  * renders nothing at all rather than an empty row with a heading over it.

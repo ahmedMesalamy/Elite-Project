@@ -76,6 +76,7 @@ export interface Config {
     orders: Order;
     customers: Customer;
     governorates: Governorate;
+    'contact-messages': ContactMessage;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -91,6 +92,7 @@ export interface Config {
     orders: OrdersSelect<false> | OrdersSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
     governorates: GovernoratesSelect<false> | GovernoratesSelect<true>;
+    'contact-messages': ContactMessagesSelect<false> | ContactMessagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -265,7 +267,7 @@ export interface Product {
   createdAt: string;
 }
 /**
- * Groups of products you choose by hand, each with its own page. Tick “Show on the home page” to give one a photo card there. To put a collection’s products at the top of the home page instead, pick it under Site Settings → Home page.
+ * Groups of products you choose by hand, each with its own page. Tick “Show on the home page”, then pick how it appears there — a photo card, a full-width banner, a grid of its products, or a carousel of them. To put a collection’s products at the very top of the home page instead, pick it under Site Settings → Home page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections".
@@ -293,13 +295,29 @@ export interface Collection {
    */
   products?: (number | Product)[] | null;
   /**
-   * Puts a photo card for this collection on the home page, which opens its page when tapped. Untick it and the collection and its page stay exactly where they are — only the card goes.
+   * Gives this collection a place on the home page, in whichever treatment you pick below. Untick it and the collection and its page stay exactly where they are — only its place on the home page goes.
    */
   showOnHome?: boolean | null;
   /**
    * Lower numbers come first. Ties fall back to whichever was updated most recently.
    */
   homeOrder?: number | null;
+  /**
+   * A photo card shares a row with the other cards and opens this collection’s page. A banner is the same thing given the whole width. The last two skip the photo and put the products themselves on the home page — a grid wraps onto as many rows as it needs, a carousel keeps them on one row that scrolls sideways.
+   */
+  homeStyle?: ('card' | 'banner' | 'grid' | 'carousel') | null;
+  /**
+   * The first few, in the order you arranged them above. The rest stay one tap away on the collection’s own page.
+   */
+  homeProductLimit?: number | null;
+  /**
+   * The carousel advances by itself, and stops the moment somebody touches it, hovers it, or tabs into it — so it never moves out from under the person reading it. Shoppers who have asked their device to reduce motion get a still carousel they can scroll themselves, whatever this is set to.
+   */
+  homeAutoplay?: boolean | null;
+  /**
+   * How long it rests before sliding on.
+   */
+  homeAutoplaySeconds?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -464,6 +482,44 @@ export interface Governorate {
   createdAt: string;
 }
 /**
+ * Everything sent through the contact page, newest first. Each one is emailed to you as it arrives and kept here as well, so a message is never lost to a mail server having a bad day. Tick “Dealt with” once you have replied.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages".
+ */
+export interface ContactMessage {
+  id: number;
+  name: string;
+  /**
+   * The reply-to on the email you were sent, so replying in your mail client reaches them directly.
+   */
+  email: string;
+  /**
+   * Optional — the form does not insist on one.
+   */
+  phone?: string | null;
+  subject: string;
+  message: string;
+  /**
+   * Your own marker. Nothing is sent when you tick it.
+   */
+  handled?: boolean | null;
+  /**
+   * Never shown to the sender.
+   */
+  notes?: string | null;
+  /**
+   * Which language the shopper was browsing in — a good guess at which one to reply in.
+   */
+  locale?: ('en' | 'ar') | null;
+  /**
+   * Unticked means the message reached the shop but the email did not leave — check the SMTP settings. The message itself is safe here either way.
+   */
+  emailed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -518,6 +574,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'governorates';
         value: number | Governorate;
+      } | null)
+    | ({
+        relationTo: 'contact-messages';
+        value: number | ContactMessage;
       } | null);
   globalSlug?: string | null;
   user:
@@ -658,6 +718,10 @@ export interface CollectionsSelect<T extends boolean = true> {
   products?: T;
   showOnHome?: T;
   homeOrder?: T;
+  homeStyle?: T;
+  homeProductLimit?: T;
+  homeAutoplay?: T;
+  homeAutoplaySeconds?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -744,6 +808,23 @@ export interface GovernoratesSelect<T extends boolean = true> {
   estimate?: T;
   sortOrder?: T;
   enabled?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contact-messages_select".
+ */
+export interface ContactMessagesSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  subject?: T;
+  message?: T;
+  handled?: T;
+  notes?: T;
+  locale?: T;
+  emailed?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -944,6 +1025,27 @@ export interface SiteSetting {
    */
   orderNotificationLocale?: ('en' | 'ar') | null;
   /**
+   * Puts the page up and links to it from the footer. Unticked, the page returns Not Found and the link disappears — messages already received are kept either way.
+   */
+  contactEnabled?: boolean | null;
+  /**
+   * Where a message from the contact form is emailed. Leave it empty and it goes to exactly the same place a new order does — the addresses under the Orders tab — which is usually what you want and is one address to keep up to date instead of two.
+   */
+  contactEmail?: string | null;
+  /**
+   * Shown on the contact page as a number a shopper can tap to call. Write it the way you would say it — “+20 100 123 4567”. Leave it empty and the page shows the form alone.
+   */
+  contactPhone?: string | null;
+  /**
+   * Optional, and separate from the phone number above because it opens a chat rather than a call — plenty of shops want one and not the other. Digits and a country code, e.g. “+20 100 123 4567”.
+   */
+  contactWhatsApp?: string | null;
+  contactHeading?: string | null;
+  /**
+   * A line or two above the form. Say when you answer, if that is useful — “We reply within one working day”.
+   */
+  contactIntro?: string | null;
+  /**
    * Leave empty and the home page opens straight onto the catalogue, exactly as it did before. The products keep the order you dragged them into on the collection itself.
    */
   featuredCollection?: (number | null) | Collection;
@@ -1038,6 +1140,12 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         id?: T;
       };
   orderNotificationLocale?: T;
+  contactEnabled?: T;
+  contactEmail?: T;
+  contactPhone?: T;
+  contactWhatsApp?: T;
+  contactHeading?: T;
+  contactIntro?: T;
   featuredCollection?: T;
   featuredCollectionLimit?: T;
   heroEyebrow?: T;

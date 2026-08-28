@@ -944,6 +944,87 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
+          label: { en: 'Contact', ar: 'اتصل بنا' },
+          description: {
+            en: 'The Contact page at /contact, and what a message sent from it does. Everything here is optional — leave the page switched off and the storefront has no contact page and no link to one.',
+            ar: 'صفحة «اتصل بنا» على /contact، وما يحدث عند إرسال رسالة منها. كل ما هنا اختياري — أوقف الصفحة فلا يكون في المتجر صفحة اتصال ولا رابط إليها.',
+          },
+          fields: [
+            {
+              name: 'contactEnabled',
+              type: 'checkbox',
+              defaultValue: true,
+              label: { en: 'Show the contact page', ar: 'إظهار صفحة الاتصال' },
+              admin: {
+                description: {
+                  en: 'Puts the page up and links to it from the footer. Unticked, the page returns Not Found and the link disappears — messages already received are kept either way.',
+                  ar: 'ينشر الصفحة ويضع رابطًا إليها في التذييل. وعند إلغاء التحديد تعرض الصفحة «غير موجودة» ويختفي الرابط — وتبقى الرسائل التي وصلت في الحالتين.',
+                },
+              },
+            },
+            {
+              name: 'contactEmail',
+              type: 'email',
+              label: { en: 'Send messages to', ar: 'إرسال الرسائل إلى' },
+              admin: {
+                condition: (data) => Boolean(data?.contactEnabled),
+                description: {
+                  en: 'Where a message from the contact form is emailed. Leave it empty and it goes to exactly the same place a new order does — the addresses under the Orders tab — which is usually what you want and is one address to keep up to date instead of two.',
+                  ar: 'العنوان الذي تُرسل إليه رسائل نموذج الاتصال. اتركه فارغًا فتذهب إلى المكان نفسه الذي يذهب إليه أي طلب جديد — العناوين في تبويب «الطلبات» — وهو الخيار المناسب غالبًا، فتحتفظ بعنوان واحد بدل اثنين.',
+                },
+              },
+            },
+            {
+              name: 'contactPhone',
+              type: 'text',
+              label: { en: 'Phone number', ar: 'رقم الهاتف' },
+              admin: {
+                condition: (data) => Boolean(data?.contactEnabled),
+                description: {
+                  en: 'Shown on the contact page as a number a shopper can tap to call. Write it the way you would say it — “+20 100 123 4567”. Leave it empty and the page shows the form alone.',
+                  ar: 'يظهر في صفحة الاتصال كرقم يمكن للمتسوّق الضغط عليه للاتصال. اكتبه كما تنطقه — «+20 100 123 4567». اتركه فارغًا فتعرض الصفحة النموذج وحده.',
+                },
+              },
+            },
+            {
+              name: 'contactWhatsApp',
+              type: 'text',
+              label: { en: 'WhatsApp number', ar: 'رقم واتساب' },
+              admin: {
+                condition: (data) => Boolean(data?.contactEnabled),
+                description: {
+                  en: 'Optional, and separate from the phone number above because it opens a chat rather than a call — plenty of shops want one and not the other. Digits and a country code, e.g. “+20 100 123 4567”.',
+                  ar: 'اختياري، وهو منفصل عن رقم الهاتف أعلاه لأنه يفتح محادثة لا مكالمة — وكثير من المتاجر يريد أحدهما دون الآخر. أرقام مع رمز الدولة، مثل «+20 100 123 4567».',
+                },
+              },
+            },
+            {
+              name: 'contactHeading',
+              type: 'text',
+              localized: true,
+              label: { en: 'Page heading', ar: 'عنوان الصفحة' },
+              defaultValue: fromDictionary((dict) => dict.contact.heading),
+              admin: {
+                condition: (data) => Boolean(data?.contactEnabled),
+              },
+            },
+            {
+              name: 'contactIntro',
+              type: 'textarea',
+              localized: true,
+              label: { en: 'Intro', ar: 'نص تمهيدي' },
+              defaultValue: fromDictionary((dict) => dict.contact.intro),
+              admin: {
+                condition: (data) => Boolean(data?.contactEnabled),
+                description: {
+                  en: 'A line or two above the form. Say when you answer, if that is useful — “We reply within one working day”.',
+                  ar: 'سطر أو سطران فوق النموذج. اذكر موعد ردّك إن كان ذلك مفيدًا — «نرد خلال يوم عمل واحد».',
+                },
+              },
+            },
+          ],
+        },
+        {
           label: { en: 'Home page', ar: 'الصفحة الرئيسية' },
           fields: [
             {

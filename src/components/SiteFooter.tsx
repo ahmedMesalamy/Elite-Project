@@ -1,9 +1,11 @@
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import { SiteLogo } from '@/components/SiteLogo'
 import { SocialLinks } from '@/components/SocialLinks'
 import { type Locale, getDictionary, withLocale } from '@/i18n'
 import type { FooterStyle } from '@/lib/layout'
+import { getCategories } from '@/lib/queries'
 import { getSiteContent } from '@/lib/site-settings'
 
 /**
@@ -86,8 +88,26 @@ const TONES: Record<FooterStyle, FooterTone> = {
 
 export async function SiteFooter({ lang, style }: { lang: Locale; style: FooterStyle }) {
   const dict = getDictionary(lang)
-  const site = await getSiteContent(lang)
+  // Both cached and both cheap; running them together keeps the footer from
+  // adding two serial round trips to every page on the site.
+  const [site, categories] = await Promise.all([getSiteContent(lang), getCategories(lang)])
   const tone = TONES[style]
+
+  /**
+   * Where a category link goes.
+   *
+   * The shop root with a `category` query, which is exactly what the sidebar
+   * filter links produce — so arriving from the footer lands on the same page,
+   * with the same filter chip already active, that a shopper would have reached
+   * by ticking it themselves. A fresh query string rather than one merged into
+   * the current filters, because a link at the foot of a product page is a
+   * fresh start, not a refinement of something the reader was doing.
+   */
+  const categoryHref = (slug: string) => `${withLocale(lang)}?category=${encodeURIComponent(slug)}`
+
+  const contactLink = site.contact.enabled
+    ? { href: withLocale(lang, '/contact'), label: dict.footer.contact }
+    : null
 
   const credit = (
     // The wording is fixed — it is a credit, not copy — while where it points
@@ -104,10 +124,15 @@ export async function SiteFooter({ lang, style }: { lang: Locale; style: FooterS
   )
 
   /**
-   * One centred line and nothing else: the wordmark, the social row, and the
-   * two claims the foot of a shop is obliged to carry. The tagline and the
-   * shop-all link are gone rather than shrunk — a minimal footer that still
-   * lists everything is just a cramped one.
+   * One centred line and nothing else: the wordmark, the categories, the social
+   * row, and the two claims the foot of a shop is obliged to carry.
+   *
+   * The categories are here as a single wrapped row rather than as the column
+   * the other two styles get. A minimal footer that grows a three-column
+   * directory is not minimal any more — but leaving a shop's own categories out
+   * of its footer entirely because of a style choice made elsewhere is worse,
+   * so they are kept and compressed. The tagline and the shop-all link are
+   * still dropped, as they were.
    */
   if (style === 'minimal') {
     return (
@@ -121,6 +146,32 @@ export async function SiteFooter({ lang, style }: { lang: Locale; style: FooterS
               withBrandName={site.showBrandNameWithLogo}
             />
           </div>
+          {(categories.length > 0 || contactLink) && (
+            <nav aria-label={dict.footer.categoriesLabel}>
+              <ul className="flex flex-wrap justify-center gap-x-6 gap-y-1 text-sm">
+                {categories.map((category) => (
+                  <li key={category.id}>
+                    <Link
+                      href={categoryHref(category.slug)}
+                      className={`inline-flex min-h-11 items-center transition-colors sm:min-h-0 ${tone.link}`}
+                    >
+                      {category.title}
+                    </Link>
+                  </li>
+                ))}
+                {contactLink && (
+                  <li>
+                    <Link
+                      href={contactLink.href}
+                      className={`inline-flex min-h-11 items-center transition-colors sm:min-h-0 ${tone.link}`}
+                    >
+                      {contactLink.label}
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </nav>
+          )}
           <SocialLinks links={site.social} label={dict.footer.followUs} />
           <div className="flex flex-col items-center gap-1 text-xs">
             <p className={tone.copyright}>{site.footerCopyright}</p>
@@ -134,7 +185,11 @@ export async function SiteFooter({ lang, style }: { lang: Locale; style: FooterS
   return (
     <footer className={`mt-20 sm:mt-24 ${tone.shell}`}>
       <div className="site-container py-12">
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+        {/* A grid rather than the two ends of a flex row it used to be: with the
+            shop's own categories in here there are three blocks to place, and
+            "push them apart" stops being an arrangement once there is something
+            in the middle. Two columns on a phone-and-a-half, three from `lg`. */}
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
           <div className="flex flex-col items-start">
             {/* The wordmark falls back to plain text styled for a light page,
                 so on any other ground it has to be told where it is. */}
@@ -147,24 +202,59 @@ export async function SiteFooter({ lang, style }: { lang: Locale; style: FooterS
               />
             </div>
             <p className={`mt-3 max-w-xs text-sm ${tone.tagline}`}>{site.footerTagline}</p>
-          </div>
-
-          <div className="flex flex-col items-start gap-4 sm:items-end">
-            <nav className="flex flex-wrap gap-x-8 gap-y-1 text-sm">
-              <Link
-                href={withLocale(lang)}
-                className={`inline-flex min-h-11 items-center transition-colors sm:min-h-0 ${tone.link}`}
-              >
-                {dict.footer.shopAll}
-              </Link>
-            </nav>
             {/* Negative inline-start margin pulls the 44px icon buttons' own
                 padding back to the column edge, so the row lines up with the
                 text above rather than looking indented by its hit areas. */}
-            <div className="-ms-3 sm:ms-0 sm:-me-3">
+            <div className="-ms-3 mt-5">
               <SocialLinks links={site.social} label={dict.footer.followUs} />
             </div>
           </div>
+
+          {/* Every category the shop has created, straight from the panel — add
+              one and it is here on the next page view. Dropped entirely rather
+              than rendered as a heading over nothing when there are none, which
+              is what a brand-new shop looks like. */}
+          {categories.length > 0 && (
+            <FooterColumn title={dict.footer.shopByCategory} tone={tone}>
+              {/* Past six the single column is taller than everything beside it
+                  and the footer stops looking like a footer, so it splits. */}
+              <ul className={categories.length > 6 ? 'grid grid-cols-2 gap-x-6' : undefined}>
+                {categories.map((category) => (
+                  <li key={category.id}>
+                    <Link
+                      href={categoryHref(category.slug)}
+                      className={`inline-flex min-h-11 items-center transition-colors sm:min-h-0 sm:py-0.5 ${tone.link}`}
+                    >
+                      {category.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </FooterColumn>
+          )}
+
+          <FooterColumn title={dict.footer.explore} tone={tone}>
+            <ul>
+              <li>
+                <Link
+                  href={withLocale(lang)}
+                  className={`inline-flex min-h-11 items-center transition-colors sm:min-h-0 sm:py-0.5 ${tone.link}`}
+                >
+                  {dict.footer.shopAll}
+                </Link>
+              </li>
+              {contactLink && (
+                <li>
+                  <Link
+                    href={contactLink.href}
+                    className={`inline-flex min-h-11 items-center transition-colors sm:min-h-0 sm:py-0.5 ${tone.link}`}
+                  >
+                    {contactLink.label}
+                  </Link>
+                </li>
+              )}
+            </ul>
+          </FooterColumn>
         </div>
 
         {/* The bottom line holds two different claims, so they sit at opposite
@@ -181,6 +271,34 @@ export async function SiteFooter({ lang, style }: { lang: Locale; style: FooterS
         </div>
       </div>
     </footer>
+  )
+}
+
+/**
+ * A titled column of links.
+ *
+ * A `<nav>` per column rather than one wrapping both: they are two different
+ * lists with two different headings, and a screen reader offered "navigation"
+ * twice with the heading as its name can tell them apart. The heading is what
+ * `aria-labelledby` points at, so the label and the visible title cannot drift.
+ */
+function FooterColumn({
+  title,
+  tone,
+  children,
+}: {
+  title: string
+  tone: FooterTone
+  children: ReactNode
+}) {
+  const id = `footer-${title.replace(/\s+/g, '-').toLowerCase()}`
+  return (
+    <nav aria-labelledby={id}>
+      <h2 id={id} className={`text-xs font-medium tracking-[0.14em] uppercase ${tone.creditLabel}`}>
+        {title}
+      </h2>
+      <div className="mt-3 text-sm">{children}</div>
+    </nav>
   )
 }
 

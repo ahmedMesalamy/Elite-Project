@@ -128,7 +128,7 @@ export const config = {
    * replaced never hit the problem, having an extension to hide behind.
    */
   matcher: [
-    '/((?!api|admin|icon|checkout-session|place-order|cart-revalidate|account-password|stripe-webhook|_next/static|_next/image|favicon.ico|.*\\..*).*)',
+    '/((?!api|admin|icon|checkout-session|place-order|contact-message|cart-revalidate|account-password|stripe-webhook|_next/static|_next/image|favicon.ico|.*\\..*).*)',
     // The one admin path this proxy handles — see the logout note above.
     '/admin/logout',
   ],

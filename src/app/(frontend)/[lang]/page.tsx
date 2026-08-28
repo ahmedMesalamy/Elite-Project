@@ -1,5 +1,5 @@
-import { CollectionCards } from '@/components/CollectionCards'
 import { FeaturedCollection } from '@/components/FeaturedCollection'
+import { HomeCollections } from '@/components/HomeCollections'
 import { HomeHero } from '@/components/HomeHero'
 import { Pagination } from '@/components/Pagination'
 import { ProductCard } from '@/components/ProductCard'
@@ -61,15 +61,19 @@ export default async function ShopPage({
           Settings. With no image uploaded this is copy alone. */}
       <HomeHero hero={site.hero} size={site.layout.heroSize} />
 
-      {/* The chosen collection's products, then the photo cards into the other
-          collections. Products first because they are what the shop is
-          featuring; the cards after, so the page alternates between rows of
-          cards and full-width imagery instead of stacking two image blocks
-          directly under the hero. */}
+      {/* The chosen collection's products first — it is the one thing the shop
+          singled out, so nothing should get above it — then every collection
+          that asked for a place on the home page, each in the treatment it was
+          given, in the order it was given. */}
       {featured && (
         <FeaturedCollection collection={featured} lang={lang} layout={site.layout} leading />
       )}
-      <CollectionCards collections={homeCollections} lang={lang} />
+      <HomeCollections
+        collections={homeCollections}
+        lang={lang}
+        layout={site.layout}
+        leading={!featured}
+      />
 
       {/* Catalog. Search used to sit here, above the filters; it now lives in
           the header, where it works from any page rather than only this one. */}

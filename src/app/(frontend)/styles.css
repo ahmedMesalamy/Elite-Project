@@ -637,3 +637,30 @@ h3 {
     display: none;
   }
 }
+
+/* The carousel's own scrollbar, hidden.
+   
+   The row is a real scroll container — that is what makes swipe, trackpad,
+   momentum and keyboard scrolling work without any script — but a permanent
+   scrollbar under a row of product cards reads as a rendering fault rather than
+   as an affordance. What the row scrolls is said instead by the sliver of the
+   next card at the edge and by the two buttons underneath, both of which are
+   part of the design. Scrolling itself is untouched, so nothing is taken away
+   from anyone who was using the bar. */
+.no-scrollbar {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* legacy Edge */
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
+/* The container scrolls smoothly by default so the buttons glide; a reader who
+   has asked for less motion gets the jump instead. The script asks for the same
+   thing per call, but the class has to agree or `scroll-smooth` would win. */
+@media (prefers-reduced-motion: reduce) {
+  .no-scrollbar {
+    scroll-behavior: auto;
+  }
+}

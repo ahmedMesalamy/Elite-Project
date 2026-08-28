@@ -153,6 +153,12 @@ export const en = {
     shopCta: 'Shop the collection',
     viewAll: 'View all',
     empty: 'Nothing has been added to this collection yet.',
+    // The carousel style's controls. The row itself is announced by the
+    // collection's own name, so these only have to say what the buttons do.
+    previous: 'Previous products',
+    next: 'More products',
+    pause: 'Stop the carousel',
+    play: 'Start the carousel',
   },
   cart: {
     loadingBag: 'Loading your bag…',
@@ -353,6 +359,14 @@ export const en = {
   footer: {
     tagline: 'Modern wardrobe staples, thoughtfully made to last.',
     shopAll: 'Shop all',
+    // Heads the column of every category in the shop. The list itself comes
+    // from the panel, so adding a category adds a link here.
+    shopByCategory: 'Shop by category',
+    // Names that same list for a screen reader in the minimal footer, which
+    // has no visible heading over it.
+    categoriesLabel: 'Categories',
+    explore: 'Explore',
+    contact: 'Contact us',
     // Names the row of social icons. Each icon carries its own network name;
     // this is what tells a screen reader what the group of them is for.
     followUs: 'Follow us',
@@ -361,6 +375,45 @@ export const en = {
     // Also used to seed the editable copyright field in Site Settings, where
     // the arguments arrive as the literal tokens `{year}` and `{brand}`.
     rights: (year: number | string, brand: string) => `© ${year} ${brand}. All rights reserved.`,
+  },
+  /**
+   * The contact page and its form.
+   *
+   * `heading` and `intro` double as the starting text in Site Settings →
+   * Contact, so an editor opens the tab on the real wording rather than an
+   * empty box. Whatever they save wins; these stay as the fallback.
+   */
+  contact: {
+    heading: 'Contact us',
+    intro:
+      'Questions about an order, a size, or anything else — write to us and we will get back to you.',
+    formHeading: 'Send a message',
+    callUs: 'Call us',
+    whatsapp: 'WhatsApp',
+    optional: 'Optional',
+    send: 'Send message',
+    sending: 'Sending…',
+    sentHeading: 'Thank you — your message is with us.',
+    sentBody: 'We have your message and will reply to the email address you gave us.',
+    sendAnother: 'Send another message',
+    fields: {
+      name: 'Your name',
+      email: 'Email address',
+      phone: 'Phone number',
+      subject: 'Subject',
+      message: 'Message',
+    },
+    errors: {
+      required: 'This field is required.',
+      email: 'Enter a valid email address.',
+      tooLong: (max: number) => `Keep this under ${max} characters.`,
+      tooShort: (min: number) => `Please write at least ${min} characters.`,
+      // The rate limit. Deliberately vague about the exact allowance — the
+      // number is a detail only somebody probing it would want.
+      tooMany: 'You have sent several messages already. Please try again a little later.',
+      failed: 'Your message could not be sent. Please try again.',
+      network: 'We could not reach the shop. Check your connection and try again.',
+    },
   },
   // Variant colors are stored once (in English) so filtering, the cart, and
   // Stripe all agree on one canonical value — only the display name is translated.
