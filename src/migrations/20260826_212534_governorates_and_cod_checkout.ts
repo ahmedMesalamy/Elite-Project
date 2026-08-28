@@ -93,9 +93,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "governorates" CASCADE;
   DROP TABLE "governorates_locales" CASCADE;
   DROP TABLE "site_settings_order_notification_emails" CASCADE;
-  ALTER TABLE "orders" DROP CONSTRAINT "orders_shipping_address_governorate_id_governorates_id_fk";
+  ALTER TABLE "orders" DROP CONSTRAINT IF EXISTS "orders_shipping_address_governorate_id_governorates_id_fk";
   
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_governorates_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_governorates_fk";
   
   ALTER TABLE "orders" ALTER COLUMN "status" SET DATA TYPE text;
   ALTER TABLE "orders" ALTER COLUMN "status" SET DEFAULT 'pending'::text;
