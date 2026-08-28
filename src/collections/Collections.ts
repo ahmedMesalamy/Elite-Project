@@ -153,7 +153,8 @@ export const Collections: CollectionConfig = {
       label: { en: 'How to show it', ar: 'طريقة العرض' },
       options: [
         { label: { en: 'Photo card', ar: 'بطاقة مصوّرة' }, value: 'card' },
-        { label: { en: 'Full-width banner', ar: 'لافتة بعرض الصفحة' }, value: 'banner' },
+        { label: { en: 'Split banner', ar: 'لافتة مقسومة' }, value: 'banner' },
+        { label: { en: 'Spotlight', ar: 'واجهة بارزة' }, value: 'spotlight' },
         { label: { en: 'Products in a grid', ar: 'المنتجات في شبكة' }, value: 'grid' },
         {
           label: { en: 'Products in a carousel', ar: 'المنتجات في شريط متحرك' },
@@ -164,8 +165,8 @@ export const Collections: CollectionConfig = {
         position: 'sidebar',
         condition: (data) => Boolean(data?.showOnHome),
         description: {
-          en: 'A photo card shares a row with the other cards and opens this collection’s page. A banner is the same thing given the whole width. The last two skip the photo and put the products themselves on the home page — a grid wraps onto as many rows as it needs, a carousel keeps them on one row that scrolls sideways.',
-          ar: 'البطاقة المصوّرة تشارك الصف مع البطاقات الأخرى وتفتح صفحة هذه المجموعة. واللافتة هي البطاقة نفسها بعرض الصفحة كاملًا. أما الخياران الأخيران فيتجاوزان الصورة ويعرضان المنتجات مباشرة في الصفحة الرئيسية — الشبكة تتوزع على عدة صفوف، والشريط المتحرك يبقيها في صف واحد ينزلق أفقيًا.',
+          en: 'The first three show your photo, each in a different shape: a photo card is a compact tile with the name over the picture, sharing a row with other cards; a split banner puts the picture on one side and the words on the other, with a button; a spotlight is one wide picture with the name centred on it. The last two skip the photo and show the products themselves — a grid wraps onto as many rows as it needs, a carousel keeps them on one row that moves sideways.',
+          ar: 'الخيارات الثلاثة الأولى تعرض صورتك، كل منها بشكل مختلف: البطاقة المصوّرة مربع صغير يظهر الاسم فوق الصورة ويشارك الصف مع بطاقات أخرى؛ واللافتة المقسومة تضع الصورة في جهة والكلمات في الجهة الأخرى مع زر؛ والواجهة البارزة صورة عريضة واحدة يتوسّطها الاسم. أما الخياران الأخيران فيتجاوزان الصورة ويعرضان المنتجات نفسها — الشبكة تتوزع على عدة صفوف، والشريط المتحرك يبقيها في صف واحد يتحرك أفقيًا.',
         },
       },
     },
@@ -203,12 +204,31 @@ export const Collections: CollectionConfig = {
       },
     },
     {
+      name: 'homeCarouselMotion',
+      type: 'select',
+      defaultValue: 'step',
+      label: { en: 'How it moves', ar: 'طريقة الحركة' },
+      options: [
+        { label: { en: 'Step through', ar: 'الانتقال خطوة بخطوة' }, value: 'step' },
+        { label: { en: 'Glide continuously', ar: 'انسياب متواصل' }, value: 'glide' },
+      ],
+      admin: {
+        position: 'sidebar',
+        condition: (data) =>
+          Boolean(data?.showOnHome) && data?.homeStyle === 'carousel' && Boolean(data?.homeAutoplay),
+        description: {
+          en: 'Stepping moves a screenful at a time and then rests, so nothing is moving while you read it. Gliding never stops — the row travels steadily and wraps around, which looks livelier but is harder to read while it moves. Both stop the moment somebody hovers, touches or tabs into the row.',
+          ar: 'الانتقال خطوة بخطوة يحرّك شاشة كاملة ثم يتوقف، فلا شيء يتحرك أثناء القراءة. أما الانسياب المتواصل فلا يتوقف — يسير الصف باستمرار ويعود من جديد، وهو أكثر حيوية لكنه أصعب في القراءة أثناء الحركة. وكلاهما يتوقف فور مرور المؤشر أو اللمس أو الانتقال بلوحة المفاتيح.',
+        },
+      },
+    },
+    {
       name: 'homeAutoplaySeconds',
       type: 'number',
       min: AUTOPLAY_SECONDS.min,
       max: AUTOPLAY_SECONDS.max,
       defaultValue: AUTOPLAY_SECONDS.default,
-      label: { en: 'Seconds on each', ar: 'ثوانٍ لكل صفحة' },
+      label: { en: 'Seconds on each product', ar: 'ثوانٍ لكل منتج' },
       admin: {
         position: 'sidebar',
         step: 1,
@@ -217,8 +237,8 @@ export const Collections: CollectionConfig = {
           data?.homeStyle === 'carousel' &&
           Boolean(data?.homeAutoplay),
         description: {
-          en: 'How long it rests before sliding on.',
-          ar: 'المدة التي يتوقف فيها قبل الانتقال.',
+          en: 'How long you get to look at one product: stepping, it is how long the row rests before moving on; gliding, it is how long a product takes to cross the row.',
+          ar: 'المدة المتاحة للنظر إلى منتج واحد: في الانتقال خطوة بخطوة هي مدة توقّف الصف قبل الانتقال، وفي الانسياب هي الزمن الذي يقطع فيه المنتج عرض الصف.',
         },
       },
     },

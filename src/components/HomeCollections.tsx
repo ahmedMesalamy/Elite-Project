@@ -1,4 +1,8 @@
-import { CollectionCardRow, CollectionPhotoCard } from '@/components/CollectionCards'
+import {
+  CollectionCardRow,
+  CollectionSpotlight,
+  CollectionSplitBanner,
+} from '@/components/CollectionCards'
 import { CollectionCarousel } from '@/components/CollectionCarousel'
 import { CollectionHeading } from '@/components/CollectionHeading'
 import { ProductCard } from '@/components/ProductCard'
@@ -42,6 +46,8 @@ export function HomeCollections({
   const blocks: React.ReactNode[] = []
   /** The run of photo cards being accumulated, flushed on the next non-card. */
   let run: HomeCollection[] = []
+  /** How many split banners have been drawn, so the next one can mirror the last. */
+  let banners = 0
 
   const flush = () => {
     if (run.length === 0) return
@@ -65,14 +71,26 @@ export function HomeCollections({
     flush()
     const first = leading && blocks.length === 0
 
-    if (collection.style === 'banner') {
+    if (collection.style === 'banner' || collection.style === 'spotlight') {
       blocks.push(
         <section
           key={collection.id}
           className="mt-10 sm:mt-14"
           aria-label={dict.collections.sectionLabel}
         >
-          <CollectionPhotoCard collection={collection} lang={lang} wide priority={first} />
+          {collection.style === 'banner' ? (
+            <CollectionSplitBanner
+              collection={collection}
+              lang={lang}
+              // Alternates down the page, counted over banners only so that a
+              // card row or a carousel between two of them does not silently
+              // put the photograph back on the side it was last time.
+              flipped={banners++ % 2 === 1}
+              priority={first}
+            />
+          ) : (
+            <CollectionSpotlight collection={collection} lang={lang} priority={first} />
+          )}
         </section>,
       )
       continue
@@ -106,6 +124,7 @@ export function HomeCollections({
         {collection.style === 'carousel' ? (
           <CollectionCarousel
             autoplay={collection.autoplay}
+            motion={collection.motion}
             autoplaySeconds={collection.autoplaySeconds}
             labels={{
               region: collection.title,

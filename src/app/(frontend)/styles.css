@@ -664,3 +664,85 @@ h3 {
     scroll-behavior: auto;
   }
 }
+
+/* The gliding carousel — a collection set to move continuously.
+
+   Two identical copies of the product row sit side by side inside a clipped
+   viewport, and both translate by exactly one copy's width plus the gap between
+   them. At the moment the first copy has travelled fully out of frame the second
+   is standing precisely where the first began, so the animation restarting is
+   invisible: there is no seam and no jump, and the row appears to be endless.
+
+   The movement is a `transform`, which the compositor animates off the main
+   thread. That is the whole reason this is CSS and not a JavaScript timer —
+   something moving continuously for as long as the page is open must not be
+   competing with React for the main thread.
+
+   The gap lives here rather than in a utility class because three things have
+   to agree on it exactly — the space inside each copy, the space between the two
+   copies, and the distance travelled — and a mismatch of even a pixel shows up
+   as a stutter once a loop. */
+.marquee {
+  --marquee-gap: 0.75rem;
+}
+
+@media (width >= 40rem) {
+  .marquee {
+    --marquee-gap: 1.25rem;
+  }
+}
+
+.marquee__viewport {
+  display: flex;
+  gap: var(--marquee-gap);
+  overflow: hidden;
+}
+
+.marquee__track {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--marquee-gap);
+  animation-name: marquee-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  /* `animation-duration` is set inline from the collection's own pace. */
+}
+
+@keyframes marquee-scroll {
+  to {
+    transform: translateX(calc(-100% - var(--marquee-gap)));
+  }
+}
+
+/* Right to left, the flex row starts at the right edge and the second copy sits
+   to the *left* of the first, so the travel that brings it into view is the
+   opposite sign. Translating the same way in both directions would slide the
+   Arabic row away from its own content and leave blank space behind it. */
+[dir='rtl'] .marquee__track {
+  animation-name: marquee-scroll-rtl;
+}
+
+@keyframes marquee-scroll-rtl {
+  to {
+    transform: translateX(calc(100% + var(--marquee-gap)));
+  }
+}
+
+/* Stop for anybody who might be trying to read it. Hover and focus are the
+   involuntary halves; `--paused` is the explicit button, which is the control
+   WCAG actually asks for and the only one a touch device can reach. */
+.marquee:hover .marquee__track,
+.marquee:focus-within .marquee__track,
+.marquee--paused .marquee__track {
+  animation-play-state: paused;
+}
+
+/* The component already renders the stepping carousel instead when the reader
+   has asked for less motion. This covers the moment before it knows — the
+   server has no media query to read, so the first paint is the gliding markup
+   either way, and without this it would move once before being swapped out. */
+@media (prefers-reduced-motion: reduce) {
+  .marquee__track {
+    animation: none;
+  }
+}

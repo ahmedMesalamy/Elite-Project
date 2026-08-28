@@ -303,9 +303,9 @@ export interface Collection {
    */
   homeOrder?: number | null;
   /**
-   * A photo card shares a row with the other cards and opens this collection’s page. A banner is the same thing given the whole width. The last two skip the photo and put the products themselves on the home page — a grid wraps onto as many rows as it needs, a carousel keeps them on one row that scrolls sideways.
+   * The first three show your photo, each in a different shape: a photo card is a compact tile with the name over the picture, sharing a row with other cards; a split banner puts the picture on one side and the words on the other, with a button; a spotlight is one wide picture with the name centred on it. The last two skip the photo and show the products themselves — a grid wraps onto as many rows as it needs, a carousel keeps them on one row that moves sideways.
    */
-  homeStyle?: ('card' | 'banner' | 'grid' | 'carousel') | null;
+  homeStyle?: ('card' | 'banner' | 'spotlight' | 'grid' | 'carousel') | null;
   /**
    * The first few, in the order you arranged them above. The rest stay one tap away on the collection’s own page.
    */
@@ -315,7 +315,11 @@ export interface Collection {
    */
   homeAutoplay?: boolean | null;
   /**
-   * How long it rests before sliding on.
+   * Stepping moves a screenful at a time and then rests, so nothing is moving while you read it. Gliding never stops — the row travels steadily and wraps around, which looks livelier but is harder to read while it moves. Both stop the moment somebody hovers, touches or tabs into the row.
+   */
+  homeCarouselMotion?: ('step' | 'glide') | null;
+  /**
+   * How long you get to look at one product: stepping, it is how long the row rests before moving on; gliding, it is how long a product takes to cross the row.
    */
   homeAutoplaySeconds?: number | null;
   updatedAt: string;
@@ -721,6 +725,7 @@ export interface CollectionsSelect<T extends boolean = true> {
   homeStyle?: T;
   homeProductLimit?: T;
   homeAutoplay?: T;
+  homeCarouselMotion?: T;
   homeAutoplaySeconds?: T;
   updatedAt?: T;
   createdAt?: T;

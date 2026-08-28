@@ -2,6 +2,8 @@
 
 import { Children, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
+import type { CarouselMotion } from '@/lib/collection-display'
+
 /**
  * A collection's products on one row that scrolls sideways, optionally
  * advancing on its own.
@@ -19,6 +21,16 @@ import { Children, type ReactNode, useCallback, useEffect, useRef, useState } fr
  * dictionary and resolve media on the server. A client component cannot import
  * one. So the server renders the cards and hands them down as `children`, and
  * this file never learns what a product is.
+ *
+ * ## Two ways of moving
+ *
+ * `step` jumps a screenful and rests, driven by a timer scrolling the same
+ * container a person would scroll by hand. `glide` never rests: the row is
+ * duplicated once and a CSS animation translates it by exactly one copy's
+ * width, so the moment it would show the seam it is back where it started and
+ * the loop is invisible. That one is CSS rather than JavaScript on purpose —
+ * a transform animation runs on the compositor, off the main thread, which is
+ * what keeps a continuously moving row from costing the page its smoothness.
  *
  * ## Autoplay, and every reason to stop
  *
@@ -38,11 +50,13 @@ import { Children, type ReactNode, useCallback, useEffect, useRef, useState } fr
 export function CollectionCarousel({
   children,
   autoplay,
+  motion,
   autoplaySeconds,
   labels,
 }: {
   children: ReactNode
   autoplay: boolean
+  motion: CarouselMotion
   autoplaySeconds: number
   labels: { region: string; previous: string; next: string; pause: string; play: string }
 }) {
@@ -173,8 +187,79 @@ export function CollectionCarousel({
     quietUntil.current = Date.now() + 4000
   }, [])
 
+  /* --- Gliding ------------------------------------------------------------ */
+
+  /**
+   * The continuous version, which is a different component in all but name.
+   *
+   * No scroll container, no timer, no paging: two identical copies of the row
+   * side by side, translated by exactly one copy's width on a loop. The second
+   * copy exists only so that something is arriving as the first leaves — it is
+   * `aria-hidden`, because a screen reader being read every product twice is
+   * not a feature.
+   *
+   * The whole thing collapses to the stepping version when a reader has asked
+   * for reduced motion. That is not a degraded fallback: a row that does not
+   * move is exactly what they asked for, and the stepping markup is the one
+   * that stays useful when it is standing still, because it can still be
+   * scrolled and paged by hand.
+   */
+  if (motion === 'glide' && autoplay && !reducedMotion) {
+    const items = Children.toArray(children)
+    // One product's worth of travel per `autoplaySeconds`, so the pace an
+    // editor set means the same thing in both motions.
+    const duration = Math.max(items.length, 1) * autoplaySeconds
+
+    const track = (hidden: boolean) => (
+      <ul
+        aria-hidden={hidden || undefined}
+        className="marquee__track"
+        style={{ animationDuration: `${duration}s` }}
+      >
+        {items.map((child, index) => (
+          // A fixed width, not the stepping row's percentage: the track is
+          // sized by its contents, so a percentage width on a child would be
+          // resolving against a width its own contents decide.
+          <li key={index} className="w-60 shrink-0 sm:w-72">
+            {child}
+          </li>
+        ))}
+      </ul>
+    )
+
+    return (
+      <div
+        role="group"
+        aria-roledescription="carousel"
+        aria-label={labels.region}
+        // `marquee` carries the hover, focus and reduced-motion rules; the
+        // paused class is the button's doing. Both are in styles.css, because
+        // pausing an animation from React means re-rendering to change a style
+        // attribute, and this way it is one class toggle the compositor honours.
+        className={`marquee mt-6 sm:mt-8 ${playing ? '' : 'marquee--paused'}`}
+      >
+        <div className="marquee__viewport -mx-4 px-4 sm:-mx-6 sm:px-6">
+          {track(false)}
+          {track(true)}
+        </div>
+        <div className="mt-3 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setPlaying((on) => !on)}
+            aria-label={playing ? labels.pause : labels.play}
+            className={CONTROL_CLASS}
+          >
+            {playing ? <PauseIcon /> : <PlayIcon />}
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  /* --- Stepping ----------------------------------------------------------- */
+
   const showControls = overflows
-  const showPause = showControls && autoplay && !reducedMotion
+  const showPause = showControls && autoplay && motion === 'step' && !reducedMotion
 
   return (
     <div
@@ -224,7 +309,7 @@ export function CollectionCarousel({
               type="button"
               onClick={() => setPlaying((on) => !on)}
               aria-label={playing ? labels.pause : labels.play}
-              className="flex size-9 items-center justify-center rounded-control border border-stone-300 text-stone-600 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none dark:border-line dark:text-smoke dark:hover:bg-stone-800"
+              className={CONTROL_CLASS}
             >
               {playing ? <PauseIcon /> : <PlayIcon />}
             </button>
@@ -233,7 +318,7 @@ export function CollectionCarousel({
             type="button"
             onClick={() => page(false)}
             aria-label={labels.previous}
-            className="flex size-9 items-center justify-center rounded-control border border-stone-300 text-stone-600 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none dark:border-line dark:text-smoke dark:hover:bg-stone-800"
+            className={CONTROL_CLASS}
           >
             {/* Flipped by the page's own direction, so "previous" points the way
                 the reader came from in both languages. */}
@@ -243,7 +328,7 @@ export function CollectionCarousel({
             type="button"
             onClick={() => page(true)}
             aria-label={labels.next}
-            className="flex size-9 items-center justify-center rounded-control border border-stone-300 text-stone-600 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none dark:border-line dark:text-smoke dark:hover:bg-stone-800"
+            className={CONTROL_CLASS}
           >
             <ChevronIcon className="rotate-180 rtl:rotate-0" />
           </button>
@@ -252,6 +337,10 @@ export function CollectionCarousel({
     </div>
   )
 }
+
+/** The three round buttons under a carousel, which are one button three times. */
+const CONTROL_CLASS =
+  'flex size-9 items-center justify-center rounded-control border border-stone-300 text-stone-600 transition-colors hover:bg-stone-100 focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:outline-none dark:border-line dark:text-smoke dark:hover:bg-stone-800'
 
 /* Icons are inline paths rather than an icon package: three glyphs is not worth
    a dependency, and these ship in the same bytes as the component. */
