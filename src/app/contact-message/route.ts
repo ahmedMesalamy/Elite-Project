@@ -109,6 +109,13 @@ export async function POST(request: Request) {
           id: saved.id,
           data: { emailed: true },
         })
+        // Where the message went — Site Settings → Contact's address, or the
+        // order recipients it falls back to. Logged so a "didn't arrive" can be
+        // read rather than guessed.
+        payload.logger.info(
+          { messageId: saved.id, to: recipients.join(', ') },
+          'Contact message emailed to shop',
+        )
       }
     } catch (error) {
       // Logged, not surfaced. The message is saved; the shopper has nothing to

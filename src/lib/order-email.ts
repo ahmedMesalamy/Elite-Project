@@ -199,6 +199,10 @@ export async function sendOrderPlacedEmails(
         subject: COPY[locale].receivedSubject(`#${order.id}`),
         html: orderEmailHTML(order, locale, { paid: false, ...context }),
       })
+      // The shopper's copy goes to the address entered at checkout — not to the
+      // shop. Logged so "the confirmation went to the wrong place" can be
+      // settled by reading where it actually went rather than by guessing.
+      payload.logger.info({ orderId: order.id, to }, 'Order confirmation sent to customer')
     } catch (error) {
       payload.logger.error({ err: error, orderId: order.id }, 'Customer order email failed')
     }
@@ -220,6 +224,12 @@ export async function sendOrderPlacedEmails(
       subject: COPY[adminLocale].adminSubject(`#${order.id}`, order.customerName || '—'),
       html: adminOrderEmailHTML(order, adminLocale, context),
     })
+    // The shop's own notification, to whatever Site Settings → Orders holds —
+    // the dynamic address, resolved fresh per order.
+    payload.logger.info(
+      { orderId: order.id, to: recipients.join(', ') },
+      'Order notification sent to shop',
+    )
   } catch (error) {
     payload.logger.error({ err: error, orderId: order.id }, 'Shop order notification failed')
   }
