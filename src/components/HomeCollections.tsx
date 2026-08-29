@@ -125,6 +125,7 @@ export function HomeCollections({
           <CollectionCarousel
             autoplay={collection.autoplay}
             motion={collection.motion}
+            size={collection.size}
             autoplaySeconds={collection.autoplaySeconds}
             labels={{
               region: collection.title,

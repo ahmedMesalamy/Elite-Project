@@ -2,7 +2,7 @@
 
 import { Children, type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 
-import type { CarouselMotion } from '@/lib/collection-display'
+import type { CarouselMotion, CarouselSize } from '@/lib/collection-display'
 
 /**
  * A collection's products on one row that scrolls sideways, optionally
@@ -47,16 +47,38 @@ import type { CarouselMotion } from '@/lib/collection-display'
  *   - the row being scrolled off screen, or the tab being in the background,
  *     because advancing a carousel nobody is looking at only burns battery.
  */
+/**
+ * How wide each card is drawn, per `size`.
+ *
+ * Kept here, next to the markup it lands on, rather than in `collection-display`
+ * with the union it belongs to — the same split the layout options make, where
+ * the name of a choice lives with its meaning and the class it resolves to
+ * lives with the component. A sliver of the next card always shows on a phone
+ * (the fractional first value), which is what tells a touch device the row
+ * scrolls at all; `large` simply shows fewer, wider cards at each breakpoint.
+ */
+const STEP_WIDTHS: Record<CarouselSize, string> = {
+  standard: 'w-[70%] shrink-0 sm:w-[calc((100%-2.5rem)/3)] xl:w-[calc((100%-3.75rem)/4)]',
+  large: 'w-[82%] shrink-0 sm:w-[calc((100%-1.25rem)/2)] xl:w-[calc((100%-2.5rem)/3)]',
+}
+
+const GLIDE_WIDTHS: Record<CarouselSize, string> = {
+  standard: 'w-60 shrink-0 sm:w-72',
+  large: 'w-72 shrink-0 sm:w-[24rem]',
+}
+
 export function CollectionCarousel({
   children,
   autoplay,
   motion,
+  size,
   autoplaySeconds,
   labels,
 }: {
   children: ReactNode
   autoplay: boolean
   motion: CarouselMotion
+  size: CarouselSize
   autoplaySeconds: number
   labels: { region: string; previous: string; next: string; pause: string; play: string }
 }) {
@@ -220,7 +242,7 @@ export function CollectionCarousel({
           // A fixed width, not the stepping row's percentage: the track is
           // sized by its contents, so a percentage width on a child would be
           // resolving against a width its own contents decide.
-          <li key={index} className="w-60 shrink-0 sm:w-72">
+          <li key={index} className={GLIDE_WIDTHS[size]}>
             {child}
           </li>
         ))}
@@ -294,7 +316,7 @@ export function CollectionCarousel({
             // evenly at each breakpoint. The fractional basis on the smallest
             // screens is deliberate: a sliver of the next card is what tells a
             // shopper on a phone that the row scrolls at all.
-            className="w-[70%] shrink-0 snap-start sm:w-[calc((100%-2.5rem)/3)] xl:w-[calc((100%-3.75rem)/4)]"
+            className={`snap-start ${STEP_WIDTHS[size]}`}
             key={index}
           >
             {child}

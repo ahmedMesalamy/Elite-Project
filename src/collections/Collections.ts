@@ -190,6 +190,24 @@ export const Collections: CollectionConfig = {
       },
     },
     {
+      name: 'homeCarouselSize',
+      type: 'select',
+      defaultValue: 'standard',
+      label: { en: 'Card size', ar: 'حجم البطاقة' },
+      options: [
+        { label: { en: 'Standard', ar: 'قياسي' }, value: 'standard' },
+        { label: { en: 'Large', ar: 'كبير' }, value: 'large' },
+      ],
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data?.showOnHome) && data?.homeStyle === 'carousel',
+        description: {
+          en: 'Standard matches the density of the catalogue below. Large draws fewer, bigger cards — for a short row of pieces you want to give more room.',
+          ar: 'القياسي يطابق كثافة الكتالوج بالأسفل. والكبير يعرض بطاقات أقل وأكبر — لصف قصير من القطع تريد منحها مساحة أوسع.',
+        },
+      },
+    },
+    {
       name: 'homeAutoplay',
       type: 'checkbox',
       defaultValue: true,
@@ -215,7 +233,9 @@ export const Collections: CollectionConfig = {
       admin: {
         position: 'sidebar',
         condition: (data) =>
-          Boolean(data?.showOnHome) && data?.homeStyle === 'carousel' && Boolean(data?.homeAutoplay),
+          Boolean(data?.showOnHome) &&
+          data?.homeStyle === 'carousel' &&
+          Boolean(data?.homeAutoplay),
         description: {
           en: 'Stepping moves a screenful at a time and then rests, so nothing is moving while you read it. Gliding never stops — the row travels steadily and wraps around, which looks livelier but is harder to read while it moves. Both stop the moment somebody hovers, touches or tabs into the row.',
           ar: 'الانتقال خطوة بخطوة يحرّك شاشة كاملة ثم يتوقف، فلا شيء يتحرك أثناء القراءة. أما الانسياب المتواصل فلا يتوقف — يسير الصف باستمرار ويعود من جديد، وهو أكثر حيوية لكنه أصعب في القراءة أثناء الحركة. وكلاهما يتوقف فور مرور المؤشر أو اللمس أو الانتقال بلوحة المفاتيح.',

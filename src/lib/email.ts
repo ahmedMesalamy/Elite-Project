@@ -28,9 +28,25 @@ export function buildEmailAdapter() {
   const port = Number(process.env.SMTP_PORT || 587)
   const user = process.env.SMTP_USER
   const pass = process.env.SMTP_PASS
+  const fromAddress = process.env.SMTP_FROM_ADDRESS || 'no-reply@elite-store.local'
+
+  // One line at startup naming the transport this deployment will actually use.
+  //
+  // Deliberately non-sensitive — the host, port, sender and the *account name*
+  // mail authenticates as, never the password. It earns its place the day
+  // "the shop says nothing arrives": an order can be saved, `sendEmail` can
+  // resolve, and mail can still go nowhere a person will look, because the
+  // transport is a stale account or a catch-all left over from an earlier
+  // setup. Without this the only way to tell which server is in play is to
+  // read a write-only secret, which cannot be read. With it, the answer is in
+  // the logs of the first cold start.
+  console.info(
+    `[email] transport ready: host=${host} port=${port} from=${fromAddress}` +
+      (user ? ` auth=${user}` : ' auth=(none)'),
+  )
 
   return nodemailerAdapter({
-    defaultFromAddress: process.env.SMTP_FROM_ADDRESS || 'no-reply@elite-store.local',
+    defaultFromAddress: fromAddress,
     defaultFromName: process.env.SMTP_FROM_NAME || 'Elite Store',
     transportOptions: {
       host,

@@ -311,6 +311,10 @@ export interface Collection {
    */
   homeProductLimit?: number | null;
   /**
+   * Standard matches the density of the catalogue below. Large draws fewer, bigger cards — for a short row of pieces you want to give more room.
+   */
+  homeCarouselSize?: ('standard' | 'large') | null;
+  /**
    * The carousel advances by itself, and stops the moment somebody touches it, hovers it, or tabs into it — so it never moves out from under the person reading it. Shoppers who have asked their device to reduce motion get a still carousel they can scroll themselves, whatever this is set to.
    */
   homeAutoplay?: boolean | null;
@@ -724,6 +728,7 @@ export interface CollectionsSelect<T extends boolean = true> {
   homeOrder?: T;
   homeStyle?: T;
   homeProductLimit?: T;
+  homeCarouselSize?: T;
   homeAutoplay?: T;
   homeCarouselMotion?: T;
   homeAutoplaySeconds?: T;

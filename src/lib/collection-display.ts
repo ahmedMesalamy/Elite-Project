@@ -99,6 +99,27 @@ export type CarouselMotion = (typeof CAROUSEL_MOTIONS)[number]
 export const toCarouselMotion = oneOf(CAROUSEL_MOTIONS)
 
 /**
+ * How big the product cards in a carousel are.
+ *
+ * `standard` is the density the shop started with — several cards to a row,
+ * matching the catalogue below so the strip reads as part of the same shop.
+ * `large` trades some of that count for size: fewer cards, each one bigger, so
+ * a short curated row of hero pieces gets the presence a dense grid would deny
+ * it. It only changes how wide each card is drawn; everything else — the
+ * motion, the pausing, the products — is untouched.
+ *
+ * Only the carousel has this. The grid takes its density from the shop-wide
+ * Layout setting, because a grid *is* the catalogue's density and a second
+ * control fighting the first is how a page stops agreeing with itself. A
+ * carousel is a strip of its own and can afford its own scale.
+ */
+export const CAROUSEL_SIZES = ['standard', 'large'] as const
+
+export type CarouselSize = (typeof CAROUSEL_SIZES)[number]
+
+export const toCarouselSize = oneOf(CAROUSEL_SIZES)
+
+/**
  * The pace, in seconds per product.
  *
  * Means something slightly different in each motion, which is why it is one

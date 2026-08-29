@@ -6,11 +6,13 @@ import type { Collection, Product } from '@/payload-types'
 import { CACHE_TAGS, CACHE_TTL } from './cache'
 import {
   type CarouselMotion,
+  type CarouselSize,
   type CollectionStyle,
   HOME_PRODUCT_LIMIT,
   showsProducts,
   toAutoplaySeconds,
   toCarouselMotion,
+  toCarouselSize,
   toCollectionStyle,
 } from './collection-display'
 import { type ResolvedImage, resolveImage } from './media'
@@ -87,9 +89,10 @@ const resolve = (doc: Collection): ResolvedCollection => ({
  */
 export type HomeCollection = CollectionCard & {
   style: CollectionStyle
-  /** The three below are only meaningful for `carousel`. */
+  /** The four below are only meaningful for `carousel`. */
   autoplay: boolean
   motion: CarouselMotion
+  size: CarouselSize
   autoplaySeconds: number
   products: Product[]
 }
@@ -112,6 +115,7 @@ async function readHomeCollections(locale: Locale): Promise<HomeCollection[]> {
     style: toCollectionStyle(doc.homeStyle, 'card'),
     autoplay: doc.homeAutoplay !== false,
     motion: toCarouselMotion(doc.homeCarouselMotion, 'step'),
+    size: toCarouselSize(doc.homeCarouselSize, 'standard'),
     autoplaySeconds: toAutoplaySeconds(doc.homeAutoplaySeconds),
     products: [],
   }))
